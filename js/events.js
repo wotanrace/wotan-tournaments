@@ -19,8 +19,7 @@ window.WOTAN_CONFIG = {
       handle: '@wotan_race',
       url: 'https://www.twitch.tv/wotan_race',
       cta: 'WATCH LIVE >>>',
-      desc: 'Live BVTV tournament broadcasts, knockout heats & street duels.',
-      internalHref: 'bvtv/'
+      desc: 'Live BVTV tournament broadcasts, knockout heats & street duels.'
     },
     {
       key: 'tiktok',
@@ -391,7 +390,7 @@ window.WOTAN_CONFIG = {
       shortName: 'BAYVIEW CUP',
       seasonBadge: 'SEASON 2026 // ELIMINATION',
       subtitle: 'NFSU2 OFFICIAL DRIVER REGISTRATION • ELIMINATION FORMAT',
-      sectionRightTitle: '02 // CHAMPIONSHIP REWARDS & STATS',
+      sectionRightTitle: 'CHAMPIONSHIP REWARDS',
       briefingBadge: 'RACE BRIEFING',
       briefingText: 'Complete all 6 fields above and submit your entry to the Bayview Highway Cup organizers.',
       rightTag: 'ELIMINATION // 250K >>>',
@@ -417,7 +416,7 @@ window.WOTAN_CONFIG = {
       shortName: 'MW CUP',
       seasonBadge: 'SEASON 2026 // ELIMINATION',
       subtitle: 'ROCKPORT OFFICIAL DRIVER REGISTRATION • ELIMINATION FORMAT',
-      sectionRightTitle: '02 // CHAMPIONSHIP REWARDS & STATS',
+      sectionRightTitle: 'CHAMPIONSHIP REWARDS',
       briefingBadge: 'RACE BRIEFING',
       briefingText: 'Complete all 6 fields above and submit your entry to the MW Highway Cup organizers.',
       rightTag: 'ELIMINATION // 250K >>>',
@@ -443,7 +442,7 @@ window.WOTAN_CONFIG = {
       shortName: 'LEAGUE 2027',
       seasonBadge: '2027 SEASON // POINTS',
       subtitle: 'OFFICIAL DRIVER REGISTRATION • POINTS FORMAT',
-      sectionRightTitle: '02 // LEAGUE PRIZE POOL & STATS',
+      sectionRightTitle: 'LEAGUE PRIZE POOL',
       briefingBadge: 'LEAGUE BRIEFING',
       briefingText: 'Complete all 6 fields above and submit your entry to the Clandestine League 2027 organizers.',
       rightTag: 'POINTS // $100 >>>',

@@ -240,7 +240,7 @@
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <section class="hud-card">
-          <div class="hud-card-header">BVTV BROADCAST FEED // TWITCH.TV/WOTAN_RACE</div>
+          <div class="hud-card-header">BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
           <div class="hud-card-body">
             <div class="bvtv-toolbar">
               <span style="font-size:0.86rem;color:var(--silver);font-weight:600;">Live Channel: <strong style="color:var(--red-glow);">@${escapeHtml(cfg.TWITCH_CHANNEL)}</strong></span>
@@ -493,20 +493,20 @@
 
         <main class="cockpit-grid">
           <section class="hud-card" aria-label="Driver Registration Form">
-            <div class="hud-card-header">01 // DRIVER &amp; MACHINE SPEC</div>
+            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> DRIVER &amp; MACHINE SPEC</div>
             <form id="entryForm" class="hud-card-body" novalidate>
               <div class="form-row">
-                <div class="field-label-pill">${ICONS.nickname}<span class="field-num">01</span><span class="field-name">NICKNAME</span></div>
+                <div class="field-label-pill">${ICONS.nickname}<span class="field-num">1</span><span class="field-name">NICKNAME</span></div>
                 <input id="fNickname" class="pill-input" type="text" maxlength="60" placeholder="Enter in-game nickname..." required>
               </div>
 
               <div class="form-row">
-                <div class="field-label-pill">${ICONS.discord}<span class="field-num">02</span><span class="field-name">DISCORD USER</span></div>
+                <div class="field-label-pill">${ICONS.discord}<span class="field-num">2</span><span class="field-name">DISCORD USER</span></div>
                 <input id="fDiscord" class="pill-input" type="text" maxlength="60" placeholder="e.g. driver#0000 or @username" required>
               </div>
 
               <div class="form-row">
-                <div class="field-label-pill">${ICONS.nationality}<span class="field-num">03</span><span class="field-name">NATIONALITY</span></div>
+                <div class="field-label-pill">${ICONS.nationality}<span class="field-num">3</span><span class="field-name">NATIONALITY</span></div>
                 <div id="ddNationality" class="custom-dropdown">
                   <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
                     <span class="dropdown-trigger-text placeholder">Select nationality...</span>
@@ -520,7 +520,7 @@
               </div>
 
               <div class="form-row">
-                <div class="field-label-pill">${ICONS.primaryCar}<span class="field-num">04</span><span class="field-name">PRIMARY CAR</span></div>
+                <div class="field-label-pill">${ICONS.primaryCar}<span class="field-num">4</span><span class="field-name">PRIMARY CAR</span></div>
                 <div id="ddPrimaryCar" class="custom-dropdown">
                   <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
                     <span class="dropdown-trigger-text placeholder">Select primary car...</span>
@@ -534,7 +534,7 @@
               </div>
 
               <div class="form-row">
-                <div class="field-label-pill">${ICONS.backupCar}<span class="field-num">05</span><span class="field-name">BACKUP CAR</span></div>
+                <div class="field-label-pill">${ICONS.backupCar}<span class="field-num">5</span><span class="field-name">BACKUP CAR</span></div>
                 <div id="ddBackupCar" class="custom-dropdown">
                   <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
                     <span class="dropdown-trigger-text placeholder">Select backup car...</span>
@@ -548,7 +548,7 @@
               </div>
 
               <div class="form-row">
-                <div class="field-label-pill">${ICONS.bestUtc}<span class="field-num">06</span><span class="field-name">BEST UTC TIME</span></div>
+                <div class="field-label-pill">${ICONS.bestUtc}<span class="field-num">6</span><span class="field-name">BEST UTC TIME</span></div>
                 <div id="ddBestUtc" class="custom-dropdown">
                   <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
                     <span class="dropdown-trigger-text placeholder">Select UTC window...</span>
@@ -562,8 +562,8 @@
             </form>
           </section>
 
-          <aside class="hud-card" aria-label="Rewards and Live Telemetry">
-            <div class="hud-card-header">${escapeHtml(ev.sectionRightTitle)}</div>
+          <aside class="hud-card" aria-label="Championship Rewards">
+            <div class="hud-card-header"><span class="hud-header-accent">02 //</span> ${escapeHtml(ev.sectionRightTitle)}</div>
             <div class="hud-card-body">
               <div class="rewards-img-wrap">
                 <img src="${root}${ev.rewardsArt}" alt="${escapeHtml(ev.name)} Rewards">
@@ -582,16 +582,6 @@
                   <span class="rewards-note-text">* ${escapeHtml(ev.rewardsNote)} *</span>
                 </div>
               ` : ''}
-              <div class="stats-stack">
-                <div class="stat-row">
-                  <span class="stat-label">REGISTERED DRIVERS</span>
-                  <span id="statDrivers" class="stat-value">0</span>
-                </div>
-                <div class="stat-row">
-                  <span class="stat-label">UNIQUE NATIONALITIES</span>
-                  <span id="statNationalities" class="stat-value">0</span>
-                </div>
-              </div>
             </div>
           </aside>
         </main>
@@ -607,7 +597,19 @@
         </div>
 
         <section class="hud-card roster-section" aria-label="Live Registered Entries">
-          <div class="hud-card-header">03 // LIVE REGISTERED DRIVERS — ${escapeHtml(ev.name)}</div>
+          <div class="hud-card-header roster-card-header">
+            <div class="roster-header-title"><span class="hud-header-accent">03 //</span> LIVE REGISTERED DRIVERS — ${escapeHtml(ev.name)}</div>
+            <div class="roster-header-stats">
+              <div class="roster-header-stat">
+                <span class="stat-label">REGISTERED DRIVERS</span>
+                <span id="statDrivers" class="stat-value">0</span>
+              </div>
+              <div class="roster-header-stat">
+                <span class="stat-label">UNIQUE NATIONALITIES</span>
+                <span id="statNationalities" class="stat-value">0</span>
+              </div>
+            </div>
+          </div>
           <div class="hud-card-body">
             <div class="roster-table-wrap">
               <table class="roster-table">
