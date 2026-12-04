@@ -1248,6 +1248,7 @@ input {
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 900;
+  letter-spacing: 0.08em;
   color: var(--white);
 }
 
@@ -1255,6 +1256,7 @@ input {
   font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: 0.05em;
   color: var(--red-glow);
   margin-top: 2px;
 }
@@ -1283,6 +1285,7 @@ input {
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 800;
+  letter-spacing: 0.05em;
   color: var(--white);
 }
 
