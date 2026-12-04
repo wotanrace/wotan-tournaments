@@ -8,7 +8,12 @@
     nationality: '<svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>',
     primaryCar: '<svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14l2-5h10l4 4v3H3v-2z"/><circle cx="7.5" cy="16.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.5" fill="currentColor"/></svg>',
     backupCar: '<svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l7-6 7 6"/><path d="M5 19l7-6 7 6"/></svg>',
-    bestUtc: '<svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg>'
+    bestUtc: '<svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7s-.2-1.7-1-2.4c-.9-1-1.9-1-2.4-1C16.2 3.3 12 3.3 12 3.3h0s-4.2 0-7.6.3c-.5.1-1.5.1-2.4 1C1.2 5.3 1 7 1 7S.8 9 .8 11v1.9c0 2 .2 4 .2 4s.2 1.7 1 2.4c.9 1 2.1.9 2.6 1 1.9.2 7.4.3 7.4.3s4.2 0 7.6-.3c.5-.1 1.5-.1 2.4-1 .8-.7 1-2.4 1-2.4s.2-2 .2-4V11c0-2-.2-4-.2-4zM9.7 15.2V8.8l6.3 3.2-6.3 3.2z"/></svg>',
+    twitch: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.3 2L3 5.4V19h4.6v3h2.8l3-3h4l4.6-4.6V2H4.3zm15.8 11.4l-2.8 2.8h-4.6l-2.6 2.6v-2.6H6.2V4h13.9v9.4z"/><path d="M15.4 6.8h2v5.4h-2zm-5.4 0h2v5.4h-2z"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.8 4.8 0 0 1 15 2h-3.4v13.2a2.9 2.9 0 1 1-2-2.7V9a6.4 6.4 0 1 0 5.4 6.3V8.6a8.2 8.2 0 0 0 4.8 1.5V6.7a4.9 4.9 0 0 1-3.2-.9z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+    discordSocial: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="4"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/></svg>'
   };
 
   function getRootPrefix() {
@@ -32,18 +37,40 @@
       { key: 'home', label: 'PORTAL', href: root + 'index.html' },
       { key: 'bayview', label: 'BAYVIEW CUP', href: root + 'bayview/' },
       { key: 'mw', label: 'MW CUP', href: root + 'mw/' },
-      { key: 'league2027', label: 'LEAGUE 2027', href: root + 'league2027/' }
+      { key: 'league2027', label: 'LEAGUE 2027', href: root + 'league2027/' },
+      { key: 'dvds', label: 'DVDs', href: root + 'dvds/' },
+      { key: 'magazines', label: 'MAGAZINES', href: root + 'magazines/' },
+      { key: 'bvtv', label: 'BVTV LIVE', href: root + 'bvtv/', live: true },
+      { key: 'socials', label: 'SOCIALS', href: root + 'socials/' }
     ];
     return `
-      <nav class="top-nav" aria-label="Tournament Navigation">
+      <nav class="top-nav" aria-label="Primary Navigation">
         <a class="nav-brand" href="${root}index.html">
-          <span class="nav-dot"></span>
-          <span>WOTAN CLANDESTINE SERIES</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;"><span class="nav-dot"></span><span>wotanrace.org</span></span>
         </a>
         <div class="nav-links">
-          ${items.map(i => `<a class="nav-pill ${activeKey === i.key ? 'active' : ''}" href="${i.href}">${i.label}</a>`).join('')}
+          ${items.map(i => `
+            <a class="nav-pill ${i.live ? 'live-pill' : ''} ${activeKey === i.key ? 'active' : ''}" href="${i.href}">
+              ${i.live ? '<span class="live-indicator"></span>' : ''}${i.label}
+            </a>
+          `).join('')}
         </div>
       </nav>
+    `;
+  }
+
+  function renderFooter(root) {
+    const socialLinks = (cfg.SOCIALS || []).map(s => {
+      const iconKey = s.key === 'discord' ? 'discordSocial' : s.key;
+      const href = s.url ? s.url : (root + 'socials/');
+      const target = s.url ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a class="footer-social-link" href="${escapeHtml(href)}"${target}>${ICONS[iconKey] || ''}<span>${escapeHtml(s.name)}</span></a>`;
+    }).join('');
+    return `
+      <footer class="site-footer">
+        <div class="footer-brand"><span>WOTAN RACE</span> // CLANDESTINE STREET SERIES 2027</div>
+        <div class="footer-socials">${socialLinks}</div>
+      </footer>
     `;
   }
 
@@ -73,25 +100,255 @@
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
-              <img src="${root}assets/logo_league2027.jpg" alt="Wotan Clandestine Series">
+              <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
             </div>
             <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span>OFFICIAL TOURNAMENT PORTAL // 2026–2027</span></div>
-              <h1 class="hero-title">UNDERGROUND STREET <span class="accent">// SERIES</span></h1>
-              <p class="hero-sub">Select your championship below to register your driver profile and vehicle spec.</p>
+              <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
+              <h1 class="hero-title">WOTAN <span class="accent">RACE</span></h1>
+              <div class="hero-kicker">CLANDESTINE STREET SERIES 2027</div>
+              <p class="hero-sub">Select a championship below to register, browse DVD &amp; Magazine covers, or watch BVTV live.</p>
             </div>
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <section class="portal-grid">${cards}</section>
+        <section class="portal-hub-strip" aria-label="Series Sections">
+          <a class="hub-tile" href="${root}dvds/">
+            <span class="hub-tile-kicker">ARCHIVE // HALL OF FAME</span>
+            <span class="hub-tile-title">DVD COVERS &gt;&gt;&gt;</span>
+            <span class="hub-tile-sub">Championship edition DVD releases &amp; #GOAT winners.</span>
+          </a>
+          <a class="hub-tile" href="${root}magazines/">
+            <span class="hub-tile-kicker">PRINT // STREET ZINE</span>
+            <span class="hub-tile-title">MAGAZINES &gt;&gt;&gt;</span>
+            <span class="hub-tile-sub">Featured tuner covers &amp; Infamous Book of the Streets.</span>
+          </a>
+          <a class="hub-tile" href="${root}bvtv/">
+            <span class="hub-tile-kicker">BROADCAST // TWITCH EMBED</span>
+            <span class="hub-tile-title">BVTV LIVE &gt;&gt;&gt;</span>
+            <span class="hub-tile-sub">Watch @wotan_race live heats &amp; chat directly inside the site.</span>
+          </a>
+          <a class="hub-tile" href="${root}socials/">
+            <span class="hub-tile-kicker">OFFICIAL CHANNELS // @wotan_race</span>
+            <span class="hub-tile-title">SOCIALS &gt;&gt;&gt;</span>
+            <span class="hub-tile-sub">YouTube, Twitch, TikTok, Instagram &amp; Discord HQ.</span>
+          </a>
+        </section>
+        ${renderFooter(root)}
       </div>
     `;
   }
 
-  function setupCustomDropdown(container, options, searchable, onSelect) {
+  function renderDvdsPage(appEl) {
+    const root = getRootPrefix();
+    const cards = (cfg.DVDS || []).map(item => `
+      <article class="media-card">
+        <div class="media-cover-wrap">
+          <img src="${root}${item.cover}" alt="${escapeHtml(item.event)} DVD Cover">
+        </div>
+        <div class="media-card-body">
+          <div class="media-badges-row">
+            <span class="media-tag-inline">${escapeHtml(item.issue)}</span>
+            <span class="media-tag-inline">${escapeHtml(item.tag)}</span>
+          </div>
+          <h2 class="media-card-event">${escapeHtml(item.event)}</h2>
+          <p class="media-card-meta">${escapeHtml(item.champion)}</p>
+          <p class="media-card-desc">${escapeHtml(item.car)}</p>
+          <a class="portal-card-btn" href="${root}${item.registerHref}">ENTER EVENT &gt;&gt;&gt;</a>
+        </div>
+      </article>
+    `).join('');
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('dvds', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}assets/logo_bayview.jpg" alt="Wotan Race DVDs">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>CHAMPIONSHIP COLLECTION // @wotan_race</span></div>
+              <h1 class="hero-title">DVD <span class="accent">COVERS</span></h1>
+              <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
+              <p class="hero-sub">Official championship DVD cover editions awarded to elimination cup winners.</p>
+            </div>
+          </div>
+        </header>
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="media-grid">${cards}</section>
+        ${renderFooter(root)}
+      </div>
+    `;
+  }
+
+  function renderMagazinesPage(appEl) {
+    const root = getRootPrefix();
+    const cards = (cfg.MAGAZINES || []).map(item => `
+      <article class="media-card">
+        <div class="media-cover-wrap">
+          <img src="${root}${item.cover}" alt="${escapeHtml(item.title)} Magazine Cover">
+        </div>
+        <div class="media-card-body">
+          <div class="media-badges-row">
+            <span class="media-tag-inline">${escapeHtml(item.issue)}</span>
+            <span class="media-tag-inline">${escapeHtml(item.tag)}</span>
+          </div>
+          <h2 class="media-card-event">${escapeHtml(item.title)}</h2>
+          <p class="media-card-meta">${escapeHtml(item.event)}</p>
+          <p class="media-card-desc">${escapeHtml(item.feature)}</p>
+          <a class="portal-card-btn" href="${root}${item.registerHref}">ENTER EVENT &gt;&gt;&gt;</a>
+        </div>
+      </article>
+    `).join('');
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('magazines', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_mw.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}assets/logo_mw.jpg" alt="Wotan Race Magazines">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>PRINT ARCHIVE // INFAMOUS BOOK OF THE STREETS</span></div>
+              <h1 class="hero-title">STREET <span class="accent">MAGAZINES</span></h1>
+              <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
+              <p class="hero-sub">Underground import tuner magazine covers &amp; champion spotlight spreads.</p>
+            </div>
+          </div>
+        </header>
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="media-grid">${cards}</section>
+        ${renderFooter(root)}
+      </div>
+    `;
+  }
+
+  function renderBvtvPage(appEl) {
+    const root = getRootPrefix();
+    const ch = encodeURIComponent(cfg.TWITCH_CHANNEL || 'wotan_race');
+    const host = window.location.hostname || '';
+    const parentHosts = Array.from(new Set([host, 'www.wotanrace.org', 'wotanrace.github.io', '127.0.0.1', 'localhost'].filter(Boolean)));
+    const parentQuery = parentHosts.map(p => 'parent=' + encodeURIComponent(p)).join('&');
+    const playerSrc = `https://player.twitch.tv/?channel=${ch}&${parentQuery}&muted=false`;
+    const chatSrc = `https://www.twitch.tv/embed/${ch}/chat?darkpopout&${parentQuery}`;
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('bvtv', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}assets/logo_league2027.jpg" alt="BVTV Live">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>BAYVIEW TELEVISION // TWITCH @wotan_race</span></div>
+              <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
+              <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
+              <p class="hero-sub">Watch live highway heats, bracket eliminations, and street duels straight inside BVTV.</p>
+            </div>
+          </div>
+        </header>
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="hud-card">
+          <div class="hud-card-header">BVTV BROADCAST FEED // TWITCH.TV/WOTAN_RACE</div>
+          <div class="hud-card-body">
+            <div class="bvtv-toolbar">
+              <span style="font-size:0.86rem;color:var(--silver);font-weight:600;">Live Channel: <strong style="color:var(--red-glow);">@${escapeHtml(cfg.TWITCH_CHANNEL)}</strong></span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="toggleChatBtn" type="button" class="social-btn-secondary" style="cursor:pointer;">TOGGLE CHAT</button>
+                <a class="submit-btn" style="padding:9px 16px;font-size:0.74rem;" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
+              </div>
+            </div>
+            <div id="bvtvGrid" class="bvtv-grid">
+              <div class="bvtv-player-frame">
+                <iframe
+                  src="${playerSrc}"
+                  allowfullscreen
+                  scrolling="no"
+                  title="BVTV Twitch Player">
+                </iframe>
+              </div>
+              <div id="bvtvChatWrap" class="bvtv-chat-frame">
+                <iframe
+                  src="${chatSrc}"
+                  scrolling="no"
+                  title="BVTV Twitch Chat">
+                </iframe>
+              </div>
+            </div>
+          </div>
+        </section>
+        ${renderFooter(root)}
+      </div>
+    `;
+
+    const toggleBtn = document.getElementById('toggleChatBtn');
+    const grid = document.getElementById('bvtvGrid');
+    const chatWrap = document.getElementById('bvtvChatWrap');
+    toggleBtn.addEventListener('click', () => {
+      const hidden = chatWrap.style.display === 'none';
+      chatWrap.style.display = hidden ? '' : 'none';
+      grid.classList.toggle('chat-hidden', !hidden);
+    });
+  }
+
+  function renderSocialsPage(appEl) {
+    const root = getRootPrefix();
+    const cards = (cfg.SOCIALS || []).map(s => {
+      const iconKey = s.key === 'discord' ? 'discordSocial' : s.key;
+      const actionBtn = s.url
+        ? `<a class="portal-card-btn" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.cta)}</a>`
+        : `<span class="portal-card-btn" style="background:var(--bg-panel);border-color:var(--border-subtle);color:var(--silver);">HANDLE: ${escapeHtml(s.handle)}</span>`;
+      const extraBtn = s.internalHref
+        ? `<a class="social-btn-secondary" href="${root}${escapeHtml(s.internalHref)}">OPEN BVTV EMBED</a>`
+        : '';
+      return `
+        <article class="social-card ${s.key === 'discord' ? 'discord-wide' : ''}">
+          <div class="social-card-head">
+            <div class="social-icon-box">${ICONS[iconKey] || ''}</div>
+            <div>
+              <h2 class="social-platform">${escapeHtml(s.name)}</h2>
+              <div class="social-handle">${escapeHtml(s.handle)}</div>
+            </div>
+          </div>
+          <p class="social-desc">${escapeHtml(s.desc)}</p>
+          <div class="social-actions">${actionBtn}${extraBtn}</div>
+        </article>
+      `;
+    }).join('');
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('socials', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Socials">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>OFFICIAL LINKS // @wotan_race</span></div>
+              <h1 class="hero-title">WOTAN RACE <span class="accent">// SOCIALS</span></h1>
+              <div class="hero-kicker">CLANDESTINE STREET SERIES 2027</div>
+              <p class="hero-sub">Follow all official channels across YouTube, Twitch, TikTok, Instagram, and Discord.</p>
+            </div>
+          </div>
+        </header>
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="socials-grid">${cards}</section>
+        ${renderFooter(root)}
+      </div>
+    `;
+  }
+
+  function setupCustomDropdown(container, options, onSelect) {
     const trigger = container.querySelector('.dropdown-trigger');
     const triggerText = container.querySelector('.dropdown-trigger-text');
-    const menu = container.querySelector('.dropdown-menu');
     const searchInput = container.querySelector('.dropdown-search');
     const listEl = container.querySelector('.dropdown-list');
     let selectedVal = '';
@@ -212,7 +469,7 @@
 
               <div class="form-row">
                 <div class="field-label-pill">${ICONS.primaryCar}<span class="field-num">04</span><span class="field-name">PRIMARY CAR</span></div>
-                <div id="ddPrimaryCar" class="custom-dropdown" data-placeholder="Select primary car...">
+                <div id="ddPrimaryCar" class="custom-dropdown">
                   <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
                     <span class="dropdown-trigger-text placeholder">Select primary car...</span>
                     <span class="dropdown-arrow"></span>
@@ -226,7 +483,7 @@
 
               <div class="form-row">
                 <div class="field-label-pill">${ICONS.backupCar}<span class="field-num">05</span><span class="field-name">BACKUP CAR</span></div>
-                <div id="ddBackupCar" class="custom-dropdown" data-placeholder="Select backup car...">
+                <div id="ddBackupCar" class="custom-dropdown">
                   <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
                     <span class="dropdown-trigger-text placeholder">Select backup car...</span>
                     <span class="dropdown-arrow"></span>
@@ -240,7 +497,7 @@
 
               <div class="form-row">
                 <div class="field-label-pill">${ICONS.bestUtc}<span class="field-num">06</span><span class="field-name">BEST UTC TIME</span></div>
-                <div id="ddBestUtc" class="custom-dropdown" data-placeholder="Select UTC window...">
+                <div id="ddBestUtc" class="custom-dropdown">
                   <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
                     <span class="dropdown-trigger-text placeholder">Select UTC window...</span>
                     <span class="dropdown-arrow"></span>
@@ -281,6 +538,8 @@
           </aside>
         </main>
 
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
         <div class="briefing-bar">
           <div class="briefing-left">
             <span class="briefing-badge">${escapeHtml(ev.briefingBadge)}</span>
@@ -288,8 +547,6 @@
           </div>
           <button id="submitBtn" class="submit-btn" type="submit" form="entryForm">SUBMIT ENTRY &gt;&gt;&gt;</button>
         </div>
-
-        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
         <section class="hud-card roster-section" aria-label="Live Registered Entries">
           <div class="hud-card-header">03 // LIVE REGISTERED DRIVERS — ${escapeHtml(ev.name)}</div>
@@ -314,14 +571,15 @@
             <div id="rosterMobile" class="roster-cards-mobile"></div>
           </div>
         </section>
+
+        ${renderFooter(root)}
       </div>
     `;
 
-    // Wire custom dark dropdowns
     const state = { primaryCar: '', backupCar: '', bestUtc: '' };
-    const ddPrimary = setupCustomDropdown(document.getElementById('ddPrimaryCar'), cfg.CARS, true, v => { state.primaryCar = v; });
-    const ddBackup = setupCustomDropdown(document.getElementById('ddBackupCar'), cfg.CARS, true, v => { state.backupCar = v; });
-    const ddUtc = setupCustomDropdown(document.getElementById('ddBestUtc'), cfg.UTC_TIMES, false, v => { state.bestUtc = v; });
+    const ddPrimary = setupCustomDropdown(document.getElementById('ddPrimaryCar'), cfg.CARS, v => { state.primaryCar = v; });
+    const ddBackup = setupCustomDropdown(document.getElementById('ddBackupCar'), cfg.CARS, v => { state.backupCar = v; });
+    const ddUtc = setupCustomDropdown(document.getElementById('ddBestUtc'), cfg.UTC_TIMES, v => { state.bestUtc = v; });
 
     document.addEventListener('click', e => {
       if (!e.target.closest('.custom-dropdown')) {
@@ -339,6 +597,7 @@
     function setStatus(type, msg) {
       statusBanner.className = 'status-banner show ' + type;
       statusBanner.textContent = msg;
+      statusBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function renderRoster(payload) {
@@ -391,11 +650,8 @@
       try {
         const res = await fetch(apiUrl + '?event=' + encodeURIComponent(eventKey));
         const data = await res.json();
-        if (data && data.ok) {
-          renderRoster(data);
-        } else {
-          setStatus('error', (data && data.error) || 'Failed to load live roster.');
-        }
+        if (data && data.ok) renderRoster(data);
+        else setStatus('error', (data && data.error) || 'Failed to load live roster.');
       } catch (err) {
         rosterBody.innerHTML = '<tr><td colspan="6" class="roster-empty">Unable to reach Google Drive endpoint right now.</td></tr>';
         rosterMobile.innerHTML = '<div class="roster-empty">Unable to reach Google Drive endpoint right now.</div>';
@@ -466,9 +722,12 @@
     const appEl = document.getElementById('app');
     if (!appEl) return;
     const pageType = document.body.dataset.page || 'event';
-    if (pageType === 'home') {
-      renderHome(appEl);
-    } else {
+    if (pageType === 'home') renderHome(appEl);
+    else if (pageType === 'dvds') renderDvdsPage(appEl);
+    else if (pageType === 'magazines') renderMagazinesPage(appEl);
+    else if (pageType === 'bvtv') renderBvtvPage(appEl);
+    else if (pageType === 'socials') renderSocialsPage(appEl);
+    else {
       const params = new URLSearchParams(window.location.search);
       const key = document.body.dataset.event || params.get('event') || 'bayview';
       renderEventPage(appEl, key);
