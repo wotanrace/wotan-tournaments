@@ -301,8 +301,45 @@ input {
   font-family: var(--font-display);
   font-size: 0.88rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  color: var(--white);
+}
+
+.hud-header-accent {
   color: var(--red-glow);
+}
+
+.roster-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.roster-header-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.roster-header-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #0c0c10;
+  border: 1px solid var(--border-subtle);
+}
+
+.roster-header-stat .stat-label {
+  font-size: 0.66rem;
+}
+
+.roster-header-stat .stat-value {
+  font-size: 0.88rem;
 }
 
 .hud-card-body {
@@ -316,7 +353,7 @@ input {
 /* Form Rows */
 .form-row {
   display: grid;
-  grid-template-columns: 185px minmax(0, 1fr);
+  grid-template-columns: 196px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
 }
@@ -330,6 +367,7 @@ input {
   background: var(--bg-panel);
   border: 1px solid #3c1418;
   min-height: 42px;
+  white-space: nowrap;
 }
 
 .field-icon {
@@ -349,8 +387,9 @@ input {
 .field-name {
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--white);
+  white-space: nowrap;
 }
 
 /* Curved Dark Pill Inputs */
@@ -566,14 +605,14 @@ input {
 }
 
 .rewards-note {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 10px;
-  border-radius: 999px;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
   background: rgba(18, 18, 22, 0.9);
   border: 1px dashed rgba(225, 6, 0, 0.45);
-  width: fit-content;
+  width: 100%;
 }
 
 .rewards-note-q {
@@ -1248,7 +1287,7 @@ input {
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--white);
 }
 
@@ -1256,7 +1295,7 @@ input {
   font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--red-glow);
   margin-top: 2px;
 }
