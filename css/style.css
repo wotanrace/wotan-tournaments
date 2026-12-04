@@ -551,16 +551,129 @@ input {
 
 /* Rewards & Stats Card */
 .rewards-img-wrap {
+  position: relative;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #3c1418;
   background: #08080c;
+  cursor: zoom-in;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.rewards-img-wrap:hover,
+.rewards-img-wrap:focus-visible {
+  border-color: var(--red);
+  outline: none;
 }
 
 .rewards-img-wrap img {
   width: 100%;
   height: auto;
   display: block;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.rewards-img-wrap:hover img,
+.rewards-img-wrap:focus-visible img {
+  filter: grayscale(100%) contrast(1.12) brightness(0.62);
+  transform: scale(1.02);
+}
+
+.rewards-zoom-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 5, 7, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.rewards-img-wrap:hover .rewards-zoom-hint,
+.rewards-img-wrap:focus-visible .rewards-zoom-hint {
+  opacity: 1;
+}
+
+.rewards-zoom-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(10, 10, 12, 0.92);
+  border: 1.5px solid var(--red);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+}
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(5, 5, 7, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lightbox-dialog {
+  position: relative;
+  max-width: min(980px, 94vw);
+  max-height: 90vh;
+  background: #0d0d11;
+  border: 2px solid var(--red);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lightbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lightbox-title {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--white);
+}
+
+.lightbox-close {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  border: 1px solid var(--red);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lightbox-close:hover {
+  background: var(--red);
+}
+
+.lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(90vh - 80px);
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  object-fit: contain;
 }
 
 .rewards-chips {
