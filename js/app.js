@@ -139,40 +139,41 @@
     `;
   }
 
-  function renderDvdsPage(appEl) {
+  function renderMediaShowcasePage(appEl, opts) {
     const root = getRootPrefix();
-    const cards = (cfg.DVDS || []).map(item => `
-      <article class="media-card">
+    const cards = (opts.items || []).map(item => `
+      <article class="media-card media-card-coming" tabindex="0">
         <div class="media-cover-wrap">
-          <img src="${root}${item.cover}" alt="${escapeHtml(item.event)} DVD Cover">
-        </div>
-        <div class="media-card-body">
-          <div class="media-badges-row">
-            <span class="media-tag-inline">${escapeHtml(item.issue)}</span>
-            <span class="media-tag-inline">${escapeHtml(item.tag)}</span>
+          <img src="${root}${item.cover}" alt="${escapeHtml(item.alt || (opts.kindLabel + ' ' + item.edition))}">
+          <div class="media-coming-overlay" aria-hidden="true">
+            <span class="media-coming-stamp">${escapeHtml(item.status || 'COMING SOON')}</span>
+            <span class="media-coming-code">${escapeHtml(opts.kindLabel)} // ${escapeHtml(item.edition)}</span>
           </div>
-          <h2 class="media-card-event">${escapeHtml(item.event)}</h2>
-          <p class="media-card-meta">${escapeHtml(item.champion)}</p>
-          <p class="media-card-desc">${escapeHtml(item.car)}</p>
-          <a class="portal-card-btn" href="${root}${item.registerHref}">ENTER EVENT &gt;&gt;&gt;</a>
+        </div>
+        <div class="media-editorial-bar">
+          <div class="media-editorial-left">
+            <span class="media-editorial-kicker">${escapeHtml(opts.kindLabel)}</span>
+            <span class="media-editorial-num">${escapeHtml(item.edition)}</span>
+          </div>
+          <span class="media-coming-pill">${escapeHtml(item.status || 'COMING SOON')}</span>
         </div>
       </article>
     `).join('');
 
     appEl.innerHTML = `
       <div class="page-shell">
-        ${renderNav('dvds', root)}
+        ${renderNav(opts.navKey, root)}
         <header class="hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}${opts.headerArt}')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
-              <img src="${root}assets/logo_bayview.jpg" alt="Wotan Race DVDs">
+              <img src="${root}${opts.logo}" alt="${escapeHtml(opts.logoAlt)}">
             </div>
             <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span>CHAMPIONSHIP COLLECTION // @wotan_race</span></div>
-              <h1 class="hero-title">DVD <span class="accent">COVERS</span></h1>
+              <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(opts.badge)}</span></div>
+              <h1 class="hero-title">${opts.titleHtml}</h1>
               <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
-              <p class="hero-sub">Official championship DVD cover editions awarded to elimination cup winners.</p>
+              <p class="hero-sub">${escapeHtml(opts.subtitle)}</p>
             </div>
           </div>
         </header>
@@ -183,48 +184,32 @@
     `;
   }
 
-  function renderMagazinesPage(appEl) {
-    const root = getRootPrefix();
-    const cards = (cfg.MAGAZINES || []).map(item => `
-      <article class="media-card">
-        <div class="media-cover-wrap">
-          <img src="${root}${item.cover}" alt="${escapeHtml(item.title)} Magazine Cover">
-        </div>
-        <div class="media-card-body">
-          <div class="media-badges-row">
-            <span class="media-tag-inline">${escapeHtml(item.issue)}</span>
-            <span class="media-tag-inline">${escapeHtml(item.tag)}</span>
-          </div>
-          <h2 class="media-card-event">${escapeHtml(item.title)}</h2>
-          <p class="media-card-meta">${escapeHtml(item.event)}</p>
-          <p class="media-card-desc">${escapeHtml(item.feature)}</p>
-          <a class="portal-card-btn" href="${root}${item.registerHref}">ENTER EVENT &gt;&gt;&gt;</a>
-        </div>
-      </article>
-    `).join('');
+  function renderDvdsPage(appEl) {
+    renderMediaShowcasePage(appEl, {
+      navKey: 'dvds',
+      kindLabel: 'DVD',
+      items: cfg.DVDS,
+      headerArt: 'assets/header_bayview.jpg',
+      logo: 'assets/logo_bayview.jpg',
+      logoAlt: 'Wotan Race DVDs',
+      badge: 'CHAMPIONSHIP COLLECTION // @wotan_race',
+      titleHtml: 'DVD <span class="accent">COVERS</span>',
+      subtitle: 'Official championship DVD cover editions awarded to elimination cup winners.'
+    });
+  }
 
-    appEl.innerHTML = `
-      <div class="page-shell">
-        ${renderNav('magazines', root)}
-        <header class="hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_mw.jpg')"></div>
-          <div class="hero-inner">
-            <div class="hero-logo-wrap">
-              <img src="${root}assets/logo_mw.jpg" alt="Wotan Race Magazines">
-            </div>
-            <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span>PRINT ARCHIVE // INFAMOUS BOOK OF THE STREETS</span></div>
-              <h1 class="hero-title">STREET <span class="accent">MAGAZINES</span></h1>
-              <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
-              <p class="hero-sub">Underground import tuner magazine covers &amp; champion spotlight spreads.</p>
-            </div>
-          </div>
-        </header>
-        <div class="checkered-strip" aria-hidden="true"></div>
-        <section class="media-grid">${cards}</section>
-        ${renderFooter(root)}
-      </div>
-    `;
+  function renderMagazinesPage(appEl) {
+    renderMediaShowcasePage(appEl, {
+      navKey: 'magazines',
+      kindLabel: 'MAGAZINE',
+      items: cfg.MAGAZINES,
+      headerArt: 'assets/header_mw.jpg',
+      logo: 'assets/logo_mw.jpg',
+      logoAlt: 'Wotan Race Magazines',
+      badge: 'PRINT ARCHIVE // INFAMOUS BOOK OF THE STREETS',
+      titleHtml: 'STREET <span class="accent">MAGAZINES</span>',
+      subtitle: 'Underground import tuner magazine covers & champion spotlight spreads.'
+    });
   }
 
   function renderBvtvPage(appEl) {
@@ -346,6 +331,52 @@
     `;
   }
 
+  const COUNTRY_CODE_MAP = (() => {
+    const map = Object.create(null);
+    (cfg.COUNTRIES || []).forEach(c => {
+      if (c && c.name && c.code) {
+        map[c.name.toLowerCase()] = c.code;
+      }
+    });
+    const aliases = {
+      'usa': 'us',
+      'u.s.a.': 'us',
+      'u.s.': 'us',
+      'united states of america': 'us',
+      'uk': 'gb',
+      'u.k.': 'gb',
+      'great britain': 'gb',
+      'england': 'gb-eng',
+      'scotland': 'gb-sct',
+      'wales': 'gb-wls',
+      'brasil': 'br',
+      'türkiye': 'tr',
+      'turkiye': 'tr',
+      'czech republic': 'cz',
+      'holland': 'nl',
+      'korea': 'kr',
+      'republic of korea': 'kr',
+      'russian federation': 'ru'
+    };
+    Object.keys(aliases).forEach(k => { map[k] = aliases[k]; });
+    return map;
+  })();
+
+  function resolveCountryCode(name) {
+    const key = String(name || '').trim().toLowerCase();
+    return COUNTRY_CODE_MAP[key] || '';
+  }
+
+  function renderFlagDot(countryName) {
+    const label = String(countryName || '').trim() || 'Unknown';
+    const code = resolveCountryCode(label);
+    if (!code) {
+      return `<span class="flag-dot-wrap" title="${escapeHtml(label)}"><span class="flag-dot-fallback">--</span></span>`;
+    }
+    const shortCode = code.slice(0, 2).toUpperCase();
+    return `<span class="flag-dot-wrap" title="${escapeHtml(label)}"><img class="flag-dot-img" src="https://flagcdn.com/w40/${escapeHtml(code)}.png" alt="${escapeHtml(label)} flag" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><span class="flag-dot-fallback" style="display:none;">${escapeHtml(shortCode)}</span></span>`;
+  }
+
   function setupCustomDropdown(container, options, onSelect) {
     const trigger = container.querySelector('.dropdown-trigger');
     const triggerText = container.querySelector('.dropdown-trigger-text');
@@ -353,18 +384,25 @@
     const listEl = container.querySelector('.dropdown-list');
     let selectedVal = '';
 
+    const normalized = options.map(opt => (
+      typeof opt === 'string'
+        ? { value: opt, label: opt, flagHtml: '' }
+        : { value: opt.value, label: opt.label, flagHtml: opt.flagHtml || '' }
+    ));
+
     function renderOptions(filterText) {
       const q = String(filterText || '').trim().toLowerCase();
-      const filtered = q ? options.filter(o => o.toLowerCase().includes(q)) : options;
+      const filtered = q ? normalized.filter(o => o.label.toLowerCase().includes(q)) : normalized;
       if (!filtered.length) {
         listEl.innerHTML = '<div class="dropdown-empty">No matching option</div>';
         return;
       }
-      listEl.innerHTML = filtered.map(opt => `
-        <button type="button" class="dropdown-option ${opt === selectedVal ? 'selected' : ''}" data-value="${escapeHtml(opt)}">
-          ${escapeHtml(opt)}
-        </button>
-      `).join('');
+      listEl.innerHTML = filtered.map(opt => {
+        const inner = opt.flagHtml
+          ? `<span class="dropdown-option-country">${opt.flagHtml}<span>${escapeHtml(opt.label)}</span></span>`
+          : escapeHtml(opt.label);
+        return `<button type="button" class="dropdown-option ${opt.value === selectedVal ? 'selected' : ''}" data-value="${escapeHtml(opt.value)}">${inner}</button>`;
+      }).join('');
     }
 
     function openMenu() {
@@ -406,7 +444,12 @@
       const btn = e.target.closest('.dropdown-option');
       if (!btn) return;
       selectedVal = btn.dataset.value || '';
-      triggerText.textContent = selectedVal;
+      const matched = normalized.find(o => o.value === selectedVal);
+      if (matched && matched.flagHtml) {
+        triggerText.innerHTML = `<span class="dropdown-trigger-country">${matched.flagHtml}<span>${escapeHtml(matched.label)}</span></span>`;
+      } else {
+        triggerText.textContent = matched ? matched.label : selectedVal;
+      }
       triggerText.classList.remove('placeholder');
       onSelect(selectedVal);
       closeMenu();
@@ -464,7 +507,16 @@
 
               <div class="form-row">
                 <div class="field-label-pill">${ICONS.nationality}<span class="field-num">03</span><span class="field-name">NATIONALITY</span></div>
-                <input id="fNationality" class="pill-input" type="text" maxlength="60" placeholder="e.g. Brazil, USA, Germany" required>
+                <div id="ddNationality" class="custom-dropdown">
+                  <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dropdown-trigger-text placeholder">Select nationality...</span>
+                    <span class="dropdown-arrow"></span>
+                  </button>
+                  <div class="dropdown-menu" role="listbox">
+                    <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search country..."></div>
+                    <div class="dropdown-list"></div>
+                  </div>
+                </div>
               </div>
 
               <div class="form-row">
@@ -524,6 +576,12 @@
                   </div>
                 `).join('')}
               </div>
+              ${ev.rewardsNote ? `
+                <div class="rewards-note" title="${escapeHtml(ev.rewardsNote)}">
+                  <span class="rewards-note-q" aria-label="Prize details">?</span>
+                  <span class="rewards-note-text">* ${escapeHtml(ev.rewardsNote)} *</span>
+                </div>
+              ` : ''}
               <div class="stats-stack">
                 <div class="stat-row">
                   <span class="stat-label">REGISTERED DRIVERS</span>
@@ -557,6 +615,7 @@
                   <tr>
                     <th>NICKNAME</th>
                     <th>DISCORD USER</th>
+                    <th class="flag-col">FLAG</th>
                     <th>NATIONALITY</th>
                     <th>PRIMARY CAR</th>
                     <th>BACKUP CAR</th>
@@ -564,7 +623,7 @@
                   </tr>
                 </thead>
                 <tbody id="rosterBody">
-                  <tr><td colspan="6" class="roster-empty">Loading live entries...</td></tr>
+                  <tr><td colspan="7" class="roster-empty">Loading live entries...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -576,7 +635,13 @@
       </div>
     `;
 
-    const state = { primaryCar: '', backupCar: '', bestUtc: '' };
+    const state = { nationality: '', primaryCar: '', backupCar: '', bestUtc: '' };
+    const countryOptions = (cfg.COUNTRIES || []).map(c => ({
+      value: c.name,
+      label: c.name,
+      flagHtml: renderFlagDot(c.name)
+    }));
+    const ddNationality = setupCustomDropdown(document.getElementById('ddNationality'), countryOptions, v => { state.nationality = v; });
     const ddPrimary = setupCustomDropdown(document.getElementById('ddPrimaryCar'), cfg.CARS, v => { state.primaryCar = v; });
     const ddBackup = setupCustomDropdown(document.getElementById('ddBackupCar'), cfg.CARS, v => { state.backupCar = v; });
     const ddUtc = setupCustomDropdown(document.getElementById('ddBestUtc'), cfg.UTC_TIMES, v => { state.bestUtc = v; });
@@ -606,7 +671,7 @@
       statNationalities.textContent = String((payload && payload.uniqueNationalities != null) ? payload.uniqueNationalities : 0);
 
       if (!entries.length) {
-        rosterBody.innerHTML = '<tr><td colspan="6" class="roster-empty">No drivers registered yet. Be the first on the grid.</td></tr>';
+        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">No drivers registered yet. Be the first on the grid.</td></tr>';
         rosterMobile.innerHTML = '<div class="roster-empty">No drivers registered yet. Be the first on the grid.</div>';
         return;
       }
@@ -615,6 +680,7 @@
         <tr>
           <td><strong>${escapeHtml(item.nickname)}</strong></td>
           <td>${escapeHtml(item.discord)}</td>
+          <td class="flag-cell">${renderFlagDot(item.nationality)}</td>
           <td>${escapeHtml(item.nationality)}</td>
           <td>${escapeHtml(item.primaryCar)}</td>
           <td>${escapeHtml(item.backupCar)}</td>
@@ -626,7 +692,7 @@
         <div class="roster-mobile-card">
           <div class="roster-mobile-head">
             <span>${escapeHtml(item.nickname)}</span>
-            <span style="color:var(--red-glow);font-size:0.74rem;">${escapeHtml(item.nationality)}</span>
+            <span class="roster-mobile-nat">${renderFlagDot(item.nationality)}<span>${escapeHtml(item.nationality)}</span></span>
           </div>
           <div class="roster-mobile-grid">
             <span><strong>Discord</strong>${escapeHtml(item.discord)}</span>
@@ -643,7 +709,7 @@
       if (!apiUrl) {
         statDrivers.textContent = '0';
         statNationalities.textContent = '0';
-        rosterBody.innerHTML = '<tr><td colspan="6" class="roster-empty">Configure APPS_SCRIPT_URL in js/events.js to connect live Google Drive entries.</td></tr>';
+        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">Configure APPS_SCRIPT_URL in js/events.js to connect live Google Drive entries.</td></tr>';
         rosterMobile.innerHTML = '<div class="roster-empty">Configure APPS_SCRIPT_URL in js/events.js to connect live Google Drive entries.</div>';
         return;
       }
@@ -653,7 +719,7 @@
         if (data && data.ok) renderRoster(data);
         else setStatus('error', (data && data.error) || 'Failed to load live roster.');
       } catch (err) {
-        rosterBody.innerHTML = '<tr><td colspan="6" class="roster-empty">Unable to reach Google Drive endpoint right now.</td></tr>';
+        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">Unable to reach Google Drive endpoint right now.</td></tr>';
         rosterMobile.innerHTML = '<div class="roster-empty">Unable to reach Google Drive endpoint right now.</div>';
       }
     }
@@ -662,7 +728,7 @@
       e.preventDefault();
       const nickname = document.getElementById('fNickname').value.trim();
       const discord = document.getElementById('fDiscord').value.trim();
-      const nationality = document.getElementById('fNationality').value.trim();
+      const nationality = state.nationality;
 
       if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.bestUtc) {
         setStatus('error', 'Please complete all 6 required fields before submitting.');
@@ -700,9 +766,11 @@
         }
         renderRoster(data);
         document.getElementById('entryForm').reset();
+        state.nationality = '';
         state.primaryCar = '';
         state.backupCar = '';
         state.bestUtc = '';
+        ddNationality.reset('Select nationality...');
         ddPrimary.reset('Select primary car...');
         ddBackup.reset('Select backup car...');
         ddUtc.reset('Select UTC window...');
