@@ -37,7 +37,7 @@
       { key: 'home', label: 'PORTAL', href: root + 'index.html' },
       { key: 'bayview', label: 'BAYVIEW CUP', href: root + 'bayview/' },
       { key: 'mw', label: 'MW CUP', href: root + 'mw/' },
-      { key: 'league2027', label: 'LEAGUE 2027', href: root + 'league2027/' },
+      { key: 'league2027', label: 'KHAN DESTINE', href: root + 'league2027/' },
       { key: 'dvds', label: 'DVDs', href: root + 'dvds/' },
       { key: 'magazines', label: 'MAGAZINES', href: root + 'magazines/' },
       { key: 'bvtv', label: 'BVTV LIVE', href: root + 'bvtv/', live: true },
@@ -466,6 +466,44 @@
     };
   }
 
+  function openImageLightbox(src, title, alt) {
+    const existing = document.getElementById('wotanLightbox');
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'wotanLightbox';
+    backdrop.className = 'lightbox-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', title || 'Image Zoom Preview');
+    backdrop.innerHTML = `
+      <div class="lightbox-dialog">
+        <div class="lightbox-top">
+          <span class="lightbox-title">${escapeHtml(title || '')}</span>
+          <button type="button" class="lightbox-close" aria-label="Close preview">CLOSE ✕</button>
+        </div>
+        <img class="lightbox-img" src="${escapeHtml(src)}" alt="${escapeHtml(alt || title || 'Preview')}">
+      </div>
+    `;
+
+    function close() {
+      backdrop.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+    }
+
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop || e.target.closest('.lightbox-close')) close();
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(backdrop);
+    const closeBtn = backdrop.querySelector('.lightbox-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
   function renderEventPage(appEl, eventKey) {
     const ev = cfg.EVENTS[eventKey];
     if (!ev) return renderHome(appEl);
@@ -565,8 +603,11 @@
           <aside class="hud-card" aria-label="Championship Rewards">
             <div class="hud-card-header"><span class="hud-header-accent">02 //</span> ${escapeHtml(ev.sectionRightTitle)}</div>
             <div class="hud-card-body">
-              <div class="rewards-img-wrap">
+              <div class="rewards-img-wrap" id="rewardsImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} rewards">
                 <img src="${root}${ev.rewardsArt}" alt="${escapeHtml(ev.name)} Rewards">
+                <div class="rewards-zoom-hint" aria-hidden="true">
+                  <span class="rewards-zoom-pill">CLICK TO ZOOM</span>
+                </div>
               </div>
               <div class="rewards-chips">
                 ${ev.rewardsList.map(r => `
@@ -653,6 +694,18 @@
         document.querySelectorAll('.custom-dropdown.open').forEach(el => el.classList.remove('open'));
       }
     });
+
+    const rewardsTrigger = document.getElementById('rewardsImgTrigger');
+    if (rewardsTrigger) {
+      const triggerZoom = () => openImageLightbox(root + ev.rewardsArt, ev.name + ' // REWARDS', ev.name + ' Rewards');
+      rewardsTrigger.addEventListener('click', triggerZoom);
+      rewardsTrigger.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerZoom();
+        }
+      });
+    }
 
     const statusBanner = document.getElementById('statusBanner');
     const statDrivers = document.getElementById('statDrivers');

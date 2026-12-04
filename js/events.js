@@ -438,24 +438,24 @@ window.WOTAN_CONFIG = {
     league2027: {
       key: 'league2027',
       slug: 'league2027',
-      name: 'CLANDESTINE LEAGUE 2027',
-      shortName: 'LEAGUE 2027',
+      name: 'KHAN DESTINE',
+      shortName: 'KHAN DESTINE',
       seasonBadge: '2027 SEASON // POINTS',
-      subtitle: 'OFFICIAL DRIVER REGISTRATION • POINTS FORMAT',
+      subtitle: 'POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       sectionRightTitle: 'LEAGUE PRIZE POOL',
-      briefingBadge: 'LEAGUE BRIEFING',
-      briefingText: 'Complete all 6 fields above and submit your entry to the Clandestine League 2027 organizers.',
-      rightTag: 'POINTS // $100 >>>',
+      briefingBadge: 'KHAN BRIEFING',
+      briefingText: 'From clandestine streets to destiny — enter the grid; only 1 driver carries the solo KHAN crew tag per season.',
+      rightTag: 'POINTS // KHAN >>>',
       formatLabel: 'POINTS',
-      prizeHeadline: '$100 USD CASH PRIZE POOL',
+      prizeHeadline: '$100 USD + SOLO KHAN CREW TAG',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/12PCqj2W3snHRvSRpsGZJKQnHLfI5rQ4Q04AmBYdRens/edit?gid=0#gid=0',
       logo: 'assets/logo_league2027.jpg',
       headerArt: 'assets/header_league2027.jpg',
       rewardsArt: 'assets/rewards_league2027.png',
       rewardsList: [
-        { title: '$100 USD', sub: 'CASH PRIZE POOL', accent: 'red' },
-        { title: 'POINTS SYSTEM', sub: 'CHAMPIONSHIP FORMAT', accent: 'white' },
-        { title: '2027 SEASON', sub: 'CLANDESTINE LEAGUE', accent: 'white' }
+        { title: '$100 USD', sub: 'CASH PRIZE POOL', accent: 'gold' },
+        { title: 'WINNER OF CREW TAG', sub: 'KHAN • 1 PLAYER / SEASON', accent: 'red' },
+        { title: 'CLAN-DESTINED', sub: 'ONE CLAN • ONE KHAN', accent: 'white' }
       ]
     }
   }
