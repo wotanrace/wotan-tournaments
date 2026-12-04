@@ -17,6 +17,7 @@
   };
 
   function getRootPrefix() {
+    if (document.body.dataset.depth === 'root') return '/';
     const depth = Number(document.body.dataset.depth || '0');
     return depth > 0 ? '../'.repeat(depth) : '';
   }
@@ -35,13 +36,13 @@
   function renderNav(activeKey, root) {
     const items = [
       { key: 'home', label: 'PORTAL', href: root + 'index.html' },
-      { key: 'bayview', label: 'BAYVIEW CUP', href: root + 'bayview/' },
-      { key: 'mw', label: 'MW CUP', href: root + 'mw/' },
-      { key: 'league2027', label: 'KHAN DESTINE', href: root + 'league2027/' },
+      { key: 'bayview', label: 'BAYVIEW CUP', href: root + 'register/race/bayview/' },
+      { key: 'mw', label: 'MW CUP', href: root + 'register/race/rockport/' },
+      { key: 'league2027', label: 'KHAN DESTINE LEAGUE', href: root + 'register/race/khandestine/' },
       { key: 'dvds', label: 'DVDs', href: root + 'dvds/' },
-      { key: 'magazines', label: 'MAGAZINES', href: root + 'magazines/' },
+      { key: 'magazines', label: 'MAGS', href: root + 'magazines/' },
       { key: 'bvtv', label: 'BVTV LIVE', href: root + 'bvtv/', live: true },
-      { key: 'socials', label: 'SOCIALS', href: root + 'socials/' }
+      { key: 'socials', label: 'LINKS', href: root + 'socials/' }
     ];
     return `
       <nav class="top-nav" aria-label="Primary Navigation">
@@ -77,7 +78,7 @@
   function renderHome(appEl) {
     const root = getRootPrefix();
     const cards = Object.values(cfg.EVENTS).map(ev => `
-      <article class="portal-card">
+      <a class="portal-card" href="${root}${ev.route || (ev.slug + '/')}">
         <div class="portal-card-art" style="background-image:url('${root}${ev.headerArt}')">
           <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>
           <div class="portal-card-logo">
@@ -88,9 +89,9 @@
           <h2 class="portal-card-title">${escapeHtml(ev.name)}</h2>
           <p class="portal-card-prize">${escapeHtml(ev.prizeHeadline)}</p>
           <p style="font-size:0.84rem;color:var(--silver);line-height:1.45;">${escapeHtml(ev.subtitle)}</p>
-          <a class="portal-card-btn" href="${root}${ev.slug}/">OPEN REGISTRATION &gt;&gt;&gt;</a>
+          <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
         </div>
-      </article>
+      </a>
     `).join('');
 
     appEl.innerHTML = `
@@ -232,8 +233,12 @@
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>BAYVIEW TELEVISION // TWITCH @wotan_race</span></div>
-              <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
-              <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
+              <div class="hero-bvtv-stack">
+                <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
+                <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE TV SIGNAL">
+                  <span>CLANDESTINE</span><span>TV</span><span>SIGNAL</span>
+                </div>
+              </div>
               <p class="hero-sub">Watch live highway heats, bracket eliminations, and street duels straight inside BVTV.</p>
             </div>
           </div>
@@ -286,14 +291,7 @@
     const root = getRootPrefix();
     const cards = (cfg.SOCIALS || []).map(s => {
       const iconKey = s.key === 'discord' ? 'discordSocial' : s.key;
-      const actionBtn = s.url
-        ? `<a class="portal-card-btn" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.cta)}</a>`
-        : `<span class="portal-card-btn" style="background:var(--bg-panel);border-color:var(--border-subtle);color:var(--silver);">HANDLE: ${escapeHtml(s.handle)}</span>`;
-      const extraBtn = s.internalHref
-        ? `<a class="social-btn-secondary" href="${root}${escapeHtml(s.internalHref)}">OPEN BVTV EMBED</a>`
-        : '';
-      return `
-        <article class="social-card ${s.key === 'discord' ? 'discord-wide' : ''}">
+      const bodyHtml = `
           <div class="social-card-head">
             <div class="social-icon-box">${ICONS[iconKey] || ''}</div>
             <div>
@@ -302,9 +300,16 @@
             </div>
           </div>
           <p class="social-desc">${escapeHtml(s.desc)}</p>
-          <div class="social-actions">${actionBtn}${extraBtn}</div>
-        </article>
+          <div class="social-actions">
+            ${s.url
+              ? `<span class="portal-card-btn">${escapeHtml(s.cta)}</span>`
+              : `<span class="portal-card-btn" style="background:var(--bg-panel);border-color:var(--border-subtle);color:var(--silver);">HANDLE: ${escapeHtml(s.handle)}</span>`}
+          </div>
       `;
+      if (s.url) {
+        return `<a class="social-card social-card-link ${s.key === 'discord' ? 'discord-wide' : ''}" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${bodyHtml}</a>`;
+      }
+      return `<article class="social-card ${s.key === 'discord' ? 'discord-wide' : ''}">${bodyHtml}</article>`;
     }).join('');
 
     appEl.innerHTML = `
@@ -841,6 +846,38 @@
     loadLiveRoster();
   }
 
+  function render404Page(appEl) {
+    const root = getRootPrefix();
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('', root)}
+        <section class="hud-card error-404-card" aria-label="Error 404">
+          <div class="hud-card-header"><span class="hud-header-accent">404 //</span> CHIMERA GLITCH — ROUTE NOT FOUND</div>
+          <div class="hud-card-body error-404-grid">
+            <div class="error-404-art-wrap">
+              <img src="${root}assets/art_404.jpg" alt="404 Glitched Car Motorcycle Bicycle Metamorphosis">
+              <div class="error-404-scanbadge">ERR_404 // SPEC MISMATCH</div>
+            </div>
+            <div class="error-404-copy">
+              <div class="error-404-code">404 <span class="accent">// GLITCH</span></div>
+              <h1 class="error-404-heading">CAR FRONT. MOTO CORE. BICYCLE REAR.</h1>
+              <p class="error-404-desc">Looks like our underground garage compiled a Silvia S15 nose onto a sportbike engine and a fixie pedal rear wheel. Whatever URL you requested rolled off the highway.</p>
+              <div class="error-404-meta">DETECTED CHASSIS: SILVIA + SUPERBIKE + PEDAL // CODE 404</div>
+              <div class="error-404-actions">
+                <a class="portal-card-btn" href="${root}index.html">BACK TO PORTAL &gt;&gt;&gt;</a>
+                <a class="social-btn-secondary" href="${root}register/race/bayview/">BAYVIEW REGISTER</a>
+                <a class="social-btn-secondary" href="${root}register/race/rockport/">ROCKPORT REGISTER</a>
+                <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHAN DESTINE LEAGUE</a>
+                <a class="social-btn-secondary" href="${root}live/">BVTV / LIVE</a>
+              </div>
+            </div>
+          </div>
+        </section>
+        ${renderFooter(root)}
+      </div>
+    `;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const appEl = document.getElementById('app');
     if (!appEl) return;
@@ -850,6 +887,7 @@
     else if (pageType === 'magazines') renderMagazinesPage(appEl);
     else if (pageType === 'bvtv') renderBvtvPage(appEl);
     else if (pageType === 'socials') renderSocialsPage(appEl);
+    else if (pageType === '404') render404Page(appEl);
     else {
       const params = new URLSearchParams(window.location.search);
       const key = document.body.dataset.event || params.get('event') || 'bayview';

@@ -386,6 +386,7 @@ window.WOTAN_CONFIG = {
     bayview: {
       key: 'bayview',
       slug: 'bayview',
+      route: 'register/race/bayview/',
       name: 'BAYVIEW HIGHWAY CUP',
       shortName: 'BAYVIEW CUP',
       seasonBadge: 'SEASON 2026 // ELIMINATION',
@@ -412,6 +413,7 @@ window.WOTAN_CONFIG = {
     mw: {
       key: 'mw',
       slug: 'mw',
+      route: 'register/race/rockport/',
       name: 'MW HIGHWAY CUP',
       shortName: 'MW CUP',
       seasonBadge: 'SEASON 2026 // ELIMINATION',
@@ -438,13 +440,14 @@ window.WOTAN_CONFIG = {
     league2027: {
       key: 'league2027',
       slug: 'league2027',
-      name: 'KHAN DESTINE',
-      shortName: 'KHAN DESTINE',
+      route: 'register/race/khandestine/',
+      name: 'KHAN DESTINE LEAGUE',
+      shortName: 'KHAN DESTINE LEAGUE',
       seasonBadge: '2027 SEASON // POINTS',
       subtitle: 'POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       sectionRightTitle: 'LEAGUE PRIZE POOL',
       briefingBadge: 'KHAN BRIEFING',
-      briefingText: 'From clandestine streets to destiny — enter the grid; only 1 driver carries the solo KHAN crew tag per season.',
+      briefingText: 'Enter KHAN DESTINE LEAGUE — outlast every Clan from clandestine streets to destiny; only 1 driver carries the solo KHAN tag per season.',
       rightTag: 'POINTS // KHAN >>>',
       formatLabel: 'POINTS',
       prizeHeadline: '$100 USD + SOLO KHAN CREW TAG',
