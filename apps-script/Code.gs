@@ -56,7 +56,7 @@ var SHEETS_CONFIG = {
   },
   league2027: {
     id: '12PCqj2W3snHRvSRpsGZJKQnHLfI5rQ4Q04AmBYdRens',
-    name: 'Khan Destine League'
+    name: 'Khandestine League'
   }
 };
 
@@ -106,7 +106,7 @@ var MYSTERY_SHOP_ITEMS = [
     tag: 'WRAITH-03',
     rarity: 'SECRET',
     priceLabel: 'GHOST DROP // 003',
-    desc: 'Analog cassette carrying forbidden Rockport & Khan Destine telemetry coordinates.'
+    desc: 'Analog cassette carrying forbidden Rockport & Khandestine telemetry coordinates.'
   }
 ];
 
@@ -519,15 +519,39 @@ function getEntriesPayload(eventKey) {
   };
 }
 
+function cacheOAuthPollResult(pollId, payload) {
+  if (!pollId) return;
+  var serialized = JSON.stringify(payload);
+  var cache = CacheService.getScriptCache();
+  cache.put('oauth_auth_' + pollId, serialized, 180);
+  cache.put('gh_auth_' + pollId, serialized, 180);
+}
+
+function issueOAuthSessionPayload(email, provider, externalId, avatarUrl, pollId) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(12000);
+  var payload;
+  try {
+    var vault = getVaultSpreadsheet();
+    var user = upsertOAuthUser(vault, email, provider, externalId, avatarUrl);
+    var sessionToken = createSessionToken(vault, user.email, provider);
+    payload = {
+      ok: true,
+      sessionToken: sessionToken,
+      user: buildUserPayload(vault, user)
+    };
+  } finally {
+    lock.releaseLock();
+  }
+  cacheOAuthPollResult(pollId, payload);
+  return payload;
+}
+
 function renderOAuthPopupResponse(origin, pollId, payload) {
   if (ALLOWED_ORIGINS.indexOf(origin) === -1) {
     origin = 'https://www.wotanrace.org';
   }
-  if (pollId) {
-    var serialized = JSON.stringify(payload);
-    CacheService.getScriptCache().put('oauth_auth_' + pollId, serialized, 180);
-    CacheService.getScriptCache().put('gh_auth_' + pollId, serialized, 180);
-  }
+  cacheOAuthPollResult(pollId, payload);
   var safeOrigin = JSON.stringify(origin);
   var safePayload = JSON.stringify(payload);
   var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Wotan Race Auth</title></head>'
@@ -544,22 +568,17 @@ function renderOAuthPopupResponse(origin, pollId, payload) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-function handleGoogleOAuthCallback(code, rawState) {
-  var stateParts = String(rawState || '').split('|');
-  var origin = stateParts[0] || 'https://www.wotanrace.org';
-  var pollId = stateParts[1] || '';
-  var payload = { ok: false, error: 'Google OAuth failed.' };
-
+function exchangeGoogleOAuthCode(code, redirectUri, pollId) {
   try {
     var clientId = getScriptProp('GOOGLE_CLIENT_ID', '');
     var clientSecret = getScriptProp('GOOGLE_CLIENT_SECRET', '');
     if (!clientId || !clientSecret) {
       throw new Error('Google OAuth client not configured in ScriptProperties.');
     }
-    var scriptExecUrl = '';
-    try {
-      scriptExecUrl = ScriptApp.getService().getUrl() || '';
-    } catch (e) {}
+    var redir = String(redirectUri || '').trim();
+    if (!redir) {
+      try { redir = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+    }
 
     var tokenRes = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
       method: 'post',
@@ -567,7 +586,7 @@ function handleGoogleOAuthCallback(code, rawState) {
         code: code,
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: scriptExecUrl,
+        redirect_uri: redir,
         grant_type: 'authorization_code'
       },
       muteHttpExceptions: true
@@ -587,33 +606,15 @@ function handleGoogleOAuthCallback(code, rawState) {
       throw new Error('Google account email missing or unverified.');
     }
 
-    var lock = LockService.getScriptLock();
-    lock.waitLock(12000);
-    try {
-      var vault = getVaultSpreadsheet();
-      var user = upsertOAuthUser(vault, email, 'google', String(gUser.sub || ''), gUser.picture || '');
-      var sessionToken = createSessionToken(vault, user.email, 'google');
-      payload = {
-        ok: true,
-        sessionToken: sessionToken,
-        user: buildUserPayload(vault, user)
-      };
-    } finally {
-      lock.releaseLock();
-    }
+    return issueOAuthSessionPayload(email, 'google', String(gUser.sub || ''), gUser.picture || '', pollId);
   } catch (err) {
-    payload = { ok: false, error: String(err) };
+    var fail = { ok: false, error: String(err) };
+    cacheOAuthPollResult(pollId, fail);
+    return fail;
   }
-
-  return renderOAuthPopupResponse(origin, pollId, payload);
 }
 
-function handleGitHubOAuthCallback(code, rawState) {
-  var stateParts = String(rawState || '').split('|');
-  var origin = stateParts[0] || 'https://www.wotanrace.org';
-  var pollId = stateParts[1] || '';
-
-  var payload = { ok: false, error: 'GitHub OAuth failed.' };
+function exchangeGitHubOAuthCode(code, redirectUri, pollId) {
   try {
     var clientId = getScriptProp('GITHUB_CLIENT_ID', '');
     var clientSecret = getScriptProp('GITHUB_CLIENT_SECRET', '');
@@ -621,17 +622,17 @@ function handleGitHubOAuthCallback(code, rawState) {
       throw new Error('GitHub OAuth not configured in ScriptProperties.');
     }
 
-    var scriptExecUrl = '';
-    try {
-      scriptExecUrl = ScriptApp.getService().getUrl() || '';
-    } catch (e) {}
+    var redir = String(redirectUri || '').trim();
+    if (!redir) {
+      try { redir = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+    }
     var tokenPayload = {
       client_id: clientId,
       client_secret: clientSecret,
       code: code
     };
-    if (scriptExecUrl) {
-      tokenPayload.redirect_uri = scriptExecUrl;
+    if (redir) {
+      tokenPayload.redirect_uri = redir;
     }
     var tokenRes = UrlFetchApp.fetch('https://github.com/login/oauth/access_token', {
       method: 'post',
@@ -677,25 +678,72 @@ function handleGitHubOAuthCallback(code, rawState) {
       email = String(ghUser.login).toLowerCase() + '@users.noreply.github.com';
     }
 
-    var lock = LockService.getScriptLock();
-    lock.waitLock(12000);
-    try {
-      var vault = getVaultSpreadsheet();
-      var user = upsertOAuthUser(vault, email, 'github', String(ghUser.id || ghUser.login || ''), ghUser.avatar_url || '');
-      var sessionToken = createSessionToken(vault, user.email, 'github');
-      payload = {
-        ok: true,
-        sessionToken: sessionToken,
-        user: buildUserPayload(vault, user)
-      };
-    } finally {
-      lock.releaseLock();
-    }
+    return issueOAuthSessionPayload(email, 'github', String(ghUser.id || ghUser.login || ''), ghUser.avatar_url || '', pollId);
   } catch (err) {
-    payload = { ok: false, error: String(err) };
+    var fail = { ok: false, error: String(err) };
+    cacheOAuthPollResult(pollId, fail);
+    return fail;
   }
+}
 
+function handleGoogleOAuthCallback(code, rawState) {
+  var stateParts = String(rawState || '').split('|');
+  var origin = stateParts[0] || 'https://www.wotanrace.org';
+  var pollId = stateParts[1] || '';
+  var payload = exchangeGoogleOAuthCode(code, '', pollId);
   return renderOAuthPopupResponse(origin, pollId, payload);
+}
+
+function handleGitHubOAuthCallback(code, rawState) {
+  var stateParts = String(rawState || '').split('|');
+  var origin = stateParts[0] || 'https://www.wotanrace.org';
+  var pollId = stateParts[1] || '';
+  var payload = exchangeGitHubOAuthCode(code, '', pollId);
+  return renderOAuthPopupResponse(origin, pollId, payload);
+}
+
+function handleOAuthCallbackPost(data) {
+  var provider = String(data.provider || '').trim().toLowerCase();
+  var code = String(data.code || '').trim();
+  var rawState = String(data.state || '');
+  var redirectUri = String(data.redirectUri || '').trim();
+  if (!code || !rawState) {
+    return jsonResponse({ ok: false, error: 'Missing OAuth code or state.' });
+  }
+  var parts = rawState.split('|');
+  var pollId = parts.length >= 3 ? parts[2] : (parts[1] || '');
+  if (provider === 'google' || rawState.indexOf('google|') === 0) {
+    return jsonResponse(exchangeGoogleOAuthCode(code, redirectUri, pollId));
+  }
+  return jsonResponse(exchangeGitHubOAuthCode(code, redirectUri, pollId));
+}
+
+function getCommunityBatchStats(rawTargets) {
+  var vault = getVaultSpreadsheet();
+  var targets = String(rawTargets || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  var stats = {};
+  for (var i = 0; i < targets.length; i++) {
+    stats[targets[i]] = { likes: 0, comments: 0 };
+  }
+  var plSh = vault.getSheetByName('PageLikes');
+  var plLast = plSh.getLastRow();
+  if (plLast >= 2) {
+    var plRows = plSh.getRange(2, 1, plLast - 1, 1).getDisplayValues();
+    for (var j = 0; j < plRows.length; j++) {
+      var tid = String(plRows[j][0] || '').trim();
+      if (stats[tid]) stats[tid].likes++;
+    }
+  }
+  var cSh = vault.getSheetByName('Comments');
+  var cLast = cSh.getLastRow();
+  if (cLast >= 2) {
+    var cRows = cSh.getRange(2, 2, cLast - 1, 1).getDisplayValues();
+    for (var k = 0; k < cRows.length; k++) {
+      var cid = String(cRows[k][0] || '').trim();
+      if (stats[cid]) stats[cid].comments++;
+    }
+  }
+  return { ok: true, stats: stats };
 }
 
 function doGet(e) {
@@ -716,6 +764,10 @@ function doGet(e) {
       var cached = pollId ? (cache.get('oauth_auth_' + pollId) || cache.get('gh_auth_' + pollId)) : null;
       if (!cached) return jsonResponse({ ok: false, pending: true });
       return jsonResponse(JSON.parse(cached));
+    }
+
+    if (action === 'communityStats') {
+      return jsonResponse(getCommunityBatchStats(params.targets || ''));
     }
 
     if (action === 'community') {
@@ -1062,6 +1114,7 @@ function doPost(e) {
     var data = JSON.parse(raw);
     var action = String(data.action || 'registerRace').trim();
 
+    if (action === 'oauthCallback') return handleOAuthCallbackPost(data);
     if (action === 'googleLogin') return handleGoogleLoginPost(data);
     if (action === 'emailRegister') return handleEmailRegisterPost(data);
     if (action === 'emailLogin') return handleEmailLoginPost(data);

@@ -38,7 +38,7 @@ window.WOTAN_CONFIG = {
       tag: 'WRAITH-03',
       rarity: 'SECRET',
       priceLabel: 'GHOST DROP // 003',
-      desc: 'Analog cassette carrying forbidden Rockport & Khan Destine telemetry coordinates.'
+      desc: 'Analog cassette carrying forbidden Rockport & Khandestine telemetry coordinates.'
     }
   ],
 
@@ -479,13 +479,13 @@ window.WOTAN_CONFIG = {
       key: 'league2027',
       slug: 'league2027',
       route: 'register/race/khandestine/',
-      name: 'KHAN DESTINE LEAGUE',
-      shortName: 'KHAN DESTINE LEAGUE',
+      name: 'KHANDESTINE LEAGUE',
+      shortName: 'KHANDESTINE LEAGUE',
       seasonBadge: '2027 SEASON // POINTS',
       subtitle: 'POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       sectionRightTitle: 'LEAGUE PRIZE POOL',
       briefingBadge: 'KHAN BRIEFING',
-      briefingText: 'Enter KHAN DESTINE LEAGUE — outlast every Clan from clandestine streets to destiny; only 1 driver carries the solo KHAN tag per season.',
+      briefingText: 'Enter KHANDESTINE LEAGUE — outlast every Clan from clandestine streets to destiny; only 1 driver carries the solo KHAN tag per season.',
       rightTag: 'POINTS // KHAN >>>',
       formatLabel: 'POINTS',
       prizeHeadline: '$100 USD + SOLO KHAN CREW TAG',

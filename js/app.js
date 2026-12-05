@@ -424,18 +424,33 @@
     }
   }
 
+  function getOAuthRedirectUri() {
+    if (window.location.protocol.startsWith('http')) {
+      return window.location.origin + '/auth/callback/';
+    }
+    return getApiUrl();
+  }
+
   function launchOAuthPopup(authUrl, pollId, providerLabel) {
     ensureAuthModals();
     const apiUrl = getApiUrl();
     const status = document.getElementById('authModalStatus');
     const popupName = providerLabel === 'Google' ? 'wotanGoogleOAuth' : 'wotanGithubOAuth';
 
+    try {
+      sessionStorage.setItem('wotan_auth_return', window.location.href);
+    } catch (e) {}
+
     status.className = 'modal-status-msg info';
-    status.textContent = 'Opening ' + providerLabel + ' authorization popup... Complete authorization in the popup window.';
+    status.textContent = 'Opening ' + providerLabel + ' authorization window... Complete sign-in to return automatically.';
 
     const popup = window.open(authUrl, popupName, 'width=520,height=680');
-    let settled = false;
+    if (!popup || popup.closed) {
+      status.innerHTML = 'Popup blocked by browser. <a class="auth-provider-btn" style="margin-top:8px;" href="' + escapeHtml(authUrl) + '">CONTINUE TO ' + escapeHtml(providerLabel.toUpperCase()) + ' &gt;&gt;&gt;</a>';
+      return;
+    }
 
+    let settled = false;
     const msgHandler = ev => {
       if (settled || !ev || !ev.data || ev.data.type !== 'wotan_auth_result') return;
       settled = true;
@@ -495,7 +510,7 @@
     const state = 'google|' + window.location.origin + '|' + pollId;
     const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth'
       + '?client_id=' + encodeURIComponent(clientId)
-      + '&redirect_uri=' + encodeURIComponent(apiUrl)
+      + '&redirect_uri=' + encodeURIComponent(getOAuthRedirectUri())
       + '&response_type=code'
       + '&scope=' + encodeURIComponent('openid email profile')
       + '&prompt=select_account'
@@ -519,7 +534,7 @@
     const state = window.location.origin + '|' + pollId;
     const authUrl = 'https://github.com/login/oauth/authorize'
       + '?client_id=' + encodeURIComponent(clientId)
-      + '&redirect_uri=' + encodeURIComponent(apiUrl)
+      + '&redirect_uri=' + encodeURIComponent(getOAuthRedirectUri())
       + '&scope=' + encodeURIComponent('read:user user:email')
       + '&state=' + encodeURIComponent(state);
 
@@ -589,7 +604,7 @@
       { key: 'home', label: 'PORTAL', href: homeHref },
       { key: 'bayview', label: 'BAYVIEW CUP', href: linkBase + 'register/race/bayview/' },
       { key: 'mw', label: 'MW CUP', href: linkBase + 'register/race/rockport/' },
-      { key: 'league2027', label: 'KHAN DESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
+      { key: 'league2027', label: 'KHANDESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
       { key: 'dvds', label: 'DVDs', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAGS', href: linkBase + 'magazines/' },
       { key: 'bvtv', label: 'BVTV LIVE', href: linkBase + 'bvtv/', live: true },
@@ -646,7 +661,7 @@
     `;
   }
 
-  function mountCommunityWidget(targetId) {
+  function mountCommunityWidget(targetId, onDataUpdate) {
     const likeBtn = document.getElementById('commLikeBtn');
     const likeCountEl = document.getElementById('commLikeCount');
     const countPill = document.getElementById('commCountPill');
@@ -657,8 +672,12 @@
     const listEl = document.getElementById('commList');
     if (!likeBtn || !sendBtn || !listEl) return;
 
+    function isAlive() {
+      return document.body.contains(likeBtn);
+    }
+
     function updatePilotHeader() {
-      if (!pilotStatusEl) return;
+      if (!pilotStatusEl || !isAlive()) return;
       if (!vaultState.user) {
         pilotStatusEl.innerHTML = '<span>Guest view • Click SEND or LIKE to authenticate</span>';
       } else {
@@ -667,11 +686,14 @@
     }
 
     function renderCommunityData(data) {
-      if (!data || !data.ok) return;
+      if (!data || !data.ok || !isAlive()) return;
       likeCountEl.textContent = String(data.pageLikes || 0);
       likeBtn.classList.toggle('liked', Boolean(data.userLiked));
       const cCount = Number(data.commentsCount || (data.comments ? data.comments.length : 0));
       countPill.textContent = cCount + (cCount === 1 ? ' COMMENT' : ' COMMENTS');
+      if (typeof onDataUpdate === 'function') {
+        try { onDataUpdate({ likes: Number(data.pageLikes || 0), comments: cCount }); } catch (e) {}
+      }
 
       const comments = Array.isArray(data.comments) ? data.comments : [];
       if (!comments.length) {
@@ -727,6 +749,7 @@
     }
 
     async function loadCommunity() {
+      if (!isAlive()) return;
       updatePilotHeader();
       const apiUrl = getApiUrl();
       if (!apiUrl) {
@@ -740,7 +763,7 @@
         const data = await res.json();
         renderCommunityData(data);
       } catch (e) {
-        listEl.innerHTML = '<div class="roster-empty">Unable to load community feed right now.</div>';
+        if (isAlive()) listEl.innerHTML = '<div class="roster-empty">Unable to load community feed right now.</div>';
       }
     }
 
@@ -832,6 +855,7 @@
     });
 
     onAuthChange(() => {
+      if (!isAlive()) return;
       updatePilotHeader();
       loadCommunity();
     });
@@ -867,7 +891,7 @@
         <div class="portal-card-body">
           <h2 class="portal-card-title">${escapeHtml(ev.name)}</h2>
           <p class="portal-card-prize">${escapeHtml(ev.prizeHeadline)}</p>
-          <p style="font-size:0.84rem;color:var(--silver);line-height:1.45;">${escapeHtml(ev.subtitle)}</p>
+          ${ev.key === 'league2027' ? `<p style="font-size:0.84rem;color:var(--silver);line-height:1.45;">${escapeHtml(ev.subtitle)}</p>` : ''}
           <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
         </div>
       </a>
@@ -919,18 +943,70 @@
             <span class="hub-tile-sub">Driver Elo Vault, Garage Inventory &amp; 3 Mystery Shop drops.</span>
           </a>
         </section>
-        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // WOTAN PORTAL')}
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
-    mountCommunityWidget('wotan-portal');
+  }
+
+  function openMediaEditionModal(item, opts, root, onStatsUpdate) {
+    const existing = document.getElementById('wotanEditionModal');
+    if (existing) existing.remove();
+    const editionLabel = opts.kindLabel + ' ' + item.edition;
+    const html = `
+      <div id="wotanEditionModal" class="wotan-modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="editionModalTitle">
+        <div class="wotan-modal wotan-edition-modal">
+          <div class="wotan-modal-head">
+            <span id="editionModalTitle">// ${escapeHtml(editionLabel)} — ${escapeHtml(item.status || 'COMING SOON')}</span>
+            <button type="button" id="editionModalClose" class="wotan-modal-close" aria-label="Close">✕</button>
+          </div>
+          <div class="edition-modal-scroll">
+            <div class="edition-modal-grid">
+              <div class="edition-modal-cover">
+                <img src="${root}${item.cover}" alt="${escapeHtml(item.alt || editionLabel)}">
+              </div>
+              <div class="edition-modal-side">
+                ${renderCommunitySection(editionLabel + ' // LIKES & COMMENTS')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', html);
+
+    const backdrop = document.getElementById('wotanEditionModal');
+    const closeBtn = document.getElementById('editionModalClose');
+    function closeEdition() {
+      backdrop.remove();
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has('edition')) {
+          u.searchParams.delete('edition');
+          window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+        }
+      } catch (e) {}
+    }
+    closeBtn.addEventListener('click', closeEdition);
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop) closeEdition();
+    });
+
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('edition', item.id);
+      window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+
+    mountCommunityWidget(item.id, stats => {
+      if (typeof onStatsUpdate === 'function') onStatsUpdate(item.id, stats);
+    });
   }
 
   function renderMediaShowcasePage(appEl, opts) {
     const root = getRootPrefix();
     const cards = (opts.items || []).map(item => `
-      <article class="media-card media-card-coming" tabindex="0">
+      <article class="media-card media-card-coming" tabindex="0" role="button" data-edition-id="${escapeHtml(item.id)}" aria-label="Open ${escapeHtml(opts.kindLabel + ' ' + item.edition)}">
         <div class="media-cover-wrap">
           <img src="${root}${item.cover}" alt="${escapeHtml(item.alt || (opts.kindLabel + ' ' + item.edition))}">
           <div class="media-coming-overlay" aria-hidden="true">
@@ -944,6 +1020,10 @@
             <span class="media-editorial-num">${escapeHtml(item.edition)}</span>
           </div>
           <span class="media-coming-pill">${escapeHtml(item.status || 'COMING SOON')}</span>
+        </div>
+        <div class="media-edition-footer">
+          <span class="media-edition-stats" data-stats-for="${escapeHtml(item.id)}">♥ 0 • 0 COMMENTS</span>
+          <span class="media-edition-open">OPEN EDITION &gt;&gt;&gt;</span>
         </div>
       </article>
     `).join('');
@@ -967,12 +1047,55 @@
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <section class="media-grid">${cards}</section>
-        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // ' + opts.kindLabel + ' ARCHIVE')}
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
-    mountCommunityWidget('media-' + opts.navKey);
+
+    function applyCardStats(editionId, stats) {
+      const el = document.querySelector('[data-stats-for="' + editionId + '"]');
+      if (!el || !stats) return;
+      const likes = Number(stats.likes || 0);
+      const comms = Number(stats.comments || 0);
+      el.textContent = '♥ ' + likes + ' • ' + comms + (comms === 1 ? ' COMMENT' : ' COMMENTS');
+    }
+
+    const itemsById = {};
+    (opts.items || []).forEach(it => { itemsById[it.id] = it; });
+
+    document.querySelectorAll('.media-card[data-edition-id]').forEach(cardEl => {
+      const openFn = () => {
+        const item = itemsById[cardEl.dataset.editionId];
+        if (item) openMediaEditionModal(item, opts, root, applyCardStats);
+      };
+      cardEl.addEventListener('click', openFn);
+      cardEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openFn();
+        }
+      });
+    });
+
+    const apiUrl = getApiUrl();
+    const targetList = (opts.items || []).map(i => i.id).filter(Boolean);
+    if (apiUrl && targetList.length) {
+      fetch(apiUrl + '?action=communityStats&targets=' + encodeURIComponent(targetList.join(',')))
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.ok && data.stats) {
+            Object.keys(data.stats).forEach(k => applyCardStats(k, data.stats[k]));
+          }
+        })
+        .catch(() => {});
+    }
+
+    try {
+      const initialId = new URLSearchParams(window.location.search).get('edition');
+      if (initialId && itemsById[initialId]) {
+        openMediaEditionModal(itemsById[initialId], opts, root, applyCardStats);
+      }
+    } catch (e) {}
   }
 
   function renderDvdsPage(appEl) {
@@ -1063,12 +1186,10 @@
             </div>
           </div>
         </section>
-        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // BVTV LIVE')}
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
-    mountCommunityWidget('bvtv-live');
 
     const toggleBtn = document.getElementById('toggleChatBtn');
     const grid = document.getElementById('bvtvGrid');
@@ -1473,12 +1594,10 @@
           </div>
         </section>
 
-        ${renderCommunitySection('04 // COMMUNITY REACTIONS & COMMENTS — ' + ev.name)}
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
-    mountCommunityWidget('race-' + ev.key);
 
     const regGoogleBar = document.getElementById('regGoogleBar');
     function updateRegGoogleBar() {
@@ -1741,7 +1860,6 @@
           </section>
         </main>
 
-        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // LOJA FANTASMA')}
         ${renderFooter(root)}
       </div>
     `;
@@ -1898,7 +2016,6 @@
     onAuthChange(renderVaultView);
     renderHeaderAuthSlot();
     renderVaultView();
-    mountCommunityWidget('inventory-vault');
   }
 
   function render404Page(appEl) {
@@ -1922,7 +2039,7 @@
                 <a class="portal-card-btn" href="${getHomeHref(root)}">BACK TO PORTAL &gt;&gt;&gt;</a>
                 <a class="social-btn-secondary" href="${root}register/race/bayview/">BAYVIEW REGISTER</a>
                 <a class="social-btn-secondary" href="${root}register/race/rockport/">ROCKPORT REGISTER</a>
-                <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHAN DESTINE LEAGUE</a>
+                <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHANDESTINE LEAGUE</a>
                 <a class="social-btn-secondary" href="${root}live/">BVTV / LIVE</a>
               </div>
             </div>
@@ -1937,6 +2054,18 @@
     if (window.location.protocol.startsWith('http') && /\/index\.html$/i.test(window.location.pathname)) {
       window.history.replaceState(null, '', window.location.pathname.replace(/index\.html$/i, '') + window.location.search + window.location.hash);
     }
+    window.addEventListener('storage', ev => {
+      if (ev.key === SESSION_KEY) {
+        loadStoredSession();
+        notifyAuthChange();
+        if (vaultState.user) {
+          const authModal = document.getElementById('wotanAuthModal');
+          if (authModal) authModal.classList.remove('open');
+          if (vaultState.user.needsNickname) openNicknameModal();
+          else runPendingAuthAction();
+        }
+      }
+    });
     loadStoredSession();
     const appEl = document.getElementById('app');
     if (!appEl) return;
