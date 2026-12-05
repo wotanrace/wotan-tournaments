@@ -12,10 +12,37 @@
  *   GOOGLE_CLIENT_SECRET <your Google Cloud OAuth 2.0 Web Client Secret>
  */
 
+function getEventSpreadsheet(eventKey) {
+  var cfg = SHEETS_CONFIG[eventKey];
+  if (!cfg) return null;
+  var props = PropertiesService.getScriptProperties();
+  var propKey = 'EVENT_SHEET_ID_' + eventKey.toUpperCase();
+  var overrideId = props.getProperty(propKey);
+  if (overrideId) {
+    try { return SpreadsheetApp.openById(overrideId); } catch (e) {}
+  }
+  try {
+    return SpreadsheetApp.openById(cfg.id);
+  } catch (e) {
+    var ss = SpreadsheetApp.create('Wotan Race - ' + cfg.name);
+    var sh = ss.getSheets()[0];
+    sh.setName('Entries');
+    sh.getRange(6, 2, 1, 6).setValues([['NICKNAME', 'DISCORD USER', 'NATIONALITY', 'PRIMARY CAR', 'BACKUP CAR', 'BEST UTC TIME']]);
+    sh.setFrozenRows(6);
+    props.setProperty(propKey, ss.getId());
+    return ss;
+  }
+}
+
 function authorizeExternalAccess() {
   var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', { muteHttpExceptions: true });
-  getVaultSpreadsheet();
-  return 'AUTHORIZED_OK status=' + res.getResponseCode();
+  var vault = getVaultSpreadsheet();
+  var sheetsStatus = {};
+  for (var k in SHEETS_CONFIG) {
+    var s = getEventSpreadsheet(k);
+    sheetsStatus[k] = s ? ('OK:' + s.getId()) : 'ERR';
+  }
+  return 'AUTHORIZED_OK status=' + res.getResponseCode() + ' vault=' + vault.getId() + ' sheets=' + JSON.stringify(sheetsStatus);
 }
 
 var SHEETS_CONFIG = {
@@ -435,7 +462,7 @@ function getEntriesPayload(eventKey) {
   if (!cfg) {
     return { ok: false, error: 'Unknown event: ' + eventKey };
   }
-  var ss = SpreadsheetApp.openById(cfg.id);
+  var ss = getEventSpreadsheet(eventKey);
   var sheet = ss.getSheetByName('Entries');
   if (!sheet) {
     return { ok: false, error: 'Entries tab not found' };
@@ -956,7 +983,7 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'Invalid UTC time window.' });
     }
 
-    var ss = SpreadsheetApp.openById(cfg.id);
+    var ss = getEventSpreadsheet(eventKey);
     var sheet = ss.getSheetByName('Entries');
     if (!sheet) {
       return jsonResponse({ ok: false, error: 'Entries tab not found.' });
