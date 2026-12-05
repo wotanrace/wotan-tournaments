@@ -4,16 +4,43 @@ window.WOTAN_CONFIG = {
 
   TWITCH_CHANNEL: 'wotan_race',
 
-  GISCUS: {
-    repo: 'wotanrace/wotan-tournaments',
-    repoId: 'R_kgDOWGqIWw',
-    category: 'General',
-    categoryId: 'DIC_kwDOWGqIW84DMs2P',
-    mapping: 'specific',
-    reactionsEnabled: '1',
-    theme: 'dark',
-    lang: 'en'
+  AUTH: {
+    GITHUB_CLIENT_ID: 'Ov23liyjXPrvlHiBX4vf',
+    GOOGLE_CLIENT_ID: '285061551196-2hmbk28iu3g06ma6k8pngiof4lq19bup.apps.googleusercontent.com'
   },
+
+  MYSTERY_SHOP: [
+    {
+      id: 'mystery-01',
+      slot: 'MYSTERY DROP #01',
+      code: '??? // CIPHER KEY',
+      name: 'SHADOW CIPHER KEY',
+      tag: 'PHANTOM-01',
+      rarity: 'CLANDESTINE',
+      priceLabel: 'GHOST DROP // 001',
+      desc: 'Encrypted lower-docks garage ignition token. Reveals true street clearance inside an authenticated Vault.'
+    },
+    {
+      id: 'mystery-02',
+      slot: 'MYSTERY DROP #02',
+      code: '??? // TURBO CORE',
+      name: 'PHANTOM NITRO CORE',
+      tag: 'APEX-02',
+      rarity: 'UNLISTED',
+      priceLabel: 'GHOST DROP // 002',
+      desc: 'Unlisted twin-scroll spool core recovered after midnight Bayview runs. Boost telemetry: REDACTED.'
+    },
+    {
+      id: 'mystery-03',
+      slot: 'MYSTERY DROP #03',
+      code: '??? // SIGNAL TAPE',
+      name: 'WRAITH MASTER TAPE',
+      tag: 'WRAITH-03',
+      rarity: 'SECRET',
+      priceLabel: 'GHOST DROP // 003',
+      desc: 'Analog cassette carrying forbidden Rockport & Khan Destine telemetry coordinates.'
+    }
+  ],
 
   SOCIALS: [
     {
