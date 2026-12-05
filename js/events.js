@@ -1,6 +1,6 @@
 window.WOTAN_CONFIG = {
   // Paste your deployed Google Apps Script Web App (/exec) URL below:
-  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxlU8icHh94U71p64HaXFiVaESeG-jM-e4dEINgjvi1lN7lYOX8rOKAxbMVFzpjP9CUkg/exec',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbz_0RRAwsRq3jG3UlBWY3poXK7LUMGs9nHGmEaozK_zJtQ6xe5ByP2-VlBMI7mhOho7Yw/exec',
 
   TWITCH_CHANNEL: 'wotan_race',
 
