@@ -33,6 +33,527 @@
     });
   }
 
+  const SESSION_KEY = 'wotan_vault_session_v1';
+  const ELO_THRESHOLDS = [
+    { rank: 'ROOKIE', min: 0, next: 1 },
+    { rank: 'STREET', min: 1, next: 3 },
+    { rank: 'OUTLAW', min: 3, next: 6 },
+    { rank: 'BLACKLIST', min: 6, next: 10 },
+    { rank: '#GOAT', min: 10, next: 10 }
+  ];
+
+  const vaultState = {
+    sessionToken: '',
+    user: null,
+    shopItems: Array.isArray(cfg.MYSTERY_SHOP) ? cfg.MYSTERY_SHOP : [],
+    googleClientId: (cfg.AUTH && cfg.AUTH.GOOGLE_CLIENT_ID) || '',
+    githubClientId: (cfg.AUTH && cfg.AUTH.GITHUB_CLIENT_ID) || 'Ov23liyjXPrvlHiBX4vf',
+    loaded: false,
+    authListeners: [],
+    pendingAction: null,
+    gsiInitialized: false
+  };
+
+  function loadStoredSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.sessionToken) {
+        vaultState.sessionToken = String(parsed.sessionToken);
+        vaultState.user = parsed.user || null;
+      }
+    } catch (e) {}
+  }
+
+  function saveStoredSession(token, user) {
+    vaultState.sessionToken = token || '';
+    vaultState.user = user || null;
+    try {
+      if (!token) {
+        localStorage.removeItem(SESSION_KEY);
+      } else {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ sessionToken: token, user: user || null }));
+      }
+    } catch (e) {}
+    notifyAuthChange();
+  }
+
+  function clearSession() {
+    saveStoredSession('', null);
+  }
+
+  function onAuthChange(fn) {
+    if (typeof fn === 'function') vaultState.authListeners.push(fn);
+  }
+
+  function notifyAuthChange() {
+    renderHeaderAuthSlot();
+    vaultState.authListeners.forEach(fn => {
+      try { fn(vaultState.user); } catch (e) {}
+    });
+  }
+
+  function getEloMeta(points) {
+    const pts = Number(points || 0);
+    for (let i = ELO_THRESHOLDS.length - 1; i >= 0; i--) {
+      if (pts >= ELO_THRESHOLDS[i].min) return ELO_THRESHOLDS[i];
+    }
+    return ELO_THRESHOLDS[0];
+  }
+
+  function getEloClass(rank) {
+    const map = {
+      '#GOAT': 'elo-goat',
+      BLACKLIST: 'elo-blacklist',
+      OUTLAW: 'elo-outlaw',
+      STREET: 'elo-street'
+    };
+    return map[String(rank || '').toUpperCase()] || '';
+  }
+
+  function renderEloBadge(rank, points) {
+    const r = String(rank || 'ROOKIE').toUpperCase();
+    const ptsText = (points !== undefined && points !== null) ? (' • ' + Number(points) + ' PT') : '';
+    return `<span class="elo-badge ${getEloClass(r)}">${escapeHtml(r + ptsText)}</span>`;
+  }
+
+  function renderItemTags(tags) {
+    if (!Array.isArray(tags) || !tags.length) return '';
+    return tags.map(t => `<span class="item-mini-tag">${escapeHtml(t)}</span>`).join('');
+  }
+
+  async function apiPostAction(payload) {
+    const apiUrl = getApiUrl();
+    if (!apiUrl) {
+      return { ok: false, error: 'APPS_SCRIPT_URL not configured in js/events.js.' };
+    }
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  }
+
+  async function syncVaultFromServer() {
+    const apiUrl = getApiUrl();
+    if (!apiUrl) return null;
+    try {
+      const qs = '?action=vault' + (vaultState.sessionToken ? ('&session=' + encodeURIComponent(vaultState.sessionToken)) : '');
+      const res = await fetch(apiUrl + qs);
+      const data = await res.json();
+      if (data && data.ok) {
+        if (Array.isArray(data.shopItems) && data.shopItems.length) {
+          vaultState.shopItems = data.shopItems;
+        }
+        if (data.googleClientId) vaultState.googleClientId = data.googleClientId;
+        if (data.githubClientId) vaultState.githubClientId = data.githubClientId;
+        if (vaultState.sessionToken && !data.user) {
+          saveStoredSession('', null);
+        } else if (data.user) {
+          saveStoredSession(vaultState.sessionToken, data.user);
+        }
+        vaultState.loaded = true;
+        if (vaultState.user && vaultState.user.needsNickname) {
+          openNicknameModal();
+        }
+      }
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getDisplayNick(user) {
+    if (!user) return '';
+    if (user.nickname && user.nickname.indexOf('@') === -1) return user.nickname;
+    return 'SET NICKNAME';
+  }
+
+  function renderHeaderAuthSlot() {
+    const slot = document.getElementById('navAuthSlot');
+    if (!slot) return;
+    const root = getRootPrefix();
+    const user = vaultState.user;
+    if (!user) {
+      slot.innerHTML = `<button type="button" id="navLoginBtn" class="nav-login-btn">LOGIN</button>`;
+      const loginBtn = document.getElementById('navLoginBtn');
+      if (loginBtn) {
+        loginBtn.addEventListener('click', () => openAuthModal(null, 'Sign in with Google Drive or GitHub to unlock your Pilot Vault, comments, likes, and Ghost Shop.'));
+      }
+      return;
+    }
+
+    const invCount = Array.isArray(user.inventory) ? user.inventory.length : 0;
+    slot.innerHTML = `
+      <a class="nav-user-pill" href="${root}inventory/" title="Open Pilot Inventory (${invCount} items)">
+        ${renderEloBadge(user.eloRank || 'ROOKIE')}
+        <span class="nav-user-nick">${escapeHtml(getDisplayNick(user))}</span>
+      </a>
+      <button type="button" id="navLogoutBtn" class="nav-logout-mini" title="Sign out">EXIT</button>
+    `;
+    const outBtn = document.getElementById('navLogoutBtn');
+    if (outBtn) {
+      outBtn.addEventListener('click', () => {
+        clearSession();
+      });
+    }
+  }
+
+  function loadGoogleIdentityScript() {
+    return new Promise(resolve => {
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        resolve(true);
+        return;
+      }
+      const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(Boolean(window.google && window.google.accounts)));
+        setTimeout(() => resolve(Boolean(window.google && window.google.accounts)), 1800);
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(Boolean(window.google && window.google.accounts));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  function ensureAuthModals() {
+    if (document.getElementById('wotanAuthModal')) return;
+    const html = `
+      <div id="wotanAuthModal" class="wotan-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="wotan-modal">
+          <div class="wotan-modal-head">
+            <span id="authModalTitle">// PILOT VAULT AUTHENTICATION</span>
+            <button type="button" id="authModalClose" class="wotan-modal-close" aria-label="Close">✕</button>
+          </div>
+          <div class="wotan-modal-body">
+            <p id="authModalDesc" class="auth-modal-desc">Choose your login provider to verify your account, track your Elo rank, comment, like, and unlock Loja Fantasma drops.</p>
+            <div class="auth-provider-stack">
+              <button type="button" id="authGoogleDriveBtn" class="auth-provider-btn google-drive-btn">
+                <span>GOOGLE DRIVE // GOOGLE ACCOUNT</span>
+              </button>
+              <div id="googleGsiBox" class="google-gsi-box" style="display:none;"></div>
+              <button type="button" id="authGithubBtn" class="auth-provider-btn">
+                <span>GITHUB ACCOUNT // OAUTH</span>
+              </button>
+            </div>
+            <div id="authModalStatus" class="modal-status-msg info"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="wotanNickModal" class="wotan-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nickModalTitle">
+        <div class="wotan-modal">
+          <div class="wotan-modal-head">
+            <span id="nickModalTitle">// DEFINE UNIQUE PILOT NICKNAME</span>
+            <button type="button" id="nickModalClose" class="wotan-modal-close" aria-label="Close">✕</button>
+          </div>
+          <form id="nickModalForm" class="wotan-modal-body" novalidate>
+            <p class="auth-modal-desc">First login setup: choose a unique driver callsign strictly different from your email address (no @ symbols).</p>
+            <input id="nickModalInput" class="pill-input" type="text" maxlength="30" placeholder="Enter your street callsign..." required>
+            <div id="nickModalStatus" class="modal-status-msg"></div>
+            <button type="submit" id="nickSaveBtn" class="submit-btn">SAVE PILOT NICKNAME &gt;&gt;&gt;</button>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', html);
+
+    const authModal = document.getElementById('wotanAuthModal');
+    const authClose = document.getElementById('authModalClose');
+    const googleBtn = document.getElementById('authGoogleDriveBtn');
+    const githubBtn = document.getElementById('authGithubBtn');
+    const nickModal = document.getElementById('wotanNickModal');
+    const nickClose = document.getElementById('nickModalClose');
+    const nickForm = document.getElementById('nickModalForm');
+
+    authClose.addEventListener('click', () => {
+      authModal.classList.remove('open');
+      vaultState.pendingAction = null;
+    });
+    authModal.addEventListener('click', e => {
+      if (e.target === authModal) {
+        authModal.classList.remove('open');
+        vaultState.pendingAction = null;
+      }
+    });
+
+    nickClose.addEventListener('click', () => {
+      if (vaultState.user && vaultState.user.needsNickname) {
+        document.getElementById('nickModalStatus').textContent = 'You must choose a pilot nickname before posting or claiming items. Click EXIT in the header to sign out.';
+        return;
+      }
+      nickModal.classList.remove('open');
+    });
+
+    googleBtn.addEventListener('click', () => startGoogleSignInFlow({ skipPrompt: false }));
+    githubBtn.addEventListener('click', startGitHubSignInFlow);
+
+    nickForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const input = document.getElementById('nickModalInput');
+      const status = document.getElementById('nickModalStatus');
+      const btn = document.getElementById('nickSaveBtn');
+      const nick = String(input.value || '').trim();
+      const email = (vaultState.user && vaultState.user.email) ? vaultState.user.email.toLowerCase() : '';
+
+      if (nick.length < 2) {
+        status.textContent = 'Nickname must contain at least 2 characters.';
+        return;
+      }
+      if (nick.indexOf('@') !== -1 || (email && nick.toLowerCase() === email)) {
+        status.textContent = 'Nickname must be different from your email (no @ allowed).';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'SAVING...';
+      status.textContent = '';
+      try {
+        const res = await apiPostAction({
+          action: 'setNickname',
+          sessionToken: vaultState.sessionToken,
+          nickname: nick
+        });
+        if (!res || !res.ok || !res.user) {
+          status.textContent = (res && res.error) || 'Failed to save nickname.';
+          return;
+        }
+        saveStoredSession(vaultState.sessionToken, res.user);
+        nickModal.classList.remove('open');
+        input.value = '';
+        await runPendingAuthAction();
+      } catch (err) {
+        status.textContent = 'Network error saving nickname.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'SAVE PILOT NICKNAME >>>';
+      }
+    });
+  }
+
+  async function runPendingAuthAction() {
+    const fn = vaultState.pendingAction;
+    vaultState.pendingAction = null;
+    if (typeof fn === 'function' && vaultState.user && !vaultState.user.needsNickname) {
+      await fn();
+    }
+  }
+
+  function completeAuthResult(payload) {
+    const status = document.getElementById('authModalStatus');
+    const authModal = document.getElementById('wotanAuthModal');
+    if (!payload || !payload.ok || !payload.sessionToken || !payload.user) {
+      if (status) {
+        status.className = 'modal-status-msg';
+        status.textContent = (payload && payload.error) || 'Authentication failed.';
+      }
+      return;
+    }
+    saveStoredSession(payload.sessionToken, payload.user);
+    if (authModal) authModal.classList.remove('open');
+    if (payload.user.needsNickname) {
+      openNicknameModal();
+    } else {
+      runPendingAuthAction();
+    }
+  }
+
+  async function startGoogleSignInFlow(opts) {
+    ensureAuthModals();
+    const skipPrompt = Boolean(opts && opts.skipPrompt);
+    const status = document.getElementById('authModalStatus');
+    const gsiBox = document.getElementById('googleGsiBox');
+    if (!skipPrompt) {
+      status.className = 'modal-status-msg info';
+      status.textContent = 'Connecting to Google Identity Services...';
+    }
+
+    if (!vaultState.googleClientId) {
+      await syncVaultFromServer();
+    }
+
+    const clientId = vaultState.googleClientId;
+    if (!clientId) {
+      if (!skipPrompt) {
+        status.className = 'modal-status-msg';
+        status.textContent = 'Google OAuth Client ID is not configured yet in Google Cloud Console / ScriptProperties (GOOGLE_CLIENT_ID).';
+      }
+      return;
+    }
+
+    const loaded = await loadGoogleIdentityScript();
+    if (!loaded || !window.google || !window.google.accounts || !window.google.accounts.id) {
+      if (!skipPrompt) {
+        status.className = 'modal-status-msg';
+        status.textContent = 'Unable to load Google Identity script (accounts.google.com/gsi/client).';
+      }
+      return;
+    }
+
+    window.google.accounts.id.initialize({
+      client_id: clientId,
+      callback: async resp => {
+        if (!resp || !resp.credential) {
+          status.className = 'modal-status-msg';
+          status.textContent = 'Google sign-in returned empty credentials.';
+          return;
+        }
+        status.className = 'modal-status-msg info';
+        status.textContent = 'Verifying Google account in Pilot Vault...';
+        try {
+          const res = await apiPostAction({ action: 'googleLogin', idToken: resp.credential });
+          completeAuthResult(res);
+        } catch (err) {
+          status.className = 'modal-status-msg';
+          status.textContent = 'Failed to verify Google login against Apps Script.';
+        }
+      }
+    });
+
+    gsiBox.style.display = 'flex';
+    gsiBox.innerHTML = '';
+    window.google.accounts.id.renderButton(gsiBox, {
+      theme: 'filled_black',
+      size: 'large',
+      shape: 'pill',
+      text: 'continue_with',
+      width: 310
+    });
+    if (!skipPrompt) {
+      status.className = 'modal-status-msg info';
+      status.textContent = 'Select or click Continue with Google above:';
+      window.google.accounts.id.prompt();
+    }
+  }
+
+  function startGitHubSignInFlow() {
+    ensureAuthModals();
+    const status = document.getElementById('authModalStatus');
+    const apiUrl = getApiUrl();
+    const clientId = vaultState.githubClientId || (cfg.AUTH && cfg.AUTH.GITHUB_CLIENT_ID);
+    if (!apiUrl || !clientId) {
+      status.className = 'modal-status-msg';
+      status.textContent = 'GitHub OAuth Client ID or APPS_SCRIPT_URL missing.';
+      return;
+    }
+
+    const pollId = 'gh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    const state = window.location.origin + '|' + pollId;
+    const authUrl = 'https://github.com/login/oauth/authorize'
+      + '?client_id=' + encodeURIComponent(clientId)
+      + '&redirect_uri=' + encodeURIComponent(apiUrl)
+      + '&scope=' + encodeURIComponent('read:user user:email')
+      + '&state=' + encodeURIComponent(state);
+
+    status.className = 'modal-status-msg info';
+    status.textContent = 'Opening GitHub authorization popup... Complete authorization in the popup window.';
+
+    const popup = window.open(authUrl, 'wotanGithubOAuth', 'width=520,height=680');
+    let settled = false;
+
+    const msgHandler = ev => {
+      if (settled || !ev || !ev.data || ev.data.type !== 'wotan_auth_result') return;
+      settled = true;
+      clearInterval(pollTimer);
+      window.removeEventListener('message', msgHandler);
+      completeAuthResult(ev.data.payload);
+    };
+    window.addEventListener('message', msgHandler);
+
+    let attempts = 0;
+    const pollTimer = setInterval(async () => {
+      if (settled) {
+        clearInterval(pollTimer);
+        return;
+      }
+      attempts++;
+      try {
+        const res = await fetch(apiUrl + '?action=pollAuth&pollId=' + encodeURIComponent(pollId));
+        const data = await res.json();
+        if (data && !data.pending) {
+          settled = true;
+          clearInterval(pollTimer);
+          window.removeEventListener('message', msgHandler);
+          if (popup && !popup.closed) {
+            try { popup.close(); } catch (e) {}
+          }
+          completeAuthResult(data);
+        } else if (attempts > 75 || (popup && popup.closed && attempts > 5)) {
+          clearInterval(pollTimer);
+          window.removeEventListener('message', msgHandler);
+          if (!settled) {
+            status.className = 'modal-status-msg';
+            status.textContent = 'GitHub login window closed before completion.';
+          }
+        }
+      } catch (e) {}
+    }, 1600);
+  }
+
+  function openAuthModal(pendingFn, customDesc) {
+    ensureAuthModals();
+    vaultState.pendingAction = typeof pendingFn === 'function' ? pendingFn : null;
+    const modal = document.getElementById('wotanAuthModal');
+    const desc = document.getElementById('authModalDesc');
+    const status = document.getElementById('authModalStatus');
+    const gsiBox = document.getElementById('googleGsiBox');
+    if (desc && customDesc) desc.textContent = customDesc;
+    if (status) {
+      status.className = 'modal-status-msg info';
+      status.textContent = '';
+    }
+    if (gsiBox) {
+      gsiBox.style.display = 'none';
+      gsiBox.innerHTML = '';
+    }
+    modal.classList.add('open');
+    startGoogleSignInFlow({ skipPrompt: true });
+  }
+
+  function openNicknameModal(pendingFn) {
+    ensureAuthModals();
+    if (typeof pendingFn === 'function') {
+      vaultState.pendingAction = pendingFn;
+    }
+    const modal = document.getElementById('wotanNickModal');
+    const input = document.getElementById('nickModalInput');
+    const status = document.getElementById('nickModalStatus');
+    if (status) status.textContent = '';
+    if (input) {
+      input.value = (vaultState.user && vaultState.user.nickname && vaultState.user.nickname.indexOf('@') === -1)
+        ? vaultState.user.nickname
+        : '';
+      setTimeout(() => input.focus(), 60);
+    }
+    modal.classList.add('open');
+  }
+
+  function requireAuthenticatedUser(actionFn, promptMessage) {
+    if (!vaultState.user || !vaultState.sessionToken) {
+      openAuthModal(actionFn, promptMessage || 'Sign in with Google Drive or GitHub to continue.');
+      return false;
+    }
+    if (vaultState.user.needsNickname) {
+      openNicknameModal(actionFn);
+      return false;
+    }
+    return true;
+  }
+
+  function formatRelativeTime(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return String(isoStr);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
   function renderNav(activeKey, root) {
     const items = [
       { key: 'home', label: 'PORTAL', href: root + 'index.html' },
@@ -42,7 +563,8 @@
       { key: 'dvds', label: 'DVDs', href: root + 'dvds/' },
       { key: 'magazines', label: 'MAGS', href: root + 'magazines/' },
       { key: 'bvtv', label: 'BVTV LIVE', href: root + 'bvtv/', live: true },
-      { key: 'socials', label: 'LINKS', href: root + 'socials/' }
+      { key: 'socials', label: 'LINKS', href: root + 'socials/' },
+      { key: 'inventory', label: 'INVENTORY', href: root + 'inventory/' }
     ];
     return `
       <nav class="top-nav" aria-label="Primary Navigation">
@@ -56,45 +578,235 @@
             </a>
           `).join('')}
         </div>
+        <div id="navAuthSlot" class="nav-auth-slot"></div>
       </nav>
     `;
   }
 
-  function renderGiscusSection(title) {
-    if (!cfg.GISCUS || !cfg.GISCUS.repoId) return '';
+  function renderCommunitySection(title) {
     return `
-      <section class="hud-card giscus-section" aria-label="Community Likes and Comments">
+      <section class="hud-card community-section" aria-label="Community Likes and Comments">
         <div class="hud-card-header"><span class="hud-header-accent">//</span> ${escapeHtml(title || 'COMMUNITY REACTIONS & COMMENTS')}</div>
         <div class="hud-card-body">
-          <div class="giscus-subline">GitHub Login enabled via Giscus • Reactions (likes) &amp; comments saved directly to repository Discussions.</div>
-          <div id="giscusMount" class="giscus"></div>
+          <div class="community-top-bar">
+            <div class="community-actions-left">
+              <button type="button" id="commLikeBtn" class="like-toggle-btn">
+                <span>♥ LIKE</span>
+                <span id="commLikeCount">0</span>
+              </button>
+              <span id="commCountPill" class="community-count-pill">0 COMMENTS</span>
+            </div>
+            <div id="commPilotStatus" class="community-pilot-status"></div>
+          </div>
+
+          <div class="comment-composer">
+            <textarea id="commTextarea" class="comment-textarea" maxlength="500" placeholder="Drop your street commentary, rivalry callout, or car spec notes..."></textarea>
+            <div class="comment-composer-foot">
+              <span class="comment-hint">Sign in with Google Drive or GitHub • Likes increase your Pilot Elo.</span>
+              <button type="button" id="commSendBtn" class="comment-send-btn">SEND</button>
+            </div>
+            <div id="commFeedback" class="comment-feedback" aria-live="polite"></div>
+          </div>
+
+          <div id="commList" class="comment-list">
+            <div class="roster-empty">Loading community feed...</div>
+          </div>
         </div>
       </section>
     `;
   }
 
-  function mountGiscus(customTerm) {
-    const mountEl = document.getElementById('giscusMount');
-    if (!mountEl || !cfg.GISCUS || !cfg.GISCUS.repoId) return;
-    const g = cfg.GISCUS;
-    mountEl.innerHTML = '';
-    const script = document.createElement('script');
-    script.src = 'https://giscus.app/client.js';
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.setAttribute('data-repo', g.repo);
-    script.setAttribute('data-repo-id', g.repoId);
-    script.setAttribute('data-category', g.category);
-    script.setAttribute('data-category-id', g.categoryId);
-    script.setAttribute('data-mapping', customTerm ? 'specific' : (g.mapping || 'pathname'));
-    if (customTerm) script.setAttribute('data-term', customTerm);
-    script.setAttribute('data-strict', '0');
-    script.setAttribute('data-reactions-enabled', g.reactionsEnabled || '1');
-    script.setAttribute('data-emit-metadata', '0');
-    script.setAttribute('data-input-position', 'bottom');
-    script.setAttribute('data-theme', g.theme || 'dark');
-    script.setAttribute('data-lang', g.lang || 'en');
-    mountEl.appendChild(script);
+  function mountCommunityWidget(targetId) {
+    const likeBtn = document.getElementById('commLikeBtn');
+    const likeCountEl = document.getElementById('commLikeCount');
+    const countPill = document.getElementById('commCountPill');
+    const pilotStatusEl = document.getElementById('commPilotStatus');
+    const textarea = document.getElementById('commTextarea');
+    const sendBtn = document.getElementById('commSendBtn');
+    const feedbackEl = document.getElementById('commFeedback');
+    const listEl = document.getElementById('commList');
+    if (!likeBtn || !sendBtn || !listEl) return;
+
+    function updatePilotHeader() {
+      if (!pilotStatusEl) return;
+      if (!vaultState.user) {
+        pilotStatusEl.innerHTML = '<span>Guest view • Click SEND or LIKE to authenticate</span>';
+      } else {
+        pilotStatusEl.innerHTML = `${renderEloBadge(vaultState.user.eloRank, vaultState.user.eloPoints)} <strong>${escapeHtml(getDisplayNick(vaultState.user))}</strong>`;
+      }
+    }
+
+    function renderCommunityData(data) {
+      if (!data || !data.ok) return;
+      likeCountEl.textContent = String(data.pageLikes || 0);
+      likeBtn.classList.toggle('liked', Boolean(data.userLiked));
+      const cCount = Number(data.commentsCount || (data.comments ? data.comments.length : 0));
+      countPill.textContent = cCount + (cCount === 1 ? ' COMMENT' : ' COMMENTS');
+
+      const comments = Array.isArray(data.comments) ? data.comments : [];
+      if (!comments.length) {
+        listEl.innerHTML = '<div class="roster-empty">No comments yet. Be the first street racer on this board.</div>';
+        return;
+      }
+
+      listEl.innerHTML = comments.map(c => {
+        const avatarHtml = c.avatarUrl
+          ? `<img class="comment-avatar" src="${escapeHtml(c.avatarUrl)}" alt="${escapeHtml(c.nickname)}">`
+          : `<span class="comment-avatar">${escapeHtml((c.nickname || 'W').slice(0, 1).toUpperCase())}</span>`;
+        return `
+          <article class="comment-card">
+            <div class="comment-card-head">
+              <div class="comment-author-meta">
+                ${avatarHtml}
+                <span class="comment-author-name">${escapeHtml(c.nickname)}</span>
+                ${renderEloBadge(c.eloRank || 'ROOKIE', c.eloPoints)}
+                <span class="comment-provider-tag">${escapeHtml(c.provider || 'VAULT')}</span>
+                ${renderItemTags(c.itemTags)}
+              </div>
+              <span class="comment-time">${escapeHtml(formatRelativeTime(c.createdAt))}</span>
+            </div>
+            <div class="comment-body">${escapeHtml(c.text)}</div>
+            <div class="comment-card-foot">
+              <button type="button" class="comment-like-btn ${c.userLiked ? 'liked' : ''}" data-comment-id="${escapeHtml(c.id)}">
+                ♥ <span>${Number(c.likesCount || 0)}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.comment-like-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.commentId;
+          const performLike = async () => {
+            try {
+              const res = await apiPostAction({
+                action: 'toggleCommentLike',
+                targetId: targetId,
+                commentId: cid,
+                sessionToken: vaultState.sessionToken
+              });
+              if (res && res.user) saveStoredSession(vaultState.sessionToken, res.user);
+              renderCommunityData(res);
+            } catch (e) {}
+          };
+          if (!requireAuthenticatedUser(performLike, 'Sign in with Google Drive or GitHub to like this comment.')) return;
+          performLike();
+        });
+      });
+    }
+
+    async function loadCommunity() {
+      updatePilotHeader();
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        listEl.innerHTML = '<div class="roster-empty">APPS_SCRIPT_URL not configured in js/events.js.</div>';
+        return;
+      }
+      try {
+        const qs = '?action=community&target=' + encodeURIComponent(targetId)
+          + (vaultState.sessionToken ? ('&session=' + encodeURIComponent(vaultState.sessionToken)) : '');
+        const res = await fetch(apiUrl + qs);
+        const data = await res.json();
+        renderCommunityData(data);
+      } catch (e) {
+        listEl.innerHTML = '<div class="roster-empty">Unable to load community feed right now.</div>';
+      }
+    }
+
+    likeBtn.addEventListener('click', () => {
+      const performPageLike = async () => {
+        feedbackEl.textContent = '';
+        try {
+          const res = await apiPostAction({
+            action: 'toggleLike',
+            targetId: targetId,
+            sessionToken: vaultState.sessionToken
+          });
+          if (res && res.authRequired) {
+            openAuthModal(performPageLike, 'Sign in with Google Drive or GitHub to react.');
+            return;
+          }
+          if (res && res.nicknameRequired) {
+            openNicknameModal(performPageLike);
+            return;
+          }
+          if (res && res.user) saveStoredSession(vaultState.sessionToken, res.user);
+          renderCommunityData(res);
+        } catch (err) {
+          feedbackEl.textContent = 'Error updating reaction.';
+        }
+      };
+      if (!requireAuthenticatedUser(performPageLike, 'Sign in with Google Drive or GitHub to like this page.')) return;
+      performPageLike();
+    });
+
+    sendBtn.addEventListener('click', () => {
+      const text = String(textarea.value || '').trim();
+      const performSend = async () => {
+        const msgText = String(textarea.value || '').trim();
+        if (!msgText) {
+          feedbackEl.className = 'comment-feedback';
+          feedbackEl.textContent = 'Write a comment before clicking SEND.';
+          return;
+        }
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'SENDING...';
+        feedbackEl.className = 'comment-feedback ok';
+        feedbackEl.textContent = 'Saving comment to Google Drive...';
+        try {
+          const res = await apiPostAction({
+            action: 'postComment',
+            targetId: targetId,
+            text: msgText,
+            sessionToken: vaultState.sessionToken
+          });
+          if (res && res.authRequired) {
+            openAuthModal(performSend, 'Sign in with Google Drive or GitHub to post a comment.');
+            return;
+          }
+          if (res && res.nicknameRequired) {
+            openNicknameModal(performSend);
+            return;
+          }
+          if (!res || !res.ok) {
+            feedbackEl.className = 'comment-feedback';
+            feedbackEl.textContent = (res && res.error) || 'Could not post comment.';
+            return;
+          }
+          textarea.value = '';
+          feedbackEl.className = 'comment-feedback ok';
+          feedbackEl.textContent = 'Comment posted.';
+          if (res.user) saveStoredSession(vaultState.sessionToken, res.user);
+          renderCommunityData(res);
+        } catch (err) {
+          feedbackEl.className = 'comment-feedback';
+          feedbackEl.textContent = 'Network error posting comment.';
+        } finally {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'SEND';
+        }
+      };
+
+      if (!text) {
+        if (!vaultState.user || !vaultState.sessionToken) {
+          openAuthModal(null, 'Sign in with Google Drive or GitHub to comment.');
+          return;
+        }
+        feedbackEl.className = 'comment-feedback';
+        feedbackEl.textContent = 'Write a comment before clicking SEND.';
+        return;
+      }
+      if (!requireAuthenticatedUser(performSend, 'Sign in with Google Drive or GitHub to send your comment.')) return;
+      performSend();
+    });
+
+    onAuthChange(() => {
+      updatePilotHeader();
+      loadCommunity();
+    });
+
+    loadCommunity();
   }
 
   function renderFooter(root) {
@@ -171,12 +883,18 @@
             <span class="hub-tile-title">SOCIALS &gt;&gt;&gt;</span>
             <span class="hub-tile-sub">YouTube, Twitch, TikTok, Instagram &amp; Discord HQ.</span>
           </a>
+          <a class="hub-tile" href="${root}inventory/">
+            <span class="hub-tile-kicker">VAULT // LOJA FANTASMA</span>
+            <span class="hub-tile-title">INVENTORY &gt;&gt;&gt;</span>
+            <span class="hub-tile-sub">Driver Elo Vault, Garage Inventory &amp; 3 Mystery Shop drops.</span>
+          </a>
         </section>
-        ${renderGiscusSection('COMMUNITY REACTIONS & COMMENTS // WOTAN PORTAL')}
+        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // WOTAN PORTAL')}
         ${renderFooter(root)}
       </div>
     `;
-    mountGiscus('wotan-portal');
+    renderHeaderAuthSlot();
+    mountCommunityWidget('wotan-portal');
   }
 
   function renderMediaShowcasePage(appEl, opts) {
@@ -219,11 +937,12 @@
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <section class="media-grid">${cards}</section>
-        ${renderGiscusSection('COMMUNITY REACTIONS & COMMENTS // ' + opts.kindLabel + ' ARCHIVE')}
+        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // ' + opts.kindLabel + ' ARCHIVE')}
         ${renderFooter(root)}
       </div>
     `;
-    mountGiscus('media-' + opts.navKey);
+    renderHeaderAuthSlot();
+    mountCommunityWidget('media-' + opts.navKey);
   }
 
   function renderDvdsPage(appEl) {
@@ -314,11 +1033,12 @@
             </div>
           </div>
         </section>
-        ${renderGiscusSection('COMMUNITY REACTIONS & COMMENTS // BVTV LIVE')}
+        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // BVTV LIVE')}
         ${renderFooter(root)}
       </div>
     `;
-    mountGiscus('bvtv-live');
+    renderHeaderAuthSlot();
+    mountCommunityWidget('bvtv-live');
 
     const toggleBtn = document.getElementById('toggleChatBtn');
     const grid = document.getElementById('bvtvGrid');
@@ -581,6 +1301,7 @@
           <section class="hud-card" aria-label="Driver Registration Form">
             <div class="hud-card-header"><span class="hud-header-accent">01 //</span> DRIVER &amp; MACHINE SPEC</div>
             <form id="entryForm" class="hud-card-body" novalidate>
+              <div id="regGoogleBar" class="reg-google-bar"></div>
               <div class="form-row">
                 <div class="field-label-pill">${ICONS.nickname}<span class="field-num">1</span><span class="field-name">NICKNAME</span></div>
                 <input id="fNickname" class="pill-input" type="text" maxlength="60" placeholder="Enter in-game nickname..." required>
@@ -722,11 +1443,64 @@
           </div>
         </section>
 
-        ${renderGiscusSection('04 // COMMUNITY REACTIONS & COMMENTS — ' + ev.name)}
+        ${renderCommunitySection('04 // COMMUNITY REACTIONS & COMMENTS — ' + ev.name)}
         ${renderFooter(root)}
       </div>
     `;
-    mountGiscus('race-' + ev.key);
+    renderHeaderAuthSlot();
+    mountCommunityWidget('race-' + ev.key);
+
+    const regGoogleBar = document.getElementById('regGoogleBar');
+    function updateRegGoogleBar() {
+      if (!regGoogleBar) return;
+      const u = vaultState.user;
+      if (!u) {
+        regGoogleBar.innerHTML = `
+          <div class="reg-google-copy">
+            <span class="reg-google-title">OPTIONAL PILOT ACCOUNT LINK</span>
+            <span class="reg-google-sub">Submit freely as a guest, or link your registration with Google to display your Vault drops.</span>
+          </div>
+          <button type="button" id="btnRegGoogle" class="reg-google-btn">EFETUAR REGISTRO COM O GOOGLE</button>
+        `;
+        const gBtn = document.getElementById('btnRegGoogle');
+        if (gBtn) {
+          gBtn.addEventListener('click', () => {
+            openAuthModal(() => {
+              const nickEl = document.getElementById('fNickname');
+              if (nickEl && !nickEl.value.trim() && vaultState.user && !vaultState.user.needsNickname) {
+                nickEl.value = vaultState.user.nickname;
+              }
+            }, 'Sign in to optionally link this tournament entry to your Pilot Vault & Inventory.');
+            startGoogleSignInFlow();
+          });
+        }
+        return;
+      }
+
+      const nickInput = document.getElementById('fNickname');
+      if (nickInput && !nickInput.value.trim() && !u.needsNickname) {
+        nickInput.value = u.nickname;
+      }
+      regGoogleBar.innerHTML = `
+        <div class="reg-google-copy">
+          <span class="reg-google-title">VAULT SESSION: ${escapeHtml(getDisplayNick(u))} (${escapeHtml((u.provider || 'VAULT').toUpperCase())})</span>
+          <label class="reg-link-toggle">
+            <input type="checkbox" id="fLinkAccount" checked>
+            <span>Link this tournament registration to my Vault account (optional)</span>
+          </label>
+        </div>
+        ${u.provider !== 'google' ? '<button type="button" id="btnRegGoogle" class="reg-google-btn">EFETUAR REGISTRO COM O GOOGLE</button>' : '<span class="elo-badge elo-street">GOOGLE LINK READY</span>'}
+      `;
+      const switchBtn = document.getElementById('btnRegGoogle');
+      if (switchBtn) {
+        switchBtn.addEventListener('click', () => {
+          openAuthModal(null, 'Connect your Google account for registration.');
+          startGoogleSignInFlow();
+        });
+      }
+    }
+    updateRegGoogleBar();
+    onAuthChange(updateRegGoogleBar);
 
     const state = { nationality: '', primaryCar: '', backupCar: '', bestUtc: '' };
     const countryOptions = (cfg.COUNTRIES || []).map(c => ({
@@ -783,7 +1557,12 @@
 
       rosterBody.innerHTML = entries.map(item => `
         <tr>
-          <td><strong>${escapeHtml(item.nickname)}</strong></td>
+          <td>
+            <div class="roster-nick-wrap">
+              <strong>${escapeHtml(item.nickname)}</strong>
+              ${renderItemTags(item.itemTags)}
+            </div>
+          </td>
           <td>${escapeHtml(item.discord)}</td>
           <td class="flag-cell">${renderFlagDot(item.nationality)}</td>
           <td>${escapeHtml(item.nationality)}</td>
@@ -796,7 +1575,7 @@
       rosterMobile.innerHTML = entries.map(item => `
         <div class="roster-mobile-card">
           <div class="roster-mobile-head">
-            <span>${escapeHtml(item.nickname)}</span>
+            <span class="roster-nick-wrap"><span>${escapeHtml(item.nickname)}</span>${renderItemTags(item.itemTags)}</span>
             <span class="roster-mobile-nat">${renderFlagDot(item.nationality)}<span>${escapeHtml(item.nationality)}</span></span>
           </div>
           <div class="roster-mobile-grid">
@@ -851,6 +1630,8 @@
       setStatus('info', 'Saving entry to Google Drive...');
 
       try {
+        const linkCheckbox = document.getElementById('fLinkAccount');
+        const linkAccount = Boolean(vaultState.sessionToken && linkCheckbox && linkCheckbox.checked);
         const res = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -861,7 +1642,9 @@
             nationality: nationality,
             primaryCar: state.primaryCar,
             backupCar: state.backupCar,
-            bestUtc: state.bestUtc
+            bestUtc: state.bestUtc,
+            sessionToken: linkAccount ? vaultState.sessionToken : '',
+            linkAccount: linkAccount
           })
         });
         const data = await res.json();
@@ -889,6 +1672,200 @@
     });
 
     loadLiveRoster();
+  }
+
+  function renderInventoryPage(appEl) {
+    const root = getRootPrefix();
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('inventory', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}assets/logo_league2027.jpg" alt="Wotan Vault">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>PILOT VAULT // LOJA FANTASMA</span></div>
+              <h1 class="hero-title">INVENTORY &amp; <span class="accent">GHOST SHOP</span></h1>
+              <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
+              <p class="hero-sub">Inspect your Pilot Vault inventory, track your live Elo standing, and claim unlisted Mystery Drops.</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="checkered-strip" aria-hidden="true"></div>
+
+        <main class="inventory-layout">
+          <section class="hud-card" aria-label="Pilot Vault Profile">
+            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> PILOT VAULT &amp; EQUIPPED INVENTORY</div>
+            <div id="vaultProfileBody" class="hud-card-body"></div>
+          </section>
+
+          <section class="hud-card" aria-label="Loja Fantasma Ghost Shop">
+            <div class="hud-card-header"><span class="hud-header-accent">02 //</span> LOJA FANTASMA — 3 MYSTERY ITEMS</div>
+            <div class="hud-card-body">
+              <div id="ghostShopGrid" class="mystery-shop-grid"></div>
+              <div id="shopFeedback" class="comment-feedback" aria-live="polite"></div>
+            </div>
+          </section>
+        </main>
+
+        ${renderCommunitySection('COMMUNITY REACTIONS & COMMENTS // LOJA FANTASMA')}
+        ${renderFooter(root)}
+      </div>
+    `;
+
+    const vaultBody = document.getElementById('vaultProfileBody');
+    const shopGrid = document.getElementById('ghostShopGrid');
+    const shopFeedback = document.getElementById('shopFeedback');
+
+    function renderVaultView() {
+      const user = vaultState.user;
+      const catalog = vaultState.shopItems || [];
+      const ownedMap = {};
+      if (user && Array.isArray(user.inventory)) {
+        user.inventory.forEach(it => { ownedMap[it.itemId] = it; });
+      }
+
+      if (!user) {
+        vaultBody.innerHTML = `
+          <div class="vault-profile-grid">
+            <div class="vault-identity-box">
+              <div class="vault-nick-heading">GUEST ACCESS // UNVERIFIED DRIVER</div>
+              <p class="auth-modal-desc">Authenticate with Google Drive or GitHub to access your persistent Pilot Inventory, custom callsign, Elo badge progression, and claim Loja Fantasma Mystery Drops.</p>
+              <div class="auth-provider-stack">
+                <button type="button" id="invGoogleBtn" class="auth-provider-btn google-drive-btn">LOGIN WITH GOOGLE DRIVE</button>
+                <button type="button" id="invGithubBtn" class="auth-provider-btn">LOGIN WITH GITHUB</button>
+              </div>
+            </div>
+            <div class="vault-identity-box">
+              <div class="reg-google-title">ELO RANK PROGRESSION SYSTEM</div>
+              <p class="auth-modal-desc">Every received reaction adds Pilot Elo points across all boards and tournaments:</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                ${renderEloBadge('ROOKIE', 0)}
+                ${renderEloBadge('STREET', 1)}
+                ${renderEloBadge('OUTLAW', 3)}
+                ${renderEloBadge('BLACKLIST', 6)}
+                ${renderEloBadge('#GOAT', 10)}
+              </div>
+            </div>
+          </div>
+        `;
+        const gBtn = document.getElementById('invGoogleBtn');
+        const ghBtn = document.getElementById('invGithubBtn');
+        if (gBtn) gBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with Google Drive to inspect your Pilot Vault.'); startGoogleSignInFlow(); });
+        if (ghBtn) ghBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with GitHub to inspect your Pilot Vault.'); startGitHubSignInFlow(); });
+      } else {
+        const pts = Number(user.eloPoints || 0);
+        const elo = getEloMeta(pts);
+        const pct = elo.rank === '#GOAT' ? 100 : Math.min(100, Math.round((pts / Math.max(1, elo.next)) * 100));
+        const invList = Array.isArray(user.inventory) ? user.inventory : [];
+        const ownedHtml = invList.length
+          ? `<div class="owned-items-grid">${invList.map(it => `
+              <div class="owned-item-pill">
+                <span class="mystery-slot-tag">${escapeHtml(it.tag || it.itemId)} // ${escapeHtml(it.status || 'EQUIPPED')}</span>
+                <strong style="font-family:var(--font-display);font-size:0.86rem;color:#fff;">${escapeHtml(it.name)}</strong>
+                <span class="comment-time">${escapeHtml(formatRelativeTime(it.acquiredAt))}</span>
+              </div>
+            `).join('')}</div>`
+          : '<div class="roster-empty">Your Pilot Inventory is empty. Claim a Mystery Drop in Loja Fantasma below.</div>';
+
+        vaultBody.innerHTML = `
+          <div class="vault-profile-grid">
+            <div class="vault-identity-box">
+              <div class="vault-nick-heading">
+                <span>${escapeHtml(getDisplayNick(user))}</span>
+                ${renderEloBadge(user.eloRank || elo.rank, pts)}
+                <span class="comment-provider-tag">${escapeHtml(user.provider || 'VAULT')}</span>
+              </div>
+              <div class="comment-time">Verified Account: ${escapeHtml(user.email)}</div>
+              <div class="elo-progress-wrap"><div class="elo-progress-fill" style="width:${pct}%"></div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="comment-hint">Elo Progress: ${pts} pt (${elo.rank === '#GOAT' ? 'MAX TIER #GOAT' : ('Next threshold: ' + elo.next + ' pt')})</span>
+                <button type="button" id="editNickBtn" class="nav-pill">EDIT NICKNAME</button>
+              </div>
+            </div>
+            <div class="vault-identity-box">
+              <div class="reg-google-title">OWNED GARAGE INVENTORY (${invList.length}/${catalog.length || 3})</div>
+              ${ownedHtml}
+            </div>
+          </div>
+        `;
+        const editNickBtn = document.getElementById('editNickBtn');
+        if (editNickBtn) editNickBtn.addEventListener('click', () => openNicknameModal());
+      }
+
+      shopGrid.innerHTML = catalog.map(item => {
+        const owned = ownedMap[item.id];
+        const isOwned = Boolean(owned);
+        const btnLabel = isOwned
+          ? (owned.status === 'EQUIPPED' ? 'EQUIPPED // CLICK TO STORE' : 'IN VAULT // CLICK TO EQUIP')
+          : 'CLAIM MYSTERY DROP >>>';
+        return `
+          <article class="mystery-card ${isOwned ? 'owned' : ''}">
+            <div class="mystery-sigil">
+              <span class="mystery-qmark">${isOwned ? '✦' : '?'}</span>
+              <span class="mystery-slot-tag">${escapeHtml(item.slot || 'MYSTERY DROP')}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="item-mini-tag">${escapeHtml(item.tag || 'UNKNOWN')}</span>
+              <span class="comment-provider-tag">${escapeHtml(item.rarity || 'SECRET')}</span>
+            </div>
+            <h3 class="mystery-name">${escapeHtml(isOwned ? item.name : (item.code || '??? // CLASSIFIED'))}</h3>
+            <p class="mystery-desc">${escapeHtml(item.desc || '')}</p>
+            <button type="button" class="mystery-action-btn ${isOwned ? 'owned-btn' : ''}" data-item-id="${escapeHtml(item.id)}">${btnLabel}</button>
+          </article>
+        `;
+      }).join('');
+
+      shopGrid.querySelectorAll('.mystery-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const itemId = btn.dataset.itemId;
+          const doClaim = async () => {
+            btn.disabled = true;
+            shopFeedback.className = 'comment-feedback ok';
+            shopFeedback.textContent = 'Syncing Loja Fantasma drop with Pilot Vault...';
+            try {
+              const res = await apiPostAction({
+                action: 'claimItem',
+                itemId: itemId,
+                sessionToken: vaultState.sessionToken
+              });
+              if (res && res.authRequired) {
+                openAuthModal(doClaim, 'Sign in with Google Drive or GitHub to claim items from Loja Fantasma.');
+                return;
+              }
+              if (res && res.nicknameRequired) {
+                openNicknameModal(doClaim);
+                return;
+              }
+              if (!res || !res.ok) {
+                shopFeedback.className = 'comment-feedback';
+                shopFeedback.textContent = (res && res.error) || 'Could not update Loja Fantasma item.';
+                return;
+              }
+              if (res.user) saveStoredSession(vaultState.sessionToken, res.user);
+              shopFeedback.className = 'comment-feedback ok';
+              shopFeedback.textContent = 'Inventory updated in Google Drive Vault.';
+              renderVaultView();
+            } catch (err) {
+              shopFeedback.className = 'comment-feedback';
+              shopFeedback.textContent = 'Network error syncing Mystery Drop.';
+            } finally {
+              btn.disabled = false;
+            }
+          };
+          if (!requireAuthenticatedUser(doClaim, 'Sign in with Google Drive or GitHub to unlock and equip Loja Fantasma items.')) return;
+          doClaim();
+        });
+      });
+    }
+
+    onAuthChange(renderVaultView);
+    renderHeaderAuthSlot();
+    renderVaultView();
+    mountCommunityWidget('inventory-vault');
   }
 
   function render404Page(appEl) {
@@ -924,6 +1901,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    loadStoredSession();
     const appEl = document.getElementById('app');
     if (!appEl) return;
     const pageType = document.body.dataset.page || 'event';
@@ -932,11 +1910,14 @@
     else if (pageType === 'magazines') renderMagazinesPage(appEl);
     else if (pageType === 'bvtv') renderBvtvPage(appEl);
     else if (pageType === 'socials') renderSocialsPage(appEl);
+    else if (pageType === 'inventory') renderInventoryPage(appEl);
     else if (pageType === '404') render404Page(appEl);
     else {
       const params = new URLSearchParams(window.location.search);
       const key = document.body.dataset.event || params.get('event') || 'bayview';
       renderEventPage(appEl, key);
     }
+    renderHeaderAuthSlot();
+    syncVaultFromServer();
   });
 })();
