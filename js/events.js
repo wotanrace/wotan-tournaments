@@ -51,23 +51,23 @@ window.WOTAN_CONFIG = {
   DVDS: [
     {
       id: 'dvd-001',
-      edition: '001',
+      edition: '#001',
       status: 'COMING SOON',
-      alt: 'DVD Edition 001',
+      alt: 'DVD Volume #001',
       cover: 'assets/dvd_bayview.jpg'
     },
     {
       id: 'dvd-002',
-      edition: '002',
+      edition: '#002',
       status: 'COMING SOON',
-      alt: 'DVD Edition 002',
+      alt: 'DVD Volume #002',
       cover: 'assets/dvd_mw.jpg'
     },
     {
       id: 'dvd-003',
-      edition: '003',
+      edition: '#003',
       status: 'COMING SOON',
-      alt: 'DVD Edition 003',
+      alt: 'DVD Volume #003',
       cover: 'assets/dvd_classic.jpg'
     }
   ],
@@ -75,23 +75,23 @@ window.WOTAN_CONFIG = {
   MAGAZINES: [
     {
       id: 'mag-001',
-      edition: '001',
+      edition: '#001',
       status: 'COMING SOON',
-      alt: 'Magazine Edition 001',
+      alt: 'Magazine Issue #001',
       cover: 'assets/mag_bayview.jpg'
     },
     {
       id: 'mag-002',
-      edition: '002',
+      edition: '#002',
       status: 'COMING SOON',
-      alt: 'Magazine Edition 002',
+      alt: 'Magazine Issue #002',
       cover: 'assets/mag_mw.jpg'
     },
     {
       id: 'mag-003',
-      edition: '003',
+      edition: '#003',
       status: 'COMING SOON',
-      alt: 'Magazine Edition 003',
+      alt: 'Magazine Issue #003',
       cover: 'assets/mag_classic.jpg'
     }
   ],

@@ -188,7 +188,7 @@
   function renderDvdsPage(appEl) {
     renderMediaShowcasePage(appEl, {
       navKey: 'dvds',
-      kindLabel: 'DVD',
+      kindLabel: 'VOLUME',
       items: cfg.DVDS,
       headerArt: 'assets/header_bayview.jpg',
       logo: 'assets/logo_bayview.jpg',
@@ -202,7 +202,7 @@
   function renderMagazinesPage(appEl) {
     renderMediaShowcasePage(appEl, {
       navKey: 'magazines',
-      kindLabel: 'MAGAZINE',
+      kindLabel: 'ISSUE',
       items: cfg.MAGAZINES,
       headerArt: 'assets/header_mw.jpg',
       logo: 'assets/logo_mw.jpg',
