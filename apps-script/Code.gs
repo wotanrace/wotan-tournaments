@@ -48,11 +48,11 @@ function authorizeExternalAccess() {
 var SHEETS_CONFIG = {
   bayview: {
     id: '15eE0P9VyzdWFkNXcLu93N47LodClj5-sKzM55B83-2Y',
-    name: 'Bayview Highway Cup'
+    name: 'Bayview GOAT Cup'
   },
   mw: {
     id: '19Tk78UrrMGRhMlUWMRQLRLuaJ6g5PsJjg52xlvdyjAE',
-    name: 'MW Highway Cup'
+    name: 'Rockport GOAT Cup'
   },
   league2027: {
     id: '12PCqj2W3snHRvSRpsGZJKQnHLfI5rQ4Q04AmBYdRens',

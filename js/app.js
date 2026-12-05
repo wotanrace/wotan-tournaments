@@ -602,8 +602,8 @@
     const homeHref = getHomeHref(root);
     const items = [
       { key: 'home', label: 'PORTAL', href: homeHref },
-      { key: 'bayview', label: 'BAYVIEW CUP', href: linkBase + 'register/race/bayview/' },
-      { key: 'mw', label: 'MW CUP', href: linkBase + 'register/race/rockport/' },
+      { key: 'bayview', label: 'BAYVIEW GOAT CUP', href: linkBase + 'register/race/bayview/' },
+      { key: 'mw', label: 'ROCKPORT GOAT CUP', href: linkBase + 'register/race/rockport/' },
       { key: 'league2027', label: 'KHANDESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
       { key: 'dvds', label: 'DVDs', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAGS', href: linkBase + 'magazines/' },
@@ -890,8 +890,16 @@
         </div>
         <div class="portal-card-body">
           <h2 class="portal-card-title">${escapeHtml(ev.name)}</h2>
-          <p class="portal-card-prize">${escapeHtml(ev.prizeHeadline)}</p>
-          ${ev.key === 'league2027' ? `<p style="font-size:0.84rem;color:var(--silver);line-height:1.45;">${escapeHtml(ev.subtitle)}</p>` : ''}
+          <p class="portal-card-sub">${escapeHtml(ev.cardSubtitle || ev.subtitle || '')}</p>
+          <div class="portal-card-rewards" aria-label="${escapeHtml(ev.cardRewardsHeader || 'REWARDS')}">
+            <div class="portal-card-rewards-kicker">
+              <span>${escapeHtml(ev.cardRewardsHeader || 'CHAMPIONSHIP REWARDS')}</span>
+            </div>
+            <div class="portal-card-prize-main">${escapeHtml(ev.cardPrimaryPrize || ev.prizeHeadline)}</div>
+            <div class="portal-card-reward-tags">
+              ${(ev.cardRewardTags || []).map((tag, idx) => `<span class="portal-reward-chip${idx === 0 ? ' accent' : ''}">${escapeHtml(tag)}</span>`).join('')}
+            </div>
+          </div>
           <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
         </div>
       </a>
