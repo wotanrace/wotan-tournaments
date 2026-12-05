@@ -98,21 +98,21 @@ input {
 .nav-links {
   display: flex;
   flex-wrap: nowrap;
-  gap: 4px;
+  gap: 3px;
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
 }
 
 .nav-pill {
-  padding: 6px 8px;
+  padding: 5px 7px;
   border-radius: 999px;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   font-family: var(--font-display);
-  font-size: 0.59rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--silver);
   white-space: nowrap;
   transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
@@ -2193,6 +2193,7 @@ input {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
 
 .vault-profile-grid {
@@ -2200,6 +2201,7 @@ input {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
+  min-width: 0;
 }
 
 .vault-identity-box {
@@ -2210,6 +2212,8 @@ input {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .vault-nick-heading {
@@ -2450,14 +2454,6 @@ input {
   background: linear-gradient(135deg, #25080c 0%, #10080c 100%);
 }
 
-.google-gsi-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-}
-
 .modal-status-msg {
   font-size: 0.78rem;
   font-weight: 700;
@@ -2469,8 +2465,8 @@ input {
   color: var(--silver);
 }
 
-/* Tablet Breakpoint */
-@media (max-width: 1120px) {
+/* Tablet & Compact Desktop Breakpoint */
+@media (max-width: 1220px) {
   .top-nav {
     flex-wrap: wrap;
     gap: 8px;

@@ -9,7 +9,14 @@
  *   GITHUB_CLIENT_ID     Ov23liyjXPrvlHiBX4vf
  *   GITHUB_CLIENT_SECRET <your GitHub OAuth App client secret>
  *   GOOGLE_CLIENT_ID     <your Google Cloud OAuth 2.0 Web Client ID>
+ *   GOOGLE_CLIENT_SECRET <your Google Cloud OAuth 2.0 Web Client Secret>
  */
+
+function authorizeExternalAccess() {
+  var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', { muteHttpExceptions: true });
+  getVaultSpreadsheet();
+  return 'AUTHORIZED_OK status=' + res.getResponseCode();
+}
 
 var SHEETS_CONFIG = {
   bayview: {
@@ -485,13 +492,99 @@ function getEntriesPayload(eventKey) {
   };
 }
 
+function renderOAuthPopupResponse(origin, pollId, payload) {
+  if (ALLOWED_ORIGINS.indexOf(origin) === -1) {
+    origin = 'https://www.wotanrace.org';
+  }
+  if (pollId) {
+    var serialized = JSON.stringify(payload);
+    CacheService.getScriptCache().put('oauth_auth_' + pollId, serialized, 180);
+    CacheService.getScriptCache().put('gh_auth_' + pollId, serialized, 180);
+  }
+  var safeOrigin = JSON.stringify(origin);
+  var safePayload = JSON.stringify(payload);
+  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Wotan Race Auth</title></head>'
+    + '<body style="background:#050507;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;">'
+    + '<div style="border:1.5px solid #e10600;border-radius:14px;padding:24px;background:#121216;max-width:360px;">'
+    + '<h2 style="margin:0 0 10px;color:#ff2430;">WOTAN RACE AUTH</h2>'
+    + '<p style="margin:0 0 14px;color:#d4d8e2;font-size:14px;">' + (payload.ok ? 'Authenticated cleanly. Returning to wotanrace.org...' : 'Authentication error: ' + payload.error) + '</p>'
+    + '<button onclick="window.close()" style="padding:10px 18px;border-radius:999px;border:1px solid #ff2430;background:#e10600;color:#fff;font-weight:700;cursor:pointer;">CLOSE WINDOW</button>'
+    + '</div>'
+    + '<script>try{var op=window.opener||(window.top&&window.top.opener);if(op){op.postMessage({type:"wotan_auth_result",payload:' + safePayload + '},' + safeOrigin + ');setTimeout(function(){try{window.top.close();}catch(e){window.close();}},450);}}catch(e){}</script>'
+    + '</body></html>';
+  return HtmlService.createHtmlOutput(html)
+    .setTitle('Wotan Race Auth')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function handleGoogleOAuthCallback(code, rawState) {
+  var stateParts = String(rawState || '').split('|');
+  var origin = stateParts[0] || 'https://www.wotanrace.org';
+  var pollId = stateParts[1] || '';
+  var payload = { ok: false, error: 'Google OAuth failed.' };
+
+  try {
+    var clientId = getScriptProp('GOOGLE_CLIENT_ID', '');
+    var clientSecret = getScriptProp('GOOGLE_CLIENT_SECRET', '');
+    if (!clientId || !clientSecret) {
+      throw new Error('Google OAuth client not configured in ScriptProperties.');
+    }
+    var scriptExecUrl = '';
+    try {
+      scriptExecUrl = ScriptApp.getService().getUrl() || '';
+    } catch (e) {}
+
+    var tokenRes = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+      method: 'post',
+      payload: {
+        code: code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: scriptExecUrl,
+        grant_type: 'authorization_code'
+      },
+      muteHttpExceptions: true
+    });
+    var tokenJson = JSON.parse(tokenRes.getContentText() || '{}');
+    if (!tokenJson.access_token) {
+      throw new Error(tokenJson.error_description || tokenJson.error || 'No access token returned by Google.');
+    }
+
+    var userRes = UrlFetchApp.fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: 'Bearer ' + tokenJson.access_token },
+      muteHttpExceptions: true
+    });
+    var gUser = JSON.parse(userRes.getContentText() || '{}');
+    var email = String(gUser.email || '').trim().toLowerCase();
+    if (!email || gUser.email_verified === false) {
+      throw new Error('Google account email missing or unverified.');
+    }
+
+    var lock = LockService.getScriptLock();
+    lock.waitLock(12000);
+    try {
+      var vault = getVaultSpreadsheet();
+      var user = upsertOAuthUser(vault, email, 'google', String(gUser.sub || ''), gUser.picture || '');
+      var sessionToken = createSessionToken(vault, user.email, 'google');
+      payload = {
+        ok: true,
+        sessionToken: sessionToken,
+        user: buildUserPayload(vault, user)
+      };
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    payload = { ok: false, error: String(err) };
+  }
+
+  return renderOAuthPopupResponse(origin, pollId, payload);
+}
+
 function handleGitHubOAuthCallback(code, rawState) {
   var stateParts = String(rawState || '').split('|');
   var origin = stateParts[0] || 'https://www.wotanrace.org';
   var pollId = stateParts[1] || '';
-  if (ALLOWED_ORIGINS.indexOf(origin) === -1) {
-    origin = 'https://www.wotanrace.org';
-  }
 
   var payload = { ok: false, error: 'GitHub OAuth failed.' };
   try {
@@ -575,37 +668,25 @@ function handleGitHubOAuthCallback(code, rawState) {
     payload = { ok: false, error: String(err) };
   }
 
-  if (pollId) {
-    CacheService.getScriptCache().put('gh_auth_' + pollId, JSON.stringify(payload), 180);
-  }
-
-  var safeOrigin = JSON.stringify(origin);
-  var safePayload = JSON.stringify(payload);
-  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Wotan Race Auth</title></head>'
-    + '<body style="background:#050507;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;">'
-    + '<div style="border:1.5px solid #e10600;border-radius:14px;padding:24px;background:#121216;max-width:360px;">'
-    + '<h2 style="margin:0 0 10px;color:#ff2430;">WOTAN RACE AUTH</h2>'
-    + '<p style="margin:0 0 14px;color:#d4d8e2;font-size:14px;">' + (payload.ok ? 'Authenticated cleanly. Returning to wotanrace.org...' : 'Authentication error: ' + payload.error) + '</p>'
-    + '<button onclick="window.close()" style="padding:10px 18px;border-radius:999px;border:1px solid #ff2430;background:#e10600;color:#fff;font-weight:700;cursor:pointer;">CLOSE WINDOW</button>'
-    + '</div>'
-    + '<script>try{var op=window.opener||(window.top&&window.top.opener);if(op){op.postMessage({type:"wotan_auth_result",payload:' + safePayload + '},' + safeOrigin + ');setTimeout(function(){try{window.top.close();}catch(e){window.close();}},450);}}catch(e){}</script>'
-    + '</body></html>';
-  return HtmlService.createHtmlOutput(html)
-    .setTitle('Wotan Race Auth')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return renderOAuthPopupResponse(origin, pollId, payload);
 }
 
 function doGet(e) {
   try {
     var params = (e && e.parameter) ? e.parameter : {};
     if (params.code && params.state) {
-      return handleGitHubOAuthCallback(params.code, params.state);
+      var rawState = String(params.state || '');
+      if (rawState.indexOf('google|') === 0) {
+        return handleGoogleOAuthCallback(params.code, rawState.slice(7));
+      }
+      return handleGitHubOAuthCallback(params.code, rawState);
     }
 
     var action = String(params.action || '').trim();
     if (action === 'pollAuth') {
       var pollId = String(params.pollId || '').trim();
-      var cached = pollId ? CacheService.getScriptCache().get('gh_auth_' + pollId) : null;
+      var cache = CacheService.getScriptCache();
+      var cached = pollId ? (cache.get('oauth_auth_' + pollId) || cache.get('gh_auth_' + pollId)) : null;
       if (!cached) return jsonResponse({ ok: false, pending: true });
       return jsonResponse(JSON.parse(cached));
     }

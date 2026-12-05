@@ -186,8 +186,9 @@
     }
 
     const invCount = Array.isArray(user.inventory) ? user.inventory.length : 0;
+    const invHref = window.location.protocol.startsWith('http') ? '/inventory/' : (root + 'inventory/');
     slot.innerHTML = `
-      <a class="nav-user-pill" href="${root}inventory/" title="Open Pilot Inventory (${invCount} items)">
+      <a class="nav-user-pill" href="${invHref}" title="Open Pilot Inventory (${invCount} items)">
         ${renderEloBadge(user.eloRank || 'ROOKIE')}
         <span class="nav-user-nick">${escapeHtml(getDisplayNick(user))}</span>
       </a>
@@ -199,28 +200,6 @@
         clearSession();
       });
     }
-  }
-
-  function loadGoogleIdentityScript() {
-    return new Promise(resolve => {
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        resolve(true);
-        return;
-      }
-      const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-      if (existing) {
-        existing.addEventListener('load', () => resolve(Boolean(window.google && window.google.accounts)));
-        setTimeout(() => resolve(Boolean(window.google && window.google.accounts)), 1800);
-        return;
-      }
-      const s = document.createElement('script');
-      s.src = 'https://accounts.google.com/gsi/client';
-      s.async = true;
-      s.defer = true;
-      s.onload = () => resolve(Boolean(window.google && window.google.accounts));
-      s.onerror = () => resolve(false);
-      document.head.appendChild(s);
-    });
   }
 
   function ensureAuthModals() {
@@ -238,7 +217,6 @@
               <button type="button" id="authGoogleDriveBtn" class="auth-provider-btn google-drive-btn">
                 <span>GOOGLE DRIVE // GOOGLE ACCOUNT</span>
               </button>
-              <div id="googleGsiBox" class="google-gsi-box" style="display:none;"></div>
               <button type="button" id="authGithubBtn" class="auth-provider-btn">
                 <span>GITHUB ACCOUNT // OAUTH</span>
               </button>
@@ -292,7 +270,7 @@
       nickModal.classList.remove('open');
     });
 
-    googleBtn.addEventListener('click', () => startGoogleSignInFlow({ skipPrompt: false }));
+    googleBtn.addEventListener('click', startGoogleSignInFlow);
     githubBtn.addEventListener('click', startGitHubSignInFlow);
 
     nickForm.addEventListener('submit', async e => {
@@ -365,97 +343,16 @@
     }
   }
 
-  async function startGoogleSignInFlow(opts) {
+  function launchOAuthPopup(authUrl, pollId, providerLabel) {
     ensureAuthModals();
-    const skipPrompt = Boolean(opts && opts.skipPrompt);
-    const status = document.getElementById('authModalStatus');
-    const gsiBox = document.getElementById('googleGsiBox');
-    if (!skipPrompt) {
-      status.className = 'modal-status-msg info';
-      status.textContent = 'Connecting to Google Identity Services...';
-    }
-
-    if (!vaultState.googleClientId) {
-      await syncVaultFromServer();
-    }
-
-    const clientId = vaultState.googleClientId;
-    if (!clientId) {
-      if (!skipPrompt) {
-        status.className = 'modal-status-msg';
-        status.textContent = 'Google OAuth Client ID is not configured yet in Google Cloud Console / ScriptProperties (GOOGLE_CLIENT_ID).';
-      }
-      return;
-    }
-
-    const loaded = await loadGoogleIdentityScript();
-    if (!loaded || !window.google || !window.google.accounts || !window.google.accounts.id) {
-      if (!skipPrompt) {
-        status.className = 'modal-status-msg';
-        status.textContent = 'Unable to load Google Identity script (accounts.google.com/gsi/client).';
-      }
-      return;
-    }
-
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      callback: async resp => {
-        if (!resp || !resp.credential) {
-          status.className = 'modal-status-msg';
-          status.textContent = 'Google sign-in returned empty credentials.';
-          return;
-        }
-        status.className = 'modal-status-msg info';
-        status.textContent = 'Verifying Google account in Pilot Vault...';
-        try {
-          const res = await apiPostAction({ action: 'googleLogin', idToken: resp.credential });
-          completeAuthResult(res);
-        } catch (err) {
-          status.className = 'modal-status-msg';
-          status.textContent = 'Failed to verify Google login against Apps Script.';
-        }
-      }
-    });
-
-    gsiBox.style.display = 'flex';
-    gsiBox.innerHTML = '';
-    window.google.accounts.id.renderButton(gsiBox, {
-      theme: 'filled_black',
-      size: 'large',
-      shape: 'pill',
-      text: 'continue_with',
-      width: 310
-    });
-    if (!skipPrompt) {
-      status.className = 'modal-status-msg info';
-      status.textContent = 'Select or click Continue with Google above:';
-      window.google.accounts.id.prompt();
-    }
-  }
-
-  function startGitHubSignInFlow() {
-    ensureAuthModals();
-    const status = document.getElementById('authModalStatus');
     const apiUrl = getApiUrl();
-    const clientId = vaultState.githubClientId || (cfg.AUTH && cfg.AUTH.GITHUB_CLIENT_ID);
-    if (!apiUrl || !clientId) {
-      status.className = 'modal-status-msg';
-      status.textContent = 'GitHub OAuth Client ID or APPS_SCRIPT_URL missing.';
-      return;
-    }
-
-    const pollId = 'gh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-    const state = window.location.origin + '|' + pollId;
-    const authUrl = 'https://github.com/login/oauth/authorize'
-      + '?client_id=' + encodeURIComponent(clientId)
-      + '&redirect_uri=' + encodeURIComponent(apiUrl)
-      + '&scope=' + encodeURIComponent('read:user user:email')
-      + '&state=' + encodeURIComponent(state);
+    const status = document.getElementById('authModalStatus');
+    const popupName = providerLabel === 'Google' ? 'wotanGoogleOAuth' : 'wotanGithubOAuth';
 
     status.className = 'modal-status-msg info';
-    status.textContent = 'Opening GitHub authorization popup... Complete authorization in the popup window.';
+    status.textContent = 'Opening ' + providerLabel + ' authorization popup... Complete authorization in the popup window.';
 
-    const popup = window.open(authUrl, 'wotanGithubOAuth', 'width=520,height=680');
+    const popup = window.open(authUrl, popupName, 'width=520,height=680');
     let settled = false;
 
     const msgHandler = ev => {
@@ -490,11 +387,62 @@
           window.removeEventListener('message', msgHandler);
           if (!settled) {
             status.className = 'modal-status-msg';
-            status.textContent = 'GitHub login window closed before completion.';
+            status.textContent = providerLabel + ' login window closed before completion.';
           }
         }
       } catch (e) {}
     }, 1600);
+  }
+
+  async function startGoogleSignInFlow() {
+    ensureAuthModals();
+    const status = document.getElementById('authModalStatus');
+    const apiUrl = getApiUrl();
+
+    if (!vaultState.googleClientId) {
+      await syncVaultFromServer();
+    }
+
+    const clientId = vaultState.googleClientId || (cfg.AUTH && cfg.AUTH.GOOGLE_CLIENT_ID);
+    if (!apiUrl || !clientId) {
+      status.className = 'modal-status-msg';
+      status.textContent = 'Google OAuth Client ID or APPS_SCRIPT_URL missing.';
+      return;
+    }
+
+    const pollId = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    const state = 'google|' + window.location.origin + '|' + pollId;
+    const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth'
+      + '?client_id=' + encodeURIComponent(clientId)
+      + '&redirect_uri=' + encodeURIComponent(apiUrl)
+      + '&response_type=code'
+      + '&scope=' + encodeURIComponent('openid email profile')
+      + '&prompt=select_account'
+      + '&state=' + encodeURIComponent(state);
+
+    launchOAuthPopup(authUrl, pollId, 'Google');
+  }
+
+  function startGitHubSignInFlow() {
+    ensureAuthModals();
+    const status = document.getElementById('authModalStatus');
+    const apiUrl = getApiUrl();
+    const clientId = vaultState.githubClientId || (cfg.AUTH && cfg.AUTH.GITHUB_CLIENT_ID);
+    if (!apiUrl || !clientId) {
+      status.className = 'modal-status-msg';
+      status.textContent = 'GitHub OAuth Client ID or APPS_SCRIPT_URL missing.';
+      return;
+    }
+
+    const pollId = 'gh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    const state = window.location.origin + '|' + pollId;
+    const authUrl = 'https://github.com/login/oauth/authorize'
+      + '?client_id=' + encodeURIComponent(clientId)
+      + '&redirect_uri=' + encodeURIComponent(apiUrl)
+      + '&scope=' + encodeURIComponent('read:user user:email')
+      + '&state=' + encodeURIComponent(state);
+
+    launchOAuthPopup(authUrl, pollId, 'GitHub');
   }
 
   function openAuthModal(pendingFn, customDesc) {
@@ -503,18 +451,12 @@
     const modal = document.getElementById('wotanAuthModal');
     const desc = document.getElementById('authModalDesc');
     const status = document.getElementById('authModalStatus');
-    const gsiBox = document.getElementById('googleGsiBox');
     if (desc && customDesc) desc.textContent = customDesc;
     if (status) {
       status.className = 'modal-status-msg info';
       status.textContent = '';
     }
-    if (gsiBox) {
-      gsiBox.style.display = 'none';
-      gsiBox.innerHTML = '';
-    }
     modal.classList.add('open');
-    startGoogleSignInFlow({ skipPrompt: true });
   }
 
   function openNicknameModal(pendingFn) {
@@ -554,21 +496,28 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
+  function getHomeHref(root) {
+    return window.location.protocol.startsWith('http') ? '/' : (root + 'index.html');
+  }
+
   function renderNav(activeKey, root) {
+    const isHttp = window.location.protocol.startsWith('http');
+    const linkBase = isHttp ? '/' : root;
+    const homeHref = getHomeHref(root);
     const items = [
-      { key: 'home', label: 'PORTAL', href: root + 'index.html' },
-      { key: 'bayview', label: 'BAYVIEW CUP', href: root + 'register/race/bayview/' },
-      { key: 'mw', label: 'MW CUP', href: root + 'register/race/rockport/' },
-      { key: 'league2027', label: 'KHAN DESTINE LEAGUE', href: root + 'register/race/khandestine/' },
-      { key: 'dvds', label: 'DVDs', href: root + 'dvds/' },
-      { key: 'magazines', label: 'MAGS', href: root + 'magazines/' },
-      { key: 'bvtv', label: 'BVTV LIVE', href: root + 'bvtv/', live: true },
-      { key: 'socials', label: 'LINKS', href: root + 'socials/' },
-      { key: 'inventory', label: 'INVENTORY', href: root + 'inventory/' }
+      { key: 'home', label: 'PORTAL', href: homeHref },
+      { key: 'bayview', label: 'BAYVIEW CUP', href: linkBase + 'register/race/bayview/' },
+      { key: 'mw', label: 'MW CUP', href: linkBase + 'register/race/rockport/' },
+      { key: 'league2027', label: 'KHAN DESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
+      { key: 'dvds', label: 'DVDs', href: linkBase + 'dvds/' },
+      { key: 'magazines', label: 'MAGS', href: linkBase + 'magazines/' },
+      { key: 'bvtv', label: 'BVTV LIVE', href: linkBase + 'bvtv/', live: true },
+      { key: 'socials', label: 'LINKS', href: linkBase + 'socials/' },
+      { key: 'inventory', label: 'INVENTORY', href: linkBase + 'inventory/' }
     ];
     return `
       <nav class="top-nav" aria-label="Primary Navigation">
-        <a class="nav-brand" href="${root}index.html">
+        <a class="nav-brand" href="${homeHref}">
           <span style="display:inline-flex;align-items:center;gap:8px;"><span class="nav-dot"></span><span>wotanrace.org</span></span>
         </a>
         <div class="nav-links">
@@ -1886,7 +1835,7 @@
               <p class="error-404-desc">Looks like our underground garage compiled a Silvia S15 nose onto a sportbike engine and a fixie pedal rear wheel. Whatever URL you requested rolled off the highway.</p>
               <div class="error-404-meta">DETECTED CHASSIS: SILVIA + SUPERBIKE + PEDAL // CODE 404</div>
               <div class="error-404-actions">
-                <a class="portal-card-btn" href="${root}index.html">BACK TO PORTAL &gt;&gt;&gt;</a>
+                <a class="portal-card-btn" href="${getHomeHref(root)}">BACK TO PORTAL &gt;&gt;&gt;</a>
                 <a class="social-btn-secondary" href="${root}register/race/bayview/">BAYVIEW REGISTER</a>
                 <a class="social-btn-secondary" href="${root}register/race/rockport/">ROCKPORT REGISTER</a>
                 <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHAN DESTINE LEAGUE</a>
@@ -1901,6 +1850,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (window.location.protocol.startsWith('http') && /\/index\.html$/i.test(window.location.pathname)) {
+      window.history.replaceState(null, '', window.location.pathname.replace(/index\.html$/i, '') + window.location.search + window.location.hash);
+    }
     loadStoredSession();
     const appEl = document.getElementById('app');
     if (!appEl) return;
