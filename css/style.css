@@ -2454,6 +2454,64 @@ input {
   background: linear-gradient(135deg, #25080c 0%, #10080c 100%);
 }
 
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-mode-tab {
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--silver);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.auth-mode-tab.active {
+  background: rgba(225, 6, 0, 0.22);
+  border-color: var(--red-glow);
+  color: var(--white);
+}
+
+.auth-email-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.auth-email-form .pill-input {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.86rem;
+}
+
 .modal-status-msg {
   font-size: 0.78rem;
   font-weight: 700;

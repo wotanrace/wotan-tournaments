@@ -768,19 +768,38 @@ function handleGoogleLoginPost(data) {
   });
 }
 
-function handleSetNicknamePost(data) {
-  var vault = getVaultSpreadsheet();
-  var user = resolveSession(vault, data.sessionToken);
-  if (!user) return jsonResponse({ ok: false, error: 'Please sign in first.' });
+function computeSha256Hex(input) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(input || ''), Utilities.Charset.UTF_8);
+  var hex = '';
+  for (var i = 0; i < raw.length; i++) {
+    var b = raw[i];
+    if (b < 0) b += 256;
+    var h = b.toString(16);
+    if (h.length === 1) h = '0' + h;
+    hex += h;
+  }
+  return hex;
+}
 
-  var nick = String(data.nickname || '').trim().slice(0, 30);
+function hashPassword(password) {
+  var salt = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  return salt + ':' + computeSha256Hex(salt + ':' + String(password || ''));
+}
+
+function verifyPassword(stored, password) {
+  var parts = String(stored || '').split(':');
+  if (parts.length !== 2) return false;
+  return computeSha256Hex(parts[0] + ':' + String(password || '')) === parts[1];
+}
+
+function validateAndCheckNickname(vault, rawNick, ownerEmail) {
+  var nick = String(rawNick || '').trim().slice(0, 30);
   if (nick.length < 2) {
-    return jsonResponse({ ok: false, error: 'Nickname must have at least 2 characters.' });
+    return { ok: false, error: 'Nickname must have at least 2 characters.' };
   }
-  if (nick.indexOf('@') !== -1 || nick.toLowerCase() === user.email.toLowerCase()) {
-    return jsonResponse({ ok: false, error: 'Nickname must be different from your email (no @ allowed).' });
+  if (nick.indexOf('@') !== -1 || nick.toLowerCase() === String(ownerEmail || '').toLowerCase()) {
+    return { ok: false, error: 'Nickname must be different from your email (no @ allowed).' };
   }
-
   var sh = vault.getSheetByName('Users');
   var last = sh.getLastRow();
   if (last >= 2) {
@@ -788,15 +807,105 @@ function handleSetNicknamePost(data) {
     for (var i = 0; i < rows.length; i++) {
       var em = String(rows[i][0] || '').trim().toLowerCase();
       var existingNick = String(rows[i][3] || '').trim().toLowerCase();
-      if (existingNick && existingNick === nick.toLowerCase() && em !== user.email) {
-        return jsonResponse({ ok: false, error: 'Nickname already taken by another driver.' });
+      if (existingNick && existingNick === nick.toLowerCase() && em !== String(ownerEmail || '').toLowerCase()) {
+        return { ok: false, error: 'Nickname already taken by another driver.' };
       }
     }
   }
+  return { ok: true, nickname: nick };
+}
 
-  sh.getRange(user.rowNum, 4).setValue(safeText(nick));
+function handleEmailRegisterPost(data) {
+  var email = String(data.email || '').trim().toLowerCase().slice(0, 100);
+  var password = String(data.password || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ ok: false, error: 'Enter a valid email address.' });
+  }
+  if (password.length < 6) {
+    return jsonResponse({ ok: false, error: 'Password must have at least 6 characters.' });
+  }
+
+  var vault = getVaultSpreadsheet();
+  var nickCheck = validateAndCheckNickname(vault, data.nickname, email);
+  if (!nickCheck.ok) {
+    return jsonResponse({ ok: false, error: nickCheck.error });
+  }
+
+  var existing = findUserRow(vault, email);
+  if (existing && existing.provider !== 'seed') {
+    return jsonResponse({ ok: false, error: 'This email is already registered. Switch to SIGN IN or use Google/GitHub.' });
+  }
+
+  var sh = vault.getSheetByName('Users');
+  var passHash = hashPassword(password);
+  var ts = nowIso();
+  var user;
+  if (existing && existing.provider === 'seed') {
+    sh.getRange(existing.rowNum, 2).setValue('email');
+    sh.getRange(existing.rowNum, 3).setValue(passHash);
+    sh.getRange(existing.rowNum, 4).setValue(safeText(nickCheck.nickname));
+    sh.getRange(existing.rowNum, 7).setValue(ts);
+    existing.provider = 'email';
+    existing.externalId = passHash;
+    existing.nickname = nickCheck.nickname;
+    user = existing;
+  } else {
+    sh.appendRow([email, 'email', passHash, safeText(nickCheck.nickname), '', ts, ts]);
+    user = findUserRow(vault, email);
+  }
+
+  var sessionToken = createSessionToken(vault, user.email, 'email');
+  return jsonResponse({
+    ok: true,
+    sessionToken: sessionToken,
+    user: buildUserPayload(vault, user)
+  });
+}
+
+function handleEmailLoginPost(data) {
+  var email = String(data.email || '').trim().toLowerCase().slice(0, 100);
+  var password = String(data.password || '');
+  if (!email || !password) {
+    return jsonResponse({ ok: false, error: 'Enter both email and password.' });
+  }
+
+  var vault = getVaultSpreadsheet();
+  var user = findUserRow(vault, email);
+  if (!user) {
+    return jsonResponse({ ok: false, error: 'Account not found. Switch to REGISTER ACCOUNT to create one.' });
+  }
+  if (user.provider !== 'email') {
+    if (user.provider === 'seed') {
+      return jsonResponse({ ok: false, error: 'Seeded Vault account has no password yet. Use REGISTER ACCOUNT with this email to set your password & nickname, or log in via Google/GitHub.' });
+    }
+    return jsonResponse({ ok: false, error: 'This email uses ' + user.provider.toUpperCase() + ' OAuth sign-in.' });
+  }
+  if (!verifyPassword(user.externalId, password)) {
+    return jsonResponse({ ok: false, error: 'Incorrect email or password.' });
+  }
+
+  var sessionToken = createSessionToken(vault, user.email, 'email');
+  return jsonResponse({
+    ok: true,
+    sessionToken: sessionToken,
+    user: buildUserPayload(vault, user)
+  });
+}
+
+function handleSetNicknamePost(data) {
+  var vault = getVaultSpreadsheet();
+  var user = resolveSession(vault, data.sessionToken);
+  if (!user) return jsonResponse({ ok: false, error: 'Please sign in first.' });
+
+  var nickCheck = validateAndCheckNickname(vault, data.nickname, user.email);
+  if (!nickCheck.ok) {
+    return jsonResponse({ ok: false, error: nickCheck.error });
+  }
+
+  var sh = vault.getSheetByName('Users');
+  sh.getRange(user.rowNum, 4).setValue(safeText(nickCheck.nickname));
   sh.getRange(user.rowNum, 7).setValue(nowIso());
-  user.nickname = nick;
+  user.nickname = nickCheck.nickname;
 
   return jsonResponse({
     ok: true,
@@ -954,6 +1063,8 @@ function doPost(e) {
     var action = String(data.action || 'registerRace').trim();
 
     if (action === 'googleLogin') return handleGoogleLoginPost(data);
+    if (action === 'emailRegister') return handleEmailRegisterPost(data);
+    if (action === 'emailLogin') return handleEmailLoginPost(data);
     if (action === 'setNickname') return handleSetNicknamePost(data);
     if (action === 'toggleLike') return handleToggleLikePost(data);
     if (action === 'postComment') return handlePostComment(data);

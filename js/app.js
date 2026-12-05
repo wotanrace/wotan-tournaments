@@ -212,7 +212,7 @@
             <button type="button" id="authModalClose" class="wotan-modal-close" aria-label="Close">✕</button>
           </div>
           <div class="wotan-modal-body">
-            <p id="authModalDesc" class="auth-modal-desc">Choose your login provider to verify your account, track your Elo rank, comment, like, and unlock Loja Fantasma drops.</p>
+            <p id="authModalDesc" class="auth-modal-desc">Choose your login provider or register directly with any email (saved in Google Drive Vault) to track Elo, comment, like, and unlock Loja Fantasma drops.</p>
             <div class="auth-provider-stack">
               <button type="button" id="authGoogleDriveBtn" class="auth-provider-btn google-drive-btn">
                 <span>GOOGLE DRIVE // GOOGLE ACCOUNT</span>
@@ -221,6 +221,17 @@
                 <span>GITHUB ACCOUNT // OAUTH</span>
               </button>
             </div>
+            <div class="auth-divider"><span>OR // EMAIL ACCOUNT (SHEET DB)</span></div>
+            <div class="auth-mode-tabs">
+              <button type="button" id="authTabRegister" class="auth-mode-tab active">REGISTER ACCOUNT</button>
+              <button type="button" id="authTabLogin" class="auth-mode-tab">SIGN IN</button>
+            </div>
+            <form id="authEmailForm" class="auth-email-form" novalidate>
+              <input id="authEmailInput" class="pill-input" type="email" maxlength="100" placeholder="Your email (any provider)..." required>
+              <input id="authEmailNickInput" class="pill-input" type="text" maxlength="30" placeholder="Unique driver nickname (no @)..." required>
+              <input id="authPassInput" class="pill-input" type="password" minlength="6" maxlength="64" placeholder="Password (min 6 chars)..." required>
+              <button type="submit" id="authEmailSubmitBtn" class="submit-btn">REGISTER ACCOUNT &gt;&gt;&gt;</button>
+            </form>
             <div id="authModalStatus" class="modal-status-msg info"></div>
           </div>
         </div>
@@ -272,6 +283,76 @@
 
     googleBtn.addEventListener('click', startGoogleSignInFlow);
     githubBtn.addEventListener('click', startGitHubSignInFlow);
+
+    let authEmailMode = 'register';
+    const tabReg = document.getElementById('authTabRegister');
+    const tabLogin = document.getElementById('authTabLogin');
+    const emailForm = document.getElementById('authEmailForm');
+    const emailInput = document.getElementById('authEmailInput');
+    const emailNickInput = document.getElementById('authEmailNickInput');
+    const passInput = document.getElementById('authPassInput');
+    const emailSubmitBtn = document.getElementById('authEmailSubmitBtn');
+    const modalStatus = document.getElementById('authModalStatus');
+
+    function setAuthEmailMode(mode) {
+      authEmailMode = mode;
+      const isReg = mode === 'register';
+      tabReg.classList.toggle('active', isReg);
+      tabLogin.classList.toggle('active', !isReg);
+      emailNickInput.style.display = isReg ? '' : 'none';
+      emailSubmitBtn.textContent = isReg ? 'REGISTER ACCOUNT >>>' : 'SIGN IN WITH EMAIL >>>';
+      modalStatus.textContent = '';
+    }
+    tabReg.addEventListener('click', () => setAuthEmailMode('register'));
+    tabLogin.addEventListener('click', () => setAuthEmailMode('login'));
+
+    emailForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = String(emailInput.value || '').trim().toLowerCase();
+      const nick = String(emailNickInput.value || '').trim();
+      const password = String(passInput.value || '');
+      modalStatus.className = 'modal-status-msg';
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        modalStatus.textContent = 'Enter a valid email address.';
+        return;
+      }
+      if (password.length < 6) {
+        modalStatus.textContent = 'Password must have at least 6 characters.';
+        return;
+      }
+      if (authEmailMode === 'register') {
+        if (nick.length < 2) {
+          modalStatus.textContent = 'Nickname must have at least 2 characters.';
+          return;
+        }
+        if (nick.indexOf('@') !== -1 || nick.toLowerCase() === email) {
+          modalStatus.textContent = 'Nickname must be different from your email (no @ allowed).';
+          return;
+        }
+      }
+
+      emailSubmitBtn.disabled = true;
+      emailSubmitBtn.textContent = authEmailMode === 'register' ? 'REGISTERING...' : 'SIGNING IN...';
+      modalStatus.className = 'modal-status-msg info';
+      modalStatus.textContent = 'Connecting to Pilot Vault Sheet Database...';
+
+      try {
+        const res = await apiPostAction({
+          action: authEmailMode === 'register' ? 'emailRegister' : 'emailLogin',
+          email: email,
+          nickname: nick,
+          password: password
+        });
+        completeAuthResult(res);
+      } catch (err) {
+        modalStatus.className = 'modal-status-msg';
+        modalStatus.textContent = 'Network error communicating with Pilot Vault.';
+      } finally {
+        emailSubmitBtn.disabled = false;
+        emailSubmitBtn.textContent = authEmailMode === 'register' ? 'REGISTER ACCOUNT >>>' : 'SIGN IN WITH EMAIL >>>';
+      }
+    });
 
     nickForm.addEventListener('submit', async e => {
       e.preventDefault();
@@ -1682,9 +1763,10 @@
           <div class="vault-profile-grid">
             <div class="vault-identity-box">
               <div class="vault-nick-heading">GUEST ACCESS // UNVERIFIED DRIVER</div>
-              <p class="auth-modal-desc">Authenticate with Google Drive or GitHub to access your persistent Pilot Inventory, custom callsign, Elo badge progression, and claim Loja Fantasma Mystery Drops.</p>
+              <p class="auth-modal-desc">Register or log in with any email (stored in our Sheet DB), Google Drive, or GitHub to access your Pilot Inventory, custom callsign, Elo progression, and Loja Fantasma drops.</p>
               <div class="auth-provider-stack">
-                <button type="button" id="invGoogleBtn" class="auth-provider-btn google-drive-btn">LOGIN WITH GOOGLE DRIVE</button>
+                <button type="button" id="invEmailBtn" class="auth-provider-btn google-drive-btn">REGISTER / SIGN IN WITH ANY EMAIL</button>
+                <button type="button" id="invGoogleBtn" class="auth-provider-btn">LOGIN WITH GOOGLE DRIVE</button>
                 <button type="button" id="invGithubBtn" class="auth-provider-btn">LOGIN WITH GITHUB</button>
               </div>
             </div>
@@ -1701,8 +1783,10 @@
             </div>
           </div>
         `;
+        const emBtn = document.getElementById('invEmailBtn');
         const gBtn = document.getElementById('invGoogleBtn');
         const ghBtn = document.getElementById('invGithubBtn');
+        if (emBtn) emBtn.addEventListener('click', () => openAuthModal(null, 'Register or sign in with any email directly into the Pilot Vault Sheet database.'));
         if (gBtn) gBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with Google Drive to inspect your Pilot Vault.'); startGoogleSignInFlow(); });
         if (ghBtn) ghBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with GitHub to inspect your Pilot Vault.'); startGitHubSignInFlow(); });
       } else {
