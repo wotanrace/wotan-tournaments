@@ -1707,6 +1707,22 @@ input {
   flex: 1 1 200px;
 }
 
+.giscus-section {
+  margin-top: 18px;
+}
+
+.giscus-subline {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.giscus,
+.giscus-frame {
+  width: 100%;
+}
+
 /* Tablet Breakpoint */
 @media (max-width: 980px) {
   .top-nav {
