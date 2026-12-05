@@ -4,6 +4,17 @@ window.WOTAN_CONFIG = {
 
   TWITCH_CHANNEL: 'wotan_race',
 
+  GISCUS: {
+    repo: 'wotanrace/wotan-tournaments',
+    repoId: 'R_kgDOWGqIWw',
+    category: 'General',
+    categoryId: 'DIC_kwDOWGqIW84DMs2P',
+    mapping: 'specific',
+    reactionsEnabled: '1',
+    theme: 'dark',
+    lang: 'en'
+  },
+
   SOCIALS: [
     {
       key: 'youtube',

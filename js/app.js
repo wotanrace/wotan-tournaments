@@ -60,6 +60,43 @@
     `;
   }
 
+  function renderGiscusSection(title) {
+    if (!cfg.GISCUS || !cfg.GISCUS.repoId) return '';
+    return `
+      <section class="hud-card giscus-section" aria-label="Community Likes and Comments">
+        <div class="hud-card-header"><span class="hud-header-accent">//</span> ${escapeHtml(title || 'COMMUNITY REACTIONS & COMMENTS')}</div>
+        <div class="hud-card-body">
+          <div class="giscus-subline">GitHub Login enabled via Giscus • Reactions (likes) &amp; comments saved directly to repository Discussions.</div>
+          <div id="giscusMount" class="giscus"></div>
+        </div>
+      </section>
+    `;
+  }
+
+  function mountGiscus(customTerm) {
+    const mountEl = document.getElementById('giscusMount');
+    if (!mountEl || !cfg.GISCUS || !cfg.GISCUS.repoId) return;
+    const g = cfg.GISCUS;
+    mountEl.innerHTML = '';
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', g.repo);
+    script.setAttribute('data-repo-id', g.repoId);
+    script.setAttribute('data-category', g.category);
+    script.setAttribute('data-category-id', g.categoryId);
+    script.setAttribute('data-mapping', customTerm ? 'specific' : (g.mapping || 'pathname'));
+    if (customTerm) script.setAttribute('data-term', customTerm);
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', g.reactionsEnabled || '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'bottom');
+    script.setAttribute('data-theme', g.theme || 'dark');
+    script.setAttribute('data-lang', g.lang || 'en');
+    mountEl.appendChild(script);
+  }
+
   function renderFooter(root) {
     const socialLinks = (cfg.SOCIALS || []).map(s => {
       const iconKey = s.key === 'discord' ? 'discordSocial' : s.key;
@@ -135,9 +172,11 @@
             <span class="hub-tile-sub">YouTube, Twitch, TikTok, Instagram &amp; Discord HQ.</span>
           </a>
         </section>
+        ${renderGiscusSection('COMMUNITY REACTIONS & COMMENTS // WOTAN PORTAL')}
         ${renderFooter(root)}
       </div>
     `;
+    mountGiscus('wotan-portal');
   }
 
   function renderMediaShowcasePage(appEl, opts) {
@@ -180,9 +219,11 @@
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <section class="media-grid">${cards}</section>
+        ${renderGiscusSection('COMMUNITY REACTIONS & COMMENTS // ' + opts.kindLabel + ' ARCHIVE')}
         ${renderFooter(root)}
       </div>
     `;
+    mountGiscus('media-' + opts.navKey);
   }
 
   function renderDvdsPage(appEl) {
@@ -273,9 +314,11 @@
             </div>
           </div>
         </section>
+        ${renderGiscusSection('COMMUNITY REACTIONS & COMMENTS // BVTV LIVE')}
         ${renderFooter(root)}
       </div>
     `;
+    mountGiscus('bvtv-live');
 
     const toggleBtn = document.getElementById('toggleChatBtn');
     const grid = document.getElementById('bvtvGrid');
@@ -679,9 +722,11 @@
           </div>
         </section>
 
+        ${renderGiscusSection('04 // COMMUNITY REACTIONS & COMMENTS — ' + ev.name)}
         ${renderFooter(root)}
       </div>
     `;
+    mountGiscus('race-' + ev.key);
 
     const state = { nationality: '', primaryCar: '', backupCar: '', bestUtc: '' };
     const countryOptions = (cfg.COUNTRIES || []).map(c => ({
