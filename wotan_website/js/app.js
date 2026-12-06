@@ -982,12 +982,12 @@
   }
 
   let portalJustifyResizeBound = false;
+  let portalJustifyObserver = null;
   function justifyPortalCardLine(el, targetWidth) {
     if (!el || targetWidth <= 0) return;
     el.style.letterSpacing = '0px';
     el.style.wordSpacing = '0px';
     el.style.fontSize = '';
-    el.style.textAlign = '';
 
     const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
     const chars = text.length;
@@ -1010,10 +1010,17 @@
 
     const maxWordExtra = spaces > 0 ? Math.min(delta * 0.25, spaces * 8) : 0;
     const wordExtraEach = spaces > 0 ? maxWordExtra / spaces : 0;
-    const letterExtraEach = Math.max(0, (delta - wordExtraEach * spaces) / Math.max(chars - 1, 1));
+    let letterExtraEach = Math.max(0, (delta - wordExtraEach * spaces) / Math.max(chars - 1, 1));
 
     el.style.wordSpacing = wordExtraEach.toFixed(3) + 'px';
     el.style.letterSpacing = letterExtraEach.toFixed(3) + 'px';
+
+    const visualWidth = range.getBoundingClientRect().width - letterExtraEach;
+    const residual = targetWidth - visualWidth;
+    if (Math.abs(residual) > 0.5) {
+      letterExtraEach = Math.max(0, letterExtraEach + (residual / Math.max(chars - 1, 1)));
+      el.style.letterSpacing = letterExtraEach.toFixed(3) + 'px';
+    }
   }
 
   function justifyPortalCardLines() {
@@ -1029,12 +1036,21 @@
 
   function schedulePortalCardJustify() {
     justifyPortalCardLines();
+    requestAnimationFrame(justifyPortalCardLines);
+    setTimeout(justifyPortalCardLines, 150);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => requestAnimationFrame(justifyPortalCardLines)).catch(() => {});
     }
     if (!portalJustifyResizeBound) {
       portalJustifyResizeBound = true;
       window.addEventListener('resize', () => requestAnimationFrame(justifyPortalCardLines));
+      window.addEventListener('load', () => requestAnimationFrame(justifyPortalCardLines));
+    }
+    const grid = document.querySelector('.portal-grid');
+    if (grid && typeof ResizeObserver !== 'undefined') {
+      if (portalJustifyObserver) portalJustifyObserver.disconnect();
+      portalJustifyObserver = new ResizeObserver(() => requestAnimationFrame(justifyPortalCardLines));
+      portalJustifyObserver.observe(grid);
     }
   }
 
