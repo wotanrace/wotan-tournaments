@@ -177,10 +177,9 @@
     return 'SET NICKNAME';
   }
 
-  const OWNER_ADMIN_EMAIL = 'wotanrace@gmail.com';
+  const OWNER_ADMIN_EMAIL = 'OWNER ACCOUNT';
   function isOwnerAdmin(user) {
-    if (!user) return false;
-    return Boolean(user.isAdmin || String(user.email || '').trim().toLowerCase() === OWNER_ADMIN_EMAIL);
+    return Boolean(user && user.isAdmin);
   }
 
   function renderHeaderAuthSlot() {
@@ -449,7 +448,24 @@
     return getApiUrl();
   }
 
-  function launchOAuthPopup(authUrl, pollId, providerLabel) {
+  const OAUTH_PENDING_KEY = 'wotan_oauth_pending_state_v1';
+
+  function savePendingOAuthState(state) {
+    const payload = JSON.stringify({ state: state, ts: Date.now() });
+    try { localStorage.setItem(OAUTH_PENDING_KEY, payload); } catch (e) {}
+    try { sessionStorage.setItem(OAUTH_PENDING_KEY, payload); } catch (e) {}
+  }
+
+  async function generateOAuthPollTokens() {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    const secret = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+    const challenge = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    return { secret, challenge };
+  }
+
+  function launchOAuthPopup(authUrl, pollSecret, providerLabel) {
     ensureAuthModals();
     const apiUrl = getApiUrl();
     const status = document.getElementById('authModalStatus');
@@ -470,7 +486,7 @@
 
     let settled = false;
     const msgHandler = ev => {
-      if (settled || !ev || !ev.data || ev.data.type !== 'wotan_auth_result') return;
+      if (settled || !ev || ev.origin !== window.location.origin || !ev.data || ev.data.type !== 'wotan_auth_result') return;
       settled = true;
       clearInterval(pollTimer);
       window.removeEventListener('message', msgHandler);
@@ -486,8 +502,7 @@
       }
       attempts++;
       try {
-        const res = await fetch(apiUrl + '?action=pollAuth&pollId=' + encodeURIComponent(pollId));
-        const data = await res.json();
+        const data = await apiPostAction({ action: 'pollAuth', pollSecret: pollSecret });
         if (data && !data.pending) {
           settled = true;
           clearInterval(pollTimer);
@@ -524,8 +539,9 @@
       return;
     }
 
-    const pollId = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-    const state = 'google|' + window.location.origin + '|' + pollId;
+    const { secret, challenge } = await generateOAuthPollTokens();
+    const state = 'google|' + window.location.origin + '|' + challenge;
+    savePendingOAuthState(state);
     const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth'
       + '?client_id=' + encodeURIComponent(clientId)
       + '&redirect_uri=' + encodeURIComponent(getOAuthRedirectUri())
@@ -534,10 +550,10 @@
       + '&prompt=select_account'
       + '&state=' + encodeURIComponent(state);
 
-    launchOAuthPopup(authUrl, pollId, 'Google');
+    launchOAuthPopup(authUrl, secret, 'Google');
   }
 
-  function startGitHubSignInFlow() {
+  async function startGitHubSignInFlow() {
     ensureAuthModals();
     const status = document.getElementById('authModalStatus');
     const apiUrl = getApiUrl();
@@ -548,15 +564,16 @@
       return;
     }
 
-    const pollId = 'gh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-    const state = window.location.origin + '|' + pollId;
+    const { secret, challenge } = await generateOAuthPollTokens();
+    const state = window.location.origin + '|' + challenge;
+    savePendingOAuthState(state);
     const authUrl = 'https://github.com/login/oauth/authorize'
       + '?client_id=' + encodeURIComponent(clientId)
       + '&redirect_uri=' + encodeURIComponent(getOAuthRedirectUri())
       + '&scope=' + encodeURIComponent('read:user user:email')
       + '&state=' + encodeURIComponent(state);
 
-    launchOAuthPopup(authUrl, pollId, 'GitHub');
+    launchOAuthPopup(authUrl, secret, 'GitHub');
   }
 
   function openAuthModal(pendingFn, customDesc) {
@@ -2014,7 +2031,7 @@
     function updateAdminShortcut() {
       if (!adminBtnWrap || !document.body.contains(adminBtnWrap)) return;
       if (isOwnerAdmin(vaultState.user)) {
-        adminBtnWrap.innerHTML = `<a class="admin-action-btn" href="${linkBase}admin/#books-${book.key}">EDIT IN ADMIN &gt;&gt;&gt;</a>`;
+        adminBtnWrap.innerHTML = `<a class="admin-action-btn" href="${linkBase}admin/">EDIT IN ADMIN &gt;&gt;&gt;</a>`;
       } else {
         adminBtnWrap.innerHTML = '';
       }
@@ -2185,7 +2202,7 @@
       if (isOwnerAdmin(vaultState.user)) {
         adminBarEl.innerHTML = `<a class="admin-action-btn" href="${linkBase}admin/">LANÇAR PONTOS &amp; GERENCIAR CORRIDAS (ADMIN) &gt;&gt;&gt;</a>`;
       } else {
-        adminBarEl.innerHTML = `<a class="nav-pill" href="${linkBase}admin/" title="Restricted to owner account wotanrace@gmail.com">RACE ADMIN LOGIN</a>`;
+        adminBarEl.innerHTML = `<a class="nav-pill" href="${linkBase}admin/" title="Restricted to verified owner OAuth session">RACE ADMIN LOGIN</a>`;
       }
     }
     updateStandingsAdminBar();
@@ -2394,7 +2411,7 @@
       if (sReg && document.body.contains(sReg)) sReg.textContent = String((rData && rData.totalDrivers) || (rData && rData.entries && rData.entries.length) || 0);
 
       if (hintEl && document.body.contains(hintEl) && lData.legacyBackend) {
-        hintEl.innerHTML = `<div class="status-banner show info" style="margin-bottom:14px;">Apps Script Web App v3 update required on Google Apps Script to activate live League Standings sheets (` + OWNER_ADMIN_EMAIL + ` can verify in /admin/).</div>`;
+        hintEl.innerHTML = `<div class="status-banner show info" style="margin-bottom:14px;">Apps Script Web App v3 update required on Google Apps Script to activate live League Standings sheets (owner can verify in /admin/).</div>`;
       }
 
       renderStandingsRows();
@@ -2445,7 +2462,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206f';
+    s.src = root + 'js/app_vault.js?v=20261206g';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;

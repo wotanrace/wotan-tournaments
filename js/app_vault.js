@@ -55,12 +55,10 @@
 
       function bindGateActions() {
         const gBtn = document.getElementById('admGoogleBtn');
-        const eBtn = document.getElementById('admEmailBtn');
         const ghBtn = document.getElementById('admGithubBtn');
         const outBtn = document.getElementById('admLogoutBtn');
-        if (gBtn) gBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with owner account ' + OWNER_ADMIN_EMAIL + '.'); startGoogleSignInFlow(); });
-        if (eBtn) eBtn.addEventListener('click', () => openAuthModal(null, 'Sign in or register owner account ' + OWNER_ADMIN_EMAIL + '.'));
-        if (ghBtn) ghBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in via GitHub linked to ' + OWNER_ADMIN_EMAIL + '.'); startGitHubSignInFlow(); });
+        if (gBtn) gBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with verified owner Google account.'); startGoogleSignInFlow(); });
+        if (ghBtn) ghBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in via verified owner GitHub account.'); startGitHubSignInFlow(); });
         if (outBtn) outBtn.addEventListener('click', () => clearSession());
       }
 
@@ -117,12 +115,11 @@
               <div class="hud-card-header"><span class="hud-header-accent">AUTH GATE //</span> OWNER LOGIN REQUIRED</div>
               <div class="hud-card-body">
                 <div class="vault-identity-box">
-                  <div class="vault-nick-heading">AUTHENTICATE AS ${escapeHtml(OWNER_ADMIN_EMAIL)}</div>
-                  <p class="auth-modal-desc">Only the site owner authenticated with <strong>${escapeHtml(OWNER_ADMIN_EMAIL)}</strong> can create race rounds, assign Khan locations &amp; participant totals, post League scores, and edit the Infamous Books.</p>
+                  <div class="vault-nick-heading">AUTHENTICATE AS SITE OWNER (OAUTH)</div>
+                  <p class="auth-modal-desc">Only the verified site owner authenticated via <strong>Google or GitHub OAuth</strong> can create race rounds, assign Khan locations &amp; participant totals, post League scores, and edit the Infamous Books.</p>
                   <div class="auth-provider-stack">
-                    <button type="button" id="admGoogleBtn" class="auth-provider-btn google-drive-btn">SIGN IN WITH GOOGLE (${escapeHtml(OWNER_ADMIN_EMAIL)})</button>
-                    <button type="button" id="admEmailBtn" class="auth-provider-btn">SIGN IN / REGISTER WITH EMAIL (${escapeHtml(OWNER_ADMIN_EMAIL)})</button>
-                    <button type="button" id="admGithubBtn" class="auth-provider-btn">SIGN IN WITH GITHUB</button>
+                    <button type="button" id="admGoogleBtn" class="auth-provider-btn google-drive-btn">SIGN IN WITH GOOGLE (OWNER)</button>
+                    <button type="button" id="admGithubBtn" class="auth-provider-btn">SIGN IN WITH GITHUB (OWNER)</button>
                   </div>
                 </div>
               </div>
@@ -138,7 +135,7 @@
               <div class="hud-card-header"><span class="hud-header-accent">RESTRICTED //</span> ACCESS DENIED</div>
               <div class="hud-card-body">
                 <div class="status-banner show error">
-                  Signed in as <strong>${escapeHtml(user.email)}</strong> (${escapeHtml(getDisplayNick(user))}). Admin Race Control is strictly locked to owner account <strong>${escapeHtml(OWNER_ADMIN_EMAIL)}</strong>.
+                  Signed in as <strong>${escapeHtml(user.email)}</strong> (${escapeHtml(getDisplayNick(user))}). Admin Race Control is strictly locked to the verified owner OAuth account.
                 </div>
                 <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
                   <button type="button" id="admLogoutBtn" class="submit-btn">SIGN OUT &amp; SWITCH ACCOUNT &gt;&gt;&gt;</button>
