@@ -403,6 +403,28 @@ function getDefaultAvatarConfig() {
   };
 }
 
+function parseUserAvatarRow_(row) {
+  var def = getDefaultAvatarConfig();
+  var rawJson = String(row[8] || '').trim();
+  if (rawJson) {
+    try {
+      var parsed = JSON.parse(rawJson);
+      for (var k in parsed) {
+        if (Object.prototype.hasOwnProperty.call(parsed, k)) def[k] = parsed[k];
+      }
+      return def;
+    } catch (e) {}
+  }
+  if (row[1]) def.sex = String(row[1]).trim();
+  if (row[2]) def.ethnicity = String(row[2]).trim();
+  if (row[3]) def.hair = String(row[3]).trim();
+  if (row[4]) def.countryName = String(row[4]).trim();
+  if (row[5]) def.countryCode = String(row[5]).trim();
+  if (row[6]) def.car1 = String(row[6]).trim();
+  if (row[7]) def.car2 = String(row[7]).trim();
+  return def;
+}
+
 function getUserAvatarConfig(ss, email) {
   var target = String(email || '').trim().toLowerCase();
   var def = getDefaultAvatarConfig();
@@ -412,27 +434,102 @@ function getUserAvatarConfig(ss, email) {
   var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 10).getDisplayValues();
   for (var i = 0; i < rows.length; i++) {
     if (String(rows[i][0] || '').trim().toLowerCase() === target) {
-      var rawJson = String(rows[i][8] || '').trim();
-      if (rawJson) {
-        try {
-          var parsed = JSON.parse(rawJson);
-          for (var k in parsed) {
-            if (Object.prototype.hasOwnProperty.call(parsed, k)) def[k] = parsed[k];
-          }
-          return def;
-        } catch (e) {}
-      }
-      if (rows[i][1]) def.sex = String(rows[i][1]).trim();
-      if (rows[i][2]) def.ethnicity = String(rows[i][2]).trim();
-      if (rows[i][3]) def.hair = String(rows[i][3]).trim();
-      if (rows[i][4]) def.countryName = String(rows[i][4]).trim();
-      if (rows[i][5]) def.countryCode = String(rows[i][5]).trim();
-      if (rows[i][6]) def.car1 = String(rows[i][6]).trim();
-      if (rows[i][7]) def.car2 = String(rows[i][7]).trim();
-      return def;
+      return parseUserAvatarRow_(rows[i]);
     }
   }
   return def;
+}
+
+function getAllUserAvatarsMap(ss) {
+  var map = {};
+  var sh = ss.getSheetByName('UserAvatars');
+  if (!sh || sh.getLastRow() < 2) return map;
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 10).getDisplayValues();
+  for (var i = 0; i < rows.length; i++) {
+    var em = String(rows[i][0] || '').trim().toLowerCase();
+    if (!em) continue;
+    map[em] = parseUserAvatarRow_(rows[i]);
+  }
+  return map;
+}
+
+function getAllUsersLookupMaps(ss) {
+  var byEmail = {};
+  var byNick = {};
+  var sh = ss.getSheetByName('Users');
+  if (!sh || sh.getLastRow() < 2) return { byEmail: byEmail, byNick: byNick };
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getDisplayValues();
+  for (var i = 0; i < rows.length; i++) {
+    var em = String(rows[i][0] || '').trim().toLowerCase();
+    if (!em) continue;
+    var nick = String(rows[i][3] || '').trim();
+    var avatarUrl = String(rows[i][4] || '').trim();
+    var u = { email: em, nickname: nick, avatarUrl: avatarUrl };
+    byEmail[em] = u;
+    if (nick && nick.toLowerCase() !== em) {
+      byNick[nick.toLowerCase()] = u;
+    }
+  }
+  return { byEmail: byEmail, byNick: byNick };
+}
+
+function getAllRaceLinksMaps(vault) {
+  var byEvent = {};
+  var anyByNick = {};
+  var sh = vault.getSheetByName('RaceLinks');
+  var last = sh ? sh.getLastRow() : 1;
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, 3).getDisplayValues();
+    for (var i = 0; i < rows.length; i++) {
+      var ev = String(rows[i][0] || '').trim();
+      var nickLower = String(rows[i][1] || '').trim().toLowerCase();
+      var em = String(rows[i][2] || '').trim().toLowerCase();
+      if (!nickLower || !em) continue;
+      if (ev) {
+        if (!byEvent[ev]) byEvent[ev] = {};
+        byEvent[ev][nickLower] = em;
+      }
+      if (!anyByNick[nickLower]) anyByNick[nickLower] = em;
+    }
+  }
+  return { byEvent: byEvent, anyByNick: anyByNick };
+}
+
+function buildPilotVisualMeta_(opts) {
+  var nickLower = String(opts.nick || '').trim().toLowerCase();
+  var resolvedEmail = String(opts.linkedEmail || '').trim().toLowerCase();
+  if (!resolvedEmail && nickLower && opts.usersMaps && opts.usersMaps.byNick[nickLower]) {
+    resolvedEmail = opts.usersMaps.byNick[nickLower].email;
+  }
+  var userObj = (resolvedEmail && opts.usersMaps && opts.usersMaps.byEmail[resolvedEmail]) ? opts.usersMaps.byEmail[resolvedEmail] : null;
+  var savedCfg = (resolvedEmail && opts.avatarsMap && opts.avatarsMap[resolvedEmail]) ? opts.avatarsMap[resolvedEmail] : null;
+  var avatarCfg;
+  if (savedCfg) {
+    avatarCfg = JSON.parse(JSON.stringify(savedCfg));
+    if (!avatarCfg.car1 && opts.primaryCar && ALLOWED_CARS.indexOf(opts.primaryCar) !== -1) avatarCfg.car1 = opts.primaryCar;
+    if (!avatarCfg.car2 && opts.backupCar && ALLOWED_CARS.indexOf(opts.backupCar) !== -1) avatarCfg.car2 = opts.backupCar;
+    if (!avatarCfg.countryName && opts.nationality) {
+      avatarCfg.countryName = opts.nationality;
+      avatarCfg.countryCode = '';
+    }
+  } else {
+    avatarCfg = getDefaultAvatarConfig();
+    if (opts.primaryCar && ALLOWED_CARS.indexOf(opts.primaryCar) !== -1) avatarCfg.car1 = opts.primaryCar;
+    if (opts.backupCar && ALLOWED_CARS.indexOf(opts.backupCar) !== -1) avatarCfg.car2 = opts.backupCar;
+    if (opts.nationality) {
+      avatarCfg.countryName = opts.nationality;
+      avatarCfg.countryCode = '';
+    }
+  }
+  var elo = resolvedEmail && opts.pointsMap ? computeEloFromPoints(opts.pointsMap[resolvedEmail] || 0) : null;
+  return {
+    linkedAccount: Boolean(resolvedEmail),
+    avatarUrl: userObj ? userObj.avatarUrl : '',
+    avatarConfig: avatarCfg,
+    hasCustomAvatar: Boolean(savedCfg),
+    eloRank: elo ? elo.rank : '',
+    itemTags: resolvedEmail && opts.invMap ? (opts.invMap[resolvedEmail] || []) : []
+  };
 }
 
 function getParallaxRigConfig(ss) {
@@ -546,17 +643,11 @@ function getEntriesPayload(eventKey) {
   }
 
   var vault = getVaultSpreadsheet();
-  var linkSh = vault.getSheetByName('RaceLinks');
-  var linkedMap = {};
-  var lLast = linkSh.getLastRow();
-  if (lLast >= 2) {
-    var lRows = linkSh.getRange(2, 1, lLast - 1, 3).getDisplayValues();
-    for (var k = 0; k < lRows.length; k++) {
-      if (String(lRows[k][0] || '').trim() === eventKey) {
-        linkedMap[String(lRows[k][1] || '').trim().toLowerCase()] = String(lRows[k][2] || '').trim().toLowerCase();
-      }
-    }
-  }
+  var linksMaps = getAllRaceLinksMaps(vault);
+  var linkedMap = linksMaps.byEvent[eventKey] || {};
+  var usersMaps = getAllUsersLookupMaps(vault);
+  var avatarsMap = getAllUserAvatarsMap(vault);
+  var pointsMap = getAllUserLikePointsMap(vault);
   var invMap = getAllInventoriesMap(vault);
 
   var lastRow = Math.max(sheet.getLastRow(), 7);
@@ -572,16 +663,34 @@ function getEntriesPayload(eventKey) {
       if (!nick) continue;
       var nat = String(r[2] || '').trim();
       if (nat) nationalities[nat.toLowerCase()] = true;
-      var linkedEmail = linkedMap[nick.toLowerCase()] || '';
+      var primaryCar = String(r[3] || '').trim();
+      var backupCar = String(r[4] || '').trim();
+      var nickLower = nick.toLowerCase();
+      var linkedEmail = linkedMap[nickLower] || linksMaps.anyByNick[nickLower] || '';
+      var vis = buildPilotVisualMeta_({
+        linkedEmail: linkedEmail,
+        nick: nick,
+        primaryCar: primaryCar,
+        backupCar: backupCar,
+        nationality: nat,
+        usersMaps: usersMaps,
+        avatarsMap: avatarsMap,
+        pointsMap: pointsMap,
+        invMap: invMap
+      });
       entries.push({
         nickname: nick,
         discord: String(r[1] || '').trim(),
         nationality: nat,
-        primaryCar: String(r[3] || '').trim(),
-        backupCar: String(r[4] || '').trim(),
+        primaryCar: primaryCar,
+        backupCar: backupCar,
         bestUtc: String(r[5] || '').trim(),
-        linkedAccount: Boolean(linkedEmail),
-        itemTags: linkedEmail ? (invMap[linkedEmail] || []) : []
+        linkedAccount: vis.linkedAccount,
+        eloRank: vis.eloRank,
+        avatarUrl: vis.avatarUrl,
+        avatarConfig: vis.avatarConfig,
+        hasCustomAvatar: vis.hasCustomAvatar,
+        itemTags: vis.itemTags
       });
     }
   }
@@ -592,6 +701,7 @@ function getEntriesPayload(eventKey) {
     eventName: cfg.name,
     totalDrivers: entries.length,
     uniqueNationalities: Object.keys(nationalities).length,
+    parallaxRig: getParallaxRigConfig(vault),
     entries: entries
   };
 }
@@ -1269,6 +1379,47 @@ function getLeagueDataPayload(vault) {
   var results = [];
   var driverMap = {};
 
+  var linksMaps = getAllRaceLinksMaps(vault);
+  var khanLinks = linksMaps.byEvent.league2027 || {};
+  var usersMaps = getAllUsersLookupMaps(vault);
+  var avatarsMap = getAllUserAvatarsMap(vault);
+  var pointsMap = getAllUserLikePointsMap(vault);
+  var invMap = getAllInventoriesMap(vault);
+  var khanEntriesByNick = {};
+  try {
+    var lss = getEventSpreadsheet('league2027');
+    var lEntSh = lss ? lss.getSheetByName('Entries') : null;
+    if (lEntSh && lEntSh.getLastRow() >= 7) {
+      var eVals = lEntSh.getRange(7, 2, lEntSh.getLastRow() - 6, 5).getDisplayValues();
+      for (var ei = 0; ei < eVals.length; ei++) {
+        var eNick = String(eVals[ei][0] || '').trim();
+        if (!eNick) continue;
+        khanEntriesByNick[eNick.toLowerCase()] = {
+          nationality: String(eVals[ei][2] || '').trim(),
+          primaryCar: String(eVals[ei][3] || '').trim(),
+          backupCar: String(eVals[ei][4] || '').trim()
+        };
+      }
+    }
+  } catch (e) {}
+
+  function attachLeagueVisuals(nick, primaryCar) {
+    var nl = String(nick || '').trim().toLowerCase();
+    var regMeta = khanEntriesByNick[nl] || {};
+    var linkedEmail = khanLinks[nl] || linksMaps.anyByNick[nl] || '';
+    return buildPilotVisualMeta_({
+      linkedEmail: linkedEmail,
+      nick: nick,
+      primaryCar: primaryCar || regMeta.primaryCar || '',
+      backupCar: regMeta.backupCar || '',
+      nationality: regMeta.nationality || '',
+      usersMaps: usersMaps,
+      avatarsMap: avatarsMap,
+      pointsMap: pointsMap,
+      invMap: invMap
+    });
+  }
+
   if (resLast >= 2) {
     var resRows = resSh.getRange(2, 1, resLast - 1, 12).getDisplayValues();
     for (var j = 0; j < resRows.length; j++) {
@@ -1283,6 +1434,8 @@ function getLeagueDataPayload(vault) {
       var total = Number(rr[8] || (pts + bonus));
       if (isNaN(total)) total = pts + bonus;
       var st = String(rr[9] || 'FINISHED').trim().toUpperCase();
+      var pCar = String(rr[5] || '').trim();
+      var vis = attachLeagueVisuals(driverNick, pCar);
 
       var entry = {
         resultId: resultId,
@@ -1290,13 +1443,19 @@ function getLeagueDataPayload(vault) {
         position: pos,
         driverNick: driverNick,
         teamOrClan: String(rr[4] || '').trim(),
-        primaryCar: String(rr[5] || '').trim(),
+        primaryCar: pCar,
         points: pts,
         bonusPoints: bonus,
         totalPoints: total,
         status: st,
         notes: String(rr[10] || '').trim(),
-        updatedAt: String(rr[11] || '').trim()
+        updatedAt: String(rr[11] || '').trim(),
+        linkedAccount: vis.linkedAccount,
+        eloRank: vis.eloRank,
+        avatarUrl: vis.avatarUrl,
+        avatarConfig: vis.avatarConfig,
+        hasCustomAvatar: vis.hasCustomAvatar,
+        itemTags: vis.itemTags
       };
       results.push(entry);
 
@@ -1313,12 +1472,22 @@ function getLeagueDataPayload(vault) {
           wins: 0,
           podiums: 0,
           bestFinish: null,
-          roundBreakdown: {}
+          roundBreakdown: {},
+          linkedAccount: vis.linkedAccount,
+          eloRank: vis.eloRank,
+          avatarUrl: vis.avatarUrl,
+          avatarConfig: vis.avatarConfig,
+          hasCustomAvatar: vis.hasCustomAvatar,
+          itemTags: vis.itemTags
         };
       }
       var agg = driverMap[key];
       if (entry.teamOrClan) agg.teamOrClan = entry.teamOrClan;
-      if (entry.primaryCar) agg.primaryCar = entry.primaryCar;
+      if (entry.primaryCar) {
+        agg.primaryCar = entry.primaryCar;
+        var updatedVis = attachLeagueVisuals(driverNick, entry.primaryCar);
+        agg.avatarConfig = updatedVis.avatarConfig;
+      }
       agg.basePoints += pts;
       agg.bonusPoints += bonus;
       agg.totalPoints += total;
@@ -1380,6 +1549,7 @@ function getLeagueDataPayload(vault) {
     rounds: rounds,
     results: results,
     standings: standings,
+    parallaxRig: getParallaxRigConfig(vault),
     summary: {
       totalRounds: rounds.length,
       completedRounds: completedCount,
