@@ -189,7 +189,23 @@
     carRawCache: new Map(),
     carTintCache: new Map(),
     flagImgCache: new Map(),
+    inflightPromises: new Map(),
     customFlagImg: null,
+
+    pilotRegistry: new Map(),
+    miniCanvasRefs: new Map(),
+    popup: {
+      el: null,
+      inst: null,
+      pilot: null,
+      avatarCfg: null,
+      pinned: false,
+      hoverTimer: null,
+      closeTimer: null,
+      pointerOverPopup: false,
+      pointerInsideCanvas: false,
+      delegatedBound: false
+    },
 
     instances: new Set(),
     rafRunning: false,
@@ -372,6 +388,14 @@
     }
   }
 
+  function clearProcessedCacheForFlag(flagKey) {
+    if (!flagKey) return;
+    const token = `|${flagKey}|`;
+    for (const k of Array.from(studio.avatarProcessedCache.keys())) {
+      if (k.includes(token)) studio.avatarProcessedCache.delete(k);
+    }
+  }
+
   function ensureFlagTexture(code, countryName, onReady) {
     const cleanCode = String(code || '').trim().toLowerCase();
     const key = studio.customFlagImg ? 'CUSTOM' : (cleanCode || ('TXT_' + normalizeText(countryName)));
@@ -381,13 +405,12 @@
     if (studio.customFlagImg) {
       flagCtx.clearRect(0, 0, flagCanvas.width, flagCanvas.height);
       flagCtx.drawImage(studio.customFlagImg, 0, 0, flagCanvas.width, flagCanvas.height);
-      studio.avatarProcessedCache.clear();
+      clearProcessedCacheForFlag('CUSTOM');
       if (onReady) onReady();
       return;
     }
 
     drawProceduralFlagFallback(cleanCode.toUpperCase(), countryName);
-    studio.avatarProcessedCache.clear();
 
     if (!cleanCode) return;
 
@@ -399,7 +422,6 @@
           flagCtx.drawImage(cached, 0, 0, flagCanvas.width, flagCanvas.height);
           // Test CORS readability before caching
           flagCtx.getImageData(0, 0, 1, 1);
-          studio.avatarProcessedCache.clear();
           if (onReady) onReady();
           return;
         } catch (e) {
@@ -413,16 +435,18 @@
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       studio.flagImgCache.set(cleanCode, img);
-      if (activeFlagKey !== key) return;
-      try {
-        flagCtx.clearRect(0, 0, flagCanvas.width, flagCanvas.height);
-        flagCtx.drawImage(img, 0, 0, flagCanvas.width, flagCanvas.height);
-        flagCtx.getImageData(0, 0, 1, 1);
-        studio.avatarProcessedCache.clear();
-        if (onReady) onReady();
-      } catch (e) {
-        drawProceduralFlagFallback(cleanCode.toUpperCase(), countryName);
+      clearProcessedCacheForFlag(key);
+      if (activeFlagKey === key) {
+        try {
+          flagCtx.clearRect(0, 0, flagCanvas.width, flagCanvas.height);
+          flagCtx.drawImage(img, 0, 0, flagCanvas.width, flagCanvas.height);
+          flagCtx.getImageData(0, 0, 1, 1);
+        } catch (e) {
+          drawProceduralFlagFallback(cleanCode.toUpperCase(), countryName);
+        }
       }
+      redrawAllMiniAvatarCanvases();
+      if (onReady) onReady();
     };
     img.onerror = () => {
       studio.flagImgCache.set(cleanCode, null);
@@ -1037,19 +1061,24 @@
   async function ensureAvatarLoaded(sex, ethnicity, hair) {
     const entryMeta = findAvatarCatalogEntry(sex, ethnicity, hair);
     if (!entryMeta) return null;
-    const key = `${sex}_${ethnicity}_${hair}`;
-    if (studio.avatarImgCache.has(key)) return studio.avatarImgCache.get(key);
+    const key = `av:${sex}_${ethnicity}_${hair}`;
+    const cacheKey = `${sex}_${ethnicity}_${hair}`;
+    if (studio.avatarImgCache.has(cacheKey)) return studio.avatarImgCache.get(cacheKey);
+    if (studio.inflightPromises.has(key)) return studio.inflightPromises.get(key);
 
     const root = getRootPrefix();
-    try {
-      const img = await loadImageUrl(`${root}assets/avatares/${entryMeta.file}`);
-      const keyed = chromaKeyImage(img, studio.chroma.avatar.tol, studio.chroma.avatar.despill, false, true, 'green');
-      const entry = { rawImg: img, spriteCanvas: keyed.canvas, bounds: keyed.bounds };
-      studio.avatarImgCache.set(key, entry);
-      return entry;
-    } catch (e) {
-      return null;
-    }
+    const p = loadImageUrl(`${root}assets/avatares/${entryMeta.file}`)
+      .then(img => {
+        const keyed = chromaKeyImage(img, studio.chroma.avatar.tol, studio.chroma.avatar.despill, false, true, 'green');
+        const entry = { rawImg: img, spriteCanvas: keyed.canvas, bounds: keyed.bounds };
+        studio.avatarImgCache.set(cacheKey, entry);
+        redrawAllMiniAvatarCanvases();
+        return entry;
+      })
+      .catch(() => null)
+      .finally(() => { studio.inflightPromises.delete(key); });
+    studio.inflightPromises.set(key, p);
+    return p;
   }
 
   async function ensureCarLoaded(carName) {
@@ -1057,16 +1086,20 @@
     if (studio.carRawCache.has(carName)) return studio.carRawCache.get(carName);
     const file = studio.carSprites[carName];
     if (!file) return null;
+    const key = `car:${carName}`;
+    if (studio.inflightPromises.has(key)) return studio.inflightPromises.get(key);
     const root = getRootPrefix();
-    try {
-      const img = await loadImageUrl(`${root}assets/cars/${file}`);
-      const keyed = chromaKeyImage(img, studio.chroma.car1.tol, studio.chroma.car1.despill, false, true, 'green');
-      const entry = { rawImg: img, spriteCanvas: keyed.canvas, bounds: keyed.bounds };
-      studio.carRawCache.set(carName, entry);
-      return entry;
-    } catch (e) {
-      return null;
-    }
+    const p = loadImageUrl(`${root}assets/cars/${file}`)
+      .then(img => {
+        const keyed = chromaKeyImage(img, studio.chroma.car1.tol, studio.chroma.car1.despill, false, true, 'green');
+        const entry = { rawImg: img, spriteCanvas: keyed.canvas, bounds: keyed.bounds };
+        studio.carRawCache.set(carName, entry);
+        return entry;
+      })
+      .catch(() => null)
+      .finally(() => { studio.inflightPromises.delete(key); });
+    studio.inflightPromises.set(key, p);
+    return p;
   }
 
   function getProcessedAvatarCanvas(avatarCfg) {
@@ -1308,6 +1341,11 @@
         if (inst.mode === 'auto') {
           inst.targetX = Math.sin(studio.time * 0.72) * 0.75;
           inst.targetY = Math.cos(studio.time * 0.48) * 0.35;
+        } else if (inst.mode === 'hybrid') {
+          if (!inst.pointerActive) {
+            inst.targetX = Math.sin(studio.time * 0.85) * 0.65;
+            inst.targetY = Math.cos(studio.time * 0.55) * 0.30;
+          }
         } else if (inst.mode === 'lock') {
           inst.targetX = 0;
           inst.targetY = 0;
@@ -1353,13 +1391,17 @@
       getAvatarConfig: opts.getAvatarConfig || (() => studio.userAvatar)
     };
     const onPointer = (cx, cy) => {
-      if (inst.mode !== 'mouse') return;
+      if (inst.mode !== 'mouse' && inst.mode !== 'hybrid') return;
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
+      inst.pointerActive = true;
       inst.targetX = Math.max(-1, Math.min(1, ((cx - r.left) / r.width) * 2 - 1));
       inst.targetY = Math.max(-1, Math.min(1, ((cy - r.top) / r.height) * 2 - 1));
     };
     canvas.addEventListener('mousemove', e => onPointer(e.clientX, e.clientY));
+    canvas.addEventListener('mouseleave', () => {
+      inst.pointerActive = false;
+    });
     canvas.addEventListener('touchmove', e => {
       if (e.touches[0]) onPointer(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
@@ -2347,10 +2389,432 @@
     ensureFlagTexture(valid.countryCode, valid.countryName);
   }
 
+  function resolvePilotAvatarConfig(rawCfg, fallbackMeta = {}) {
+    const merged = Object.assign({}, getDefaultAvatarConfig(), (rawCfg && typeof rawCfg === 'object') ? rawCfg : {});
+    if (fallbackMeta.primaryCar && (!rawCfg || !rawCfg.car1) && (studio.carSprites[fallbackMeta.primaryCar] || (Array.isArray(cfg.CARS) && cfg.CARS.includes(fallbackMeta.primaryCar)))) {
+      merged.car1 = fallbackMeta.primaryCar;
+    }
+    if (fallbackMeta.backupCar && (!rawCfg || !rawCfg.car2) && (studio.carSprites[fallbackMeta.backupCar] || (Array.isArray(cfg.CARS) && cfg.CARS.includes(fallbackMeta.backupCar)))) {
+      merged.car2 = fallbackMeta.backupCar;
+    }
+    const rawCountry = merged.countryName || fallbackMeta.nationality || '';
+    if ((!merged.countryCode && rawCountry) || (fallbackMeta.nationality && (!rawCfg || !rawCfg.countryCode))) {
+      const rc = resolveCountry(rawCountry || fallbackMeta.nationality);
+      merged.countryName = rc.name;
+      merged.countryCode = rc.code;
+    }
+    return pickValidAvatarSelection(merged);
+  }
+
+  async function preloadPilotAssets(avatarCfg) {
+    const valid = pickValidAvatarSelection(avatarCfg);
+    await ensureBaseEnvironmentLoaded();
+    const p = await Promise.all([
+      ensureAvatarLoaded(valid.sex, valid.ethnicity, valid.hair),
+      ensureCarLoaded(valid.car1),
+      ensureCarLoaded(valid.car2)
+    ]);
+    ensureFlagTexture(valid.countryCode, valid.countryName);
+    redrawAllMiniAvatarCanvases();
+    return p;
+  }
+
+  function drawPilotInitialsBadge(ctx, w, h, nick, tintHex) {
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.35, 2, w * 0.5, h * 0.5, w * 0.6);
+    grad.addColorStop(0, '#2a1118');
+    grad.addColorStop(1, '#08080e');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    const parts = String(nick || 'W').trim().split(/\s+/).filter(Boolean);
+    const mono = parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : String(nick || 'WR').slice(0, 2).toUpperCase();
+    ctx.fillStyle = tintHex || '#ffdc78';
+    ctx.font = `900 ${Math.round(w * 0.36)}px Orbitron, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(mono, w / 2, h / 2 + 1);
+  }
+
+  function drawMiniAvatarToCanvas(canvas, pilot) {
+    if (!canvas || !pilot) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = canvas.width || 64;
+    const h = canvas.height || 64;
+    const resolved = pilot._resolvedCfg || resolvePilotAvatarConfig(pilot.avatarConfig, pilot);
+    pilot._resolvedCfg = resolved;
+
+    ctx.clearRect(0, 0, w, h);
+    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.3, 2, w * 0.5, h * 0.5, w * 0.65);
+    bgGrad.addColorStop(0, '#24131c');
+    bgGrad.addColorStop(0.65, '#10121c');
+    bgGrad.addColorStop(1, '#07070c');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    const avCanvas = getProcessedAvatarCanvas(resolved);
+    const triggerBtn = canvas.closest ? canvas.closest('.px-pilot-avatar-btn') : null;
+    if (avCanvas) {
+      const sx = avCanvas.width * 0.21;
+      const sw = avCanvas.width * 0.58;
+      const sy = avCanvas.height * 0.015;
+      const sh = avCanvas.height * 0.45;
+      ctx.drawImage(avCanvas, sx, sy, sw, sh, 0, 0, w, h);
+      if (triggerBtn && (!pilot.avatarUrl || pilot.hasCustomAvatar)) {
+        triggerBtn.classList.add('has-sprite');
+      }
+      if (pilot === studio.popup.pilot) {
+        updatePopupHeadMiniCanvas();
+      }
+      return;
+    }
+
+    if (!pilot.avatarUrl) {
+      drawPilotInitialsBadge(ctx, w, h, pilot.nickname || pilot.driverNick, resolved.car1Tint);
+    }
+  }
+
+  function redrawAllMiniAvatarCanvases() {
+    for (const [canvas, pilot] of Array.from(studio.miniCanvasRefs.entries())) {
+      if (!document.body.contains(canvas)) {
+        studio.miniCanvasRefs.delete(canvas);
+        continue;
+      }
+      drawMiniAvatarToCanvas(canvas, pilot);
+    }
+    if (studio.popup.pilot && studio.popup.el && studio.popup.el.classList.contains('open')) {
+      updatePopupHeadMiniCanvas();
+    }
+  }
+
+  function buildPilotAvatarBadgeHtml(pilot, pilotKey) {
+    if (!pilot || !pilotKey) return '';
+    const nick = pilot.nickname || pilot.driverNick || 'Pilot';
+    const hasPhoto = Boolean(pilot.avatarUrl);
+    const usePhotoPrimary = hasPhoto && !pilot.hasCustomAvatar;
+    const tint = (pilot.avatarConfig && pilot.avatarConfig.car1Tint) || '#e10600';
+    return `
+      <button type="button"
+              class="px-pilot-avatar-btn ${usePhotoPrimary ? 'has-photo' : ''}"
+              data-px-pilot-key="${escapeHtml(pilotKey)}"
+              style="--px-ring-tint:${escapeHtml(tint)}"
+              title="${escapeHtml(nick)} — Hover ou clique para abrir Avatar &amp; 2D Parallax"
+              aria-label="Avatar 2D Parallax de ${escapeHtml(nick)}">
+        <canvas class="px-pilot-avatar-canvas" width="64" height="64"></canvas>
+        ${hasPhoto ? `<img class="px-pilot-avatar-photo" src="${escapeHtml(pilot.avatarUrl)}" alt="${escapeHtml(nick)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      </button>
+    `;
+  }
+
+  function updatePopupHeadMiniCanvas() {
+    const popup = studio.popup;
+    if (!popup.el || !popup.pilot) return;
+    const headCanvas = popup.el.querySelector('[data-px-popup-head-canvas]');
+    if (headCanvas) {
+      drawMiniAvatarToCanvas(headCanvas, popup.pilot);
+    }
+  }
+
+  function positionPilotPopup(triggerEl) {
+    const popupEl = studio.popup.el;
+    if (!popupEl) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (vw <= 680) {
+      popupEl.style.left = '50%';
+      popupEl.style.top = '50%';
+      popupEl.style.transform = 'translate(-50%, -50%)';
+      popupEl.classList.add('is-centered');
+      return;
+    }
+    popupEl.classList.remove('is-centered');
+    popupEl.style.transform = 'none';
+
+    const cardW = Math.min(480, vw - 24);
+    const cardH = Math.min(popupEl.offsetHeight || 410, vh - 24);
+    const rect = triggerEl && triggerEl.getBoundingClientRect ? triggerEl.getBoundingClientRect() : null;
+    let left = rect ? (rect.right + 14) : Math.round((vw - cardW) / 2);
+    if (left + cardW > vw - 12) {
+      left = rect ? (rect.left - cardW - 14) : Math.round((vw - cardW) / 2);
+    }
+    left = Math.max(12, Math.min(vw - cardW - 12, left));
+
+    let top = rect ? (rect.top - 48) : Math.round((vh - cardH) / 2);
+    top = Math.max(12, Math.min(vh - cardH - 12, top));
+
+    popupEl.style.left = `${Math.round(left)}px`;
+    popupEl.style.top = `${Math.round(top)}px`;
+  }
+
+  function ensurePilotPopup() {
+    const popup = studio.popup;
+    if (popup.el && document.body.contains(popup.el)) return popup.el;
+    const root = getRootPrefix();
+    const el = document.createElement('div');
+    el.id = 'pxPilotPopup';
+    el.className = 'px-pilot-popup';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `
+      <div class="px-popup-head">
+        <div class="px-popup-identity">
+          <div class="px-popup-head-avatar">
+            <canvas data-px-popup-head-canvas width="64" height="64"></canvas>
+            <img data-px-popup-head-photo class="px-popup-head-photo" alt="" loading="lazy" referrerpolicy="no-referrer" style="display:none;">
+          </div>
+          <div class="px-popup-title-col">
+            <div class="px-popup-nick-row">
+              <strong data-px-popup-nick>PILOT</strong>
+              <span data-px-popup-elo class="px-popup-elo"></span>
+            </div>
+            <div data-px-popup-sub class="px-popup-sub">BAYVIEW 2D PARALLAX GARAGE</div>
+          </div>
+        </div>
+        <div class="px-popup-head-right">
+          <button type="button" class="px-hud-btn active" data-px-popup-front="web">16:9</button>
+          <button type="button" class="px-hud-btn" data-px-popup-front="mobile">9:16</button>
+          <button type="button" class="px-popup-close" data-px-popup-close aria-label="Fechar popup">✕</button>
+        </div>
+      </div>
+      <div class="px-popup-stage-wrap">
+        <div class="px-canvas-frame px-front-web" data-px-popup-frame>
+          <canvas data-px-popup-canvas width="1280" height="720"></canvas>
+        </div>
+      </div>
+      <div class="px-popup-foot">
+        <div class="px-popup-specs" data-px-popup-specs></div>
+        <a class="px-hud-btn active px-popup-edit-link" href="${root}profile/#avatar">CUSTOMIZAR AVATAR &gt;&gt;&gt;</a>
+      </div>
+    `;
+    document.body.appendChild(el);
+    popup.el = el;
+
+    el.addEventListener('mouseenter', () => {
+      popup.pointerOverPopup = true;
+      clearTimeout(popup.closeTimer);
+    });
+    el.addEventListener('mouseleave', () => {
+      popup.pointerOverPopup = false;
+      if (!popup.pinned) {
+        clearTimeout(popup.closeTimer);
+        popup.closeTimer = setTimeout(() => {
+          if (!popup.pinned && !popup.pointerOverPopup) closePilotPopup();
+        }, 220);
+      }
+    });
+    el.querySelector('[data-px-popup-close]').addEventListener('click', () => {
+      closePilotPopup();
+    });
+    el.querySelectorAll('[data-px-popup-front]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const f = btn.dataset.pxPopupFront === 'mobile' ? 'mobile' : 'web';
+        const frame = el.querySelector('[data-px-popup-frame]');
+        if (frame) frame.className = `px-canvas-frame px-front-${f}`;
+        if (popup.inst) popup.inst.front = f;
+        el.querySelectorAll('[data-px-popup-front]').forEach(b => b.classList.toggle('active', b === btn));
+        positionPilotPopup(null);
+      });
+    });
+
+    if (!popup.delegatedBound) {
+      popup.delegatedBound = true;
+      document.addEventListener('click', e => {
+        if (!popup.el || !popup.el.classList.contains('open')) return;
+        if (popup.el.contains(e.target)) return;
+        if (e.target.closest && e.target.closest('[data-px-pilot-key]')) return;
+        closePilotPopup();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && popup.el && popup.el.classList.contains('open')) {
+          closePilotPopup();
+        }
+      });
+    }
+
+    return el;
+  }
+
+  function closePilotPopup() {
+    const popup = studio.popup;
+    clearTimeout(popup.hoverTimer);
+    clearTimeout(popup.closeTimer);
+    popup.pinned = false;
+    popup.pointerOverPopup = false;
+    popup.pilot = null;
+    if (popup.el) {
+      popup.el.classList.remove('open', 'is-pinned');
+      popup.el.setAttribute('aria-hidden', 'true');
+    }
+    if (popup.inst) {
+      studio.instances.delete(popup.inst);
+      popup.inst = null;
+    }
+  }
+
+  async function openPilotPopup(triggerEl, pilot, pinned = false) {
+    if (!pilot) return;
+    const popup = studio.popup;
+    clearTimeout(popup.closeTimer);
+    const el = ensurePilotPopup();
+    const resolved = pilot._resolvedCfg || resolvePilotAvatarConfig(pilot.avatarConfig, pilot);
+    pilot._resolvedCfg = resolved;
+    popup.pilot = pilot;
+    popup.avatarCfg = resolved;
+    popup.pinned = Boolean(pinned || popup.pinned);
+    if (pinned) popup.pinned = true;
+
+    const nick = pilot.nickname || pilot.driverNick || 'Pilot';
+    const nickEl = el.querySelector('[data-px-popup-nick]');
+    const eloEl = el.querySelector('[data-px-popup-elo]');
+    const subEl = el.querySelector('[data-px-popup-sub]');
+    const photoEl = el.querySelector('[data-px-popup-head-photo]');
+    const specsEl = el.querySelector('[data-px-popup-specs]');
+
+    if (nickEl) nickEl.textContent = nick;
+    if (eloEl) {
+      const tag = pilot.eloRank || (pilot.teamOrClan ? pilot.teamOrClan : (pilot.hasCustomAvatar ? 'CUSTOM RIG' : 'PILOT'));
+      eloEl.textContent = tag;
+      eloEl.style.display = tag ? 'inline-flex' : 'none';
+    }
+    if (subEl) {
+      subEl.textContent = popup.pinned
+        ? 'FIXADO • MOVA O MOUSE NA CENA PARA PARALLAX 2D'
+        : 'HOVER PARALLAX • CLIQUE NA BOLINHA PARA FIXAR';
+    }
+    if (photoEl) {
+      if (pilot.avatarUrl && !pilot.hasCustomAvatar) {
+        photoEl.src = pilot.avatarUrl;
+        photoEl.style.display = 'block';
+      } else {
+        photoEl.style.display = 'none';
+      }
+    }
+    if (specsEl) {
+      const cCode = resolved.countryCode ? resolved.countryCode.toUpperCase() : '';
+      const flagUrl = resolved.countryCode ? `https://flagcdn.com/24x18/${encodeURIComponent(resolved.countryCode)}.png` : '';
+      specsEl.innerHTML = `
+        <span class="px-spec-chip"><i class="px-spec-dot" style="background:${escapeHtml(resolved.car1Tint || '#1652c8')}"></i>${escapeHtml(resolved.car1)}</span>
+        <span class="px-spec-chip"><i class="px-spec-dot" style="background:${escapeHtml(resolved.car2Tint || '#ff6b00')}"></i>${escapeHtml(resolved.car2)}</span>
+        <span class="px-spec-chip">${flagUrl ? `<img class="flag-dot" src="${flagUrl}" alt="${escapeHtml(cCode)}">` : ''}${escapeHtml(resolved.countryName || pilot.nationality || 'Brazil')}</span>
+      `;
+    }
+
+    el.classList.add('open');
+    el.classList.toggle('is-pinned', Boolean(popup.pinned));
+    el.setAttribute('aria-hidden', 'false');
+
+    const canvas = el.querySelector('[data-px-popup-canvas]');
+    if (!popup.inst || !studio.instances.has(popup.inst)) {
+      popup.inst = registerStageInstance(canvas, {
+        front: 'web',
+        parallaxMode: 'hybrid',
+        getAvatarConfig: () => studio.popup.avatarCfg || getDefaultAvatarConfig()
+      });
+    } else {
+      popup.inst.getAvatarConfig = () => studio.popup.avatarCfg || getDefaultAvatarConfig();
+    }
+    const curFront = popup.inst.front || 'web';
+    const frame = el.querySelector('[data-px-popup-frame]');
+    if (frame) frame.className = `px-canvas-frame px-front-${curFront}`;
+    el.querySelectorAll('[data-px-popup-front]').forEach(b => b.classList.toggle('active', b.dataset.pxPopupFront === curFront));
+
+    updatePopupHeadMiniCanvas();
+    positionPilotPopup(triggerEl);
+
+    await preloadPilotAssets(resolved);
+    if (studio.popup.pilot === pilot) {
+      updatePopupHeadMiniCanvas();
+    }
+  }
+
+  function hydratePilotAvatars(containerEl, pilotsMap) {
+    if (!containerEl) return;
+    if (pilotsMap && typeof pilotsMap === 'object') {
+      Object.keys(pilotsMap).forEach(k => {
+        const p = pilotsMap[k];
+        if (p) {
+          p._resolvedCfg = resolvePilotAvatarConfig(p.avatarConfig, p);
+          studio.pilotRegistry.set(k, p);
+        }
+      });
+    }
+
+    const buttons = containerEl.querySelectorAll('[data-px-pilot-key]');
+    const seenCfgKeys = new Set();
+    const toPreload = [];
+
+    buttons.forEach(btn => {
+      const pKey = btn.dataset.pxPilotKey;
+      const pilot = studio.pilotRegistry.get(pKey);
+      const canvas = btn.querySelector('.px-pilot-avatar-canvas');
+      if (pilot && canvas) {
+        studio.miniCanvasRefs.set(canvas, pilot);
+        drawMiniAvatarToCanvas(canvas, pilot);
+        const cfgObj = pilot._resolvedCfg || resolvePilotAvatarConfig(pilot.avatarConfig, pilot);
+        const preloadKey = `${cfgObj.sex}|${cfgObj.ethnicity}|${cfgObj.hair}|${cfgObj.car1}|${cfgObj.car2}|${cfgObj.countryCode}`;
+        if (!seenCfgKeys.has(preloadKey)) {
+          seenCfgKeys.add(preloadKey);
+          toPreload.push(cfgObj);
+        }
+      }
+      if (!btn.dataset.pxBound) {
+        btn.dataset.pxBound = '1';
+        btn.addEventListener('mouseenter', () => {
+          const p = studio.pilotRegistry.get(pKey);
+          if (!p) return;
+          clearTimeout(studio.popup.closeTimer);
+          clearTimeout(studio.popup.hoverTimer);
+          const delay = (studio.popup.el && studio.popup.el.classList.contains('open')) ? 20 : 95;
+          studio.popup.hoverTimer = setTimeout(() => {
+            openPilotPopup(btn, p, false);
+          }, delay);
+        });
+        btn.addEventListener('mouseleave', () => {
+          clearTimeout(studio.popup.hoverTimer);
+          if (studio.popup.pinned) return;
+          clearTimeout(studio.popup.closeTimer);
+          studio.popup.closeTimer = setTimeout(() => {
+            if (!studio.popup.pinned && !studio.popup.pointerOverPopup) {
+              closePilotPopup();
+            }
+          }, 220);
+        });
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const p = studio.pilotRegistry.get(pKey);
+          if (!p) return;
+          clearTimeout(studio.popup.hoverTimer);
+          clearTimeout(studio.popup.closeTimer);
+          const isSameOpen = studio.popup.pilot === p && studio.popup.el && studio.popup.el.classList.contains('open') && studio.popup.pinned;
+          if (isSameOpen) {
+            closePilotPopup();
+          } else {
+            studio.popup.pinned = false;
+            openPilotPopup(btn, p, true);
+          }
+        });
+      }
+    });
+
+    if (toPreload.length) {
+      ensureBaseEnvironmentLoaded().then(() => {
+        toPreload.forEach(c => preloadPilotAssets(c));
+      });
+    }
+  }
+
   window.WotanParallaxStudio = {
     setRigConfig: applyServerRigConfig,
     setUserAvatarConfig,
     getDefaultAvatarConfig,
+    resolvePilotAvatarConfig,
+    buildPilotAvatarBadgeHtml,
+    hydratePilotAvatars,
+    openPilotPopup,
+    closePilotPopup,
     mountUserStudio,
     mountAdminStudio
   };
