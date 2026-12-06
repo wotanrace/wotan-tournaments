@@ -1,0 +1,14 @@
+{
+  "runs": [
+    {
+      "timestamp": "2026-12-06T04:36:27Z",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 78,
+      "nodes": 210,
+      "edges": 646
+    }
+  ],
+  "total_input": 0,
+  "total_output": 0
+}
