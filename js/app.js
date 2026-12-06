@@ -634,21 +634,77 @@
     return window.location.protocol.startsWith('http') ? '/' : (root + 'index.html');
   }
 
+  let navDropdownBound = false;
+  function ensureNavDropdownListeners() {
+    if (navDropdownBound) return;
+    navDropdownBound = true;
+    document.addEventListener('click', ev => {
+      const trigger = ev.target.closest('#navGoatCupBtn');
+      if (trigger) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const wrap = trigger.closest('.nav-cup-dropdown');
+        if (!wrap) return;
+        const nextOpen = !wrap.classList.contains('open');
+        wrap.classList.toggle('open', nextOpen);
+        trigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        return;
+      }
+      if (!ev.target.closest('.nav-cup-dropdown')) {
+        document.querySelectorAll('.nav-cup-dropdown.open').forEach(el => {
+          el.classList.remove('open');
+          const btn = el.querySelector('#navGoatCupBtn');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+    document.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') {
+        document.querySelectorAll('.nav-cup-dropdown.open').forEach(el => {
+          el.classList.remove('open');
+          const btn = el.querySelector('#navGoatCupBtn');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  }
+
   function renderNav(activeKey, root) {
+    ensureNavDropdownListeners();
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
     const homeHref = getHomeHref(root);
-    const effectiveKey = activeKey === 'standings'
-      ? 'league2027'
-      : activeKey === 'infamous-bayview'
-        ? 'bayview'
-        : activeKey === 'infamous-rockport'
-          ? 'mw'
-          : activeKey;
-    const items = [
-      { key: 'home', label: 'PORTAL', href: homeHref },
-      { key: 'bayview', label: 'GOAT CUP BV', href: linkBase + 'register/race/bayview/' },
-      { key: 'mw', label: 'GOAT CUP RP', href: linkBase + 'register/race/rockport/' },
+    const effectiveKey = activeKey === 'standings' ? 'league2027' : activeKey;
+    const isCupActive = ['bayview', 'mw', 'infamous-bayview', 'infamous-rockport'].includes(effectiveKey);
+    const activeCupSubKey = (effectiveKey === 'bayview' || effectiveKey === 'infamous-bayview')
+      ? 'bayview'
+      : (effectiveKey === 'mw' || effectiveKey === 'infamous-rockport')
+        ? 'mw'
+        : '';
+    const renderItemHtml = i => `
+      <a class="nav-pill ${i.live ? 'live-pill' : ''} ${effectiveKey === i.key ? 'active' : ''}" href="${i.href}">
+        ${i.live ? '<span class="live-indicator"></span>' : ''}${i.label}
+      </a>
+    `;
+    const goatCupDropdownHtml = `
+      <div class="nav-cup-dropdown">
+        <button type="button" id="navGoatCupBtn" class="nav-pill nav-cup-btn ${isCupActive ? 'active' : ''}" aria-haspopup="true" aria-expanded="false">
+          <span>GOAT CUP</span>
+          <span class="nav-cup-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-cup-menu" role="menu" aria-label="Select GOAT CUP">
+          <a class="nav-cup-option ${activeCupSubKey === 'mw' ? 'active' : ''}" href="${linkBase}register/race/rockport/" role="menuitem">
+            <span class="nav-cup-opt-title">ROCKPORT</span>
+            <span class="nav-cup-opt-sub">GOAT CUP // BLACKLIST</span>
+          </a>
+          <a class="nav-cup-option ${activeCupSubKey === 'bayview' ? 'active' : ''}" href="${linkBase}register/race/bayview/" role="menuitem">
+            <span class="nav-cup-opt-title">BAYVIEW</span>
+            <span class="nav-cup-opt-sub">GOAT CUP // MIDNIGHT</span>
+          </a>
+        </div>
+      </div>
+    `;
+    const itemsAfterCup = [
       { key: 'league2027', label: 'KHANDESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
       { key: 'dvds', label: 'DVD', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAG', href: linkBase + 'magazines/' },
@@ -661,11 +717,9 @@
           <span style="display:inline-flex;align-items:center;gap:8px;"><span class="nav-dot"></span><span>wotanrace.org</span></span>
         </a>
         <div class="nav-links">
-          ${items.map(i => `
-            <a class="nav-pill ${i.live ? 'live-pill' : ''} ${effectiveKey === i.key ? 'active' : ''}" href="${i.href}">
-              ${i.live ? '<span class="live-indicator"></span>' : ''}${i.label}
-            </a>
-          `).join('')}
+          ${renderItemHtml({ key: 'home', label: 'PORTAL', href: homeHref })}
+          ${goatCupDropdownHtml}
+          ${itemsAfterCup.map(renderItemHtml).join('')}
         </div>
         <div id="navAuthSlot" class="nav-auth-slot"></div>
       </nav>
@@ -1190,7 +1244,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206i';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206j';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1202,7 +1256,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206i';
+    s.src = root + 'js/magazines_studio.js?v=20261206j';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -2523,7 +2577,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206i';
+    s.src = root + 'js/app_vault.js?v=20261206j';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;

@@ -999,7 +999,7 @@
               const lnk = document.createElement('link');
               lnk.id = cssId;
               lnk.rel = 'stylesheet';
-              lnk.href = root + 'css/magazines_studio.css?v=20261206i';
+              lnk.href = root + 'css/magazines_studio.css?v=20261206j';
               document.head.appendChild(lnk);
             }
             const mountMag = () => {
@@ -1011,7 +1011,7 @@
             };
             if (!mountMag()) {
               const s = document.createElement('script');
-              s.src = root + 'js/magazines_studio.js?v=20261206i';
+              s.src = root + 'js/magazines_studio.js?v=20261206j';
               s.onload = mountMag;
               document.head.appendChild(s);
             }
