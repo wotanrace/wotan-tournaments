@@ -180,6 +180,8 @@ function getVaultSpreadsheet() {
   ensureSheetHeaders(ss, 'LeagueRounds', ['RoundId', 'Season', 'RoundNum', 'Title', 'KhanLocation', 'TotalParticipants', 'RaceDate', 'Status', 'Format', 'Notes', 'UpdatedAt', 'UpdatedBy']);
   ensureSheetHeaders(ss, 'LeagueResults', ['ResultId', 'RoundId', 'Position', 'DriverNick', 'TeamOrClan', 'PrimaryCar', 'Points', 'BonusPoints', 'TotalPoints', 'Status', 'Notes', 'UpdatedAt']);
   ensureSheetHeaders(ss, 'InfamousBooks', ['EntryId', 'BookKey', 'ChapterNum', 'Title', 'DriverNick', 'Vehicle', 'RecordStat', 'Story', 'Season', 'UpdatedAt', 'UpdatedBy']);
+  ensureSheetHeaders(ss, 'UserAvatars', ['Email', 'Sex', 'Ethnicity', 'Hair', 'CountryName', 'CountryCode', 'Car1', 'Car2', 'ConfigJson', 'UpdatedAt']);
+  ensureSheetHeaders(ss, 'ParallaxRig', ['ProfileKey', 'ConfigJson', 'UpdatedAt', 'UpdatedBy']);
 
   seedTestOwnerAccount(ss);
   return ss;
@@ -383,6 +385,72 @@ function isAdminUser(user) {
   return Boolean(user && String(user.email || '').trim().toLowerCase() === TEST_OWNER_EMAIL);
 }
 
+function getDefaultAvatarConfig() {
+  return {
+    sex: 'male',
+    ethnicity: 'caucasian',
+    hair: 'short',
+    skinShift: 0,
+    countryName: 'Brazil',
+    countryCode: 'br',
+    applyFlag: true,
+    car1: 'Nissan Skyline GT-R R34',
+    car1Tint: '#1652c8',
+    car1TintStrength: 85,
+    car2: 'Honda Civic Si',
+    car2Tint: '#ff6b00',
+    car2TintStrength: 85
+  };
+}
+
+function getUserAvatarConfig(ss, email) {
+  var target = String(email || '').trim().toLowerCase();
+  var def = getDefaultAvatarConfig();
+  if (!target) return def;
+  var sh = ss.getSheetByName('UserAvatars');
+  if (!sh || sh.getLastRow() < 2) return def;
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 10).getDisplayValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim().toLowerCase() === target) {
+      var rawJson = String(rows[i][8] || '').trim();
+      if (rawJson) {
+        try {
+          var parsed = JSON.parse(rawJson);
+          for (var k in parsed) {
+            if (Object.prototype.hasOwnProperty.call(parsed, k)) def[k] = parsed[k];
+          }
+          return def;
+        } catch (e) {}
+      }
+      if (rows[i][1]) def.sex = String(rows[i][1]).trim();
+      if (rows[i][2]) def.ethnicity = String(rows[i][2]).trim();
+      if (rows[i][3]) def.hair = String(rows[i][3]).trim();
+      if (rows[i][4]) def.countryName = String(rows[i][4]).trim();
+      if (rows[i][5]) def.countryCode = String(rows[i][5]).trim();
+      if (rows[i][6]) def.car1 = String(rows[i][6]).trim();
+      if (rows[i][7]) def.car2 = String(rows[i][7]).trim();
+      return def;
+    }
+  }
+  return def;
+}
+
+function getParallaxRigConfig(ss) {
+  var sh = ss.getSheetByName('ParallaxRig');
+  if (!sh || sh.getLastRow() < 2) return null;
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][0] || '').trim() === 'default') {
+      try {
+        return JSON.parse(String(rows[i][1] || '{}'));
+      } catch (e) {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
 function buildUserPayload(ss, user) {
   if (!user) return null;
   var pointsMap = getAllUserLikePointsMap(ss);
@@ -398,6 +466,7 @@ function buildUserPayload(ss, user) {
     eloRank: elo.rank,
     eloPoints: elo.points,
     inventory: inv,
+    avatarConfig: getUserAvatarConfig(ss, user.email),
     isAdmin: isAdminUser(user)
   };
 }
@@ -790,9 +859,28 @@ function doGet(e) {
       return jsonResponse({
         ok: true,
         user: buildUserPayload(v, u),
+        parallaxRig: getParallaxRigConfig(v),
         shopItems: MYSTERY_SHOP_ITEMS,
         googleClientId: getScriptProp('GOOGLE_CLIENT_ID', ''),
         githubClientId: getScriptProp('GITHUB_CLIENT_ID', '')
+      });
+    }
+
+    if (action === 'parallaxRig') {
+      return jsonResponse({
+        ok: true,
+        parallaxRig: getParallaxRigConfig(getVaultSpreadsheet())
+      });
+    }
+
+    if (action === 'userAvatar') {
+      var uv = getVaultSpreadsheet();
+      var targetUser = params.session ? resolveSession(uv, params.session) : null;
+      var lookupEmail = targetUser ? targetUser.email : String(params.email || '').trim().toLowerCase();
+      return jsonResponse({
+        ok: true,
+        email: lookupEmail,
+        avatarConfig: getUserAvatarConfig(uv, lookupEmail)
       });
     }
 
@@ -1614,6 +1702,100 @@ function handleDeleteInfamousEntry(data) {
   return jsonResponse(payload);
 }
 
+function handleSaveUserAvatar(data) {
+  var vault = getVaultSpreadsheet();
+  var user = resolveSession(vault, data.sessionToken || '');
+  if (!user) {
+    return jsonResponse({ ok: false, authRequired: true, error: 'Sign in required to save your pilot avatar.' });
+  }
+  var raw = data.avatarConfig || {};
+  var sex = String(raw.sex || 'male').trim() === 'female' ? 'female' : 'male';
+  var allowedEth = ['caucasian', 'afro', 'east_asian', 'latino', 'south_asian'];
+  var ethnicity = allowedEth.indexOf(String(raw.ethnicity || '')) !== -1 ? String(raw.ethnicity) : 'caucasian';
+  var allowedHair = ['short', 'long', 'bald'];
+  var hair = allowedHair.indexOf(String(raw.hair || '')) !== -1 ? String(raw.hair) : 'short';
+  var skinShift = Math.max(-55, Math.min(55, Number(raw.skinShift || 0) || 0));
+  var countryName = String(raw.countryName || 'Brazil').trim().slice(0, 80);
+  var countryCode = String(raw.countryCode || 'br').trim().toLowerCase().replace(/[^a-z]/g, '').slice(0, 4);
+  var applyFlag = raw.applyFlag !== false;
+  var car1 = ALLOWED_CARS.indexOf(String(raw.car1 || '')) !== -1 ? String(raw.car1) : 'Nissan Skyline GT-R R34';
+  var car2 = ALLOWED_CARS.indexOf(String(raw.car2 || '')) !== -1 ? String(raw.car2) : 'Honda Civic Si';
+  var hexRe = /^#[0-9a-fA-F]{6}$/;
+  var car1Tint = hexRe.test(String(raw.car1Tint || '')) ? String(raw.car1Tint) : '#ffffff';
+  var car2Tint = hexRe.test(String(raw.car2Tint || '')) ? String(raw.car2Tint) : '#ffffff';
+  var car1TintStrength = Math.max(0, Math.min(100, Number(raw.car1TintStrength !== undefined ? raw.car1TintStrength : 85) || 0));
+  var car2TintStrength = Math.max(0, Math.min(100, Number(raw.car2TintStrength !== undefined ? raw.car2TintStrength : 85) || 0));
+
+  var cfgObj = {
+    sex: sex,
+    ethnicity: ethnicity,
+    hair: hair,
+    skinShift: skinShift,
+    countryName: countryName,
+    countryCode: countryCode,
+    applyFlag: applyFlag,
+    car1: car1,
+    car1Tint: car1Tint,
+    car1TintStrength: car1TintStrength,
+    car2: car2,
+    car2Tint: car2Tint,
+    car2TintStrength: car2TintStrength
+  };
+
+  var sh = vault.getSheetByName('UserAvatars');
+  var last = sh.getLastRow();
+  var targetRow = -1;
+  if (last >= 2) {
+    var emails = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (var i = 0; i < emails.length; i++) {
+      if (String(emails[i][0] || '').trim().toLowerCase() === user.email) {
+        targetRow = 2 + i;
+        break;
+      }
+    }
+  }
+  var rowVals = [
+    user.email, sex, ethnicity, hair, safeText(countryName), countryCode,
+    car1, car2, JSON.stringify(cfgObj), nowIso()
+  ];
+  if (targetRow !== -1) {
+    sh.getRange(targetRow, 1, 1, 10).setValues([rowVals]);
+  } else {
+    sh.appendRow(rowVals);
+  }
+  return jsonResponse({ ok: true, user: buildUserPayload(vault, user) });
+}
+
+function handleSaveParallaxRig(data) {
+  var vault = getVaultSpreadsheet();
+  var auth = requireAdminUser(vault, data.sessionToken || '');
+  if (!auth.ok) return auth.response;
+  var rigConfig = data.parallaxRig;
+  if (!rigConfig || typeof rigConfig !== 'object') {
+    return jsonResponse({ ok: false, error: 'Missing parallaxRig payload.' });
+  }
+  var jsonStr = JSON.stringify(rigConfig);
+  var sh = vault.getSheetByName('ParallaxRig');
+  var last = sh.getLastRow();
+  var targetRow = -1;
+  if (last >= 2) {
+    var keys = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i][0] || '').trim() === 'default') {
+        targetRow = 2 + i;
+        break;
+      }
+    }
+  }
+  var rowVals = ['default', jsonStr, nowIso(), auth.user.email];
+  if (targetRow !== -1) {
+    sh.getRange(targetRow, 1, 1, 4).setValues([rowVals]);
+  } else {
+    sh.appendRow(rowVals);
+  }
+  return jsonResponse({ ok: true, parallaxRig: rigConfig });
+}
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
@@ -1627,6 +1809,8 @@ function doPost(e) {
     if (action === 'emailRegister') return handleEmailRegisterPost(data);
     if (action === 'emailLogin') return handleEmailLoginPost(data);
     if (action === 'setNickname') return handleSetNicknamePost(data);
+    if (action === 'saveUserAvatar') return handleSaveUserAvatar(data);
+    if (action === 'saveParallaxRig') return handleSaveParallaxRig(data);
     if (action === 'toggleLike') return handleToggleLikePost(data);
     if (action === 'postComment') return handlePostComment(data);
     if (action === 'toggleCommentLike') return handleToggleCommentLike(data);
