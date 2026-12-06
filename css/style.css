@@ -814,6 +814,11 @@ input {
   color: var(--red-glow);
 }
 
+.reward-chip-title.cash {
+  color: #39ff14;
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.85), 0 0 18px rgba(57, 255, 20, 0.5);
+}
+
 .reward-chip-sub {
   margin-top: 3px;
   font-size: 0.64rem;
@@ -1158,7 +1163,7 @@ input {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .portal-card-title {
@@ -1166,81 +1171,32 @@ input {
   font-size: 1.05rem;
   font-weight: 900;
   letter-spacing: 0.04em;
-}
-
-.portal-card-sub {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #aeb6c7;
-  line-height: 1.42;
   margin: 0;
-}
-
-.portal-card-rewards {
-  margin-top: auto;
-  padding: 11px 12px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(225, 6, 0, 0.09) 0%, rgba(16, 17, 24, 0.96) 100%);
-  border: 1px solid rgba(225, 6, 0, 0.36);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.portal-card-rewards-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: #ff6961;
-  text-transform: uppercase;
-}
-
-.portal-card-prize-main {
-  font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: #ffd15c;
-  text-shadow: 0 0 12px rgba(245, 184, 0, 0.25);
-}
-
-.portal-card-reward-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.portal-reward-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #e4e8f2;
-  white-space: nowrap;
-}
-
-.portal-reward-chip.accent {
-  border-color: rgba(225, 6, 0, 0.48);
-  background: rgba(225, 6, 0, 0.16);
-  color: #ffc2bf;
 }
 
 .portal-card-prize {
   font-size: 0.84rem;
-  font-weight: 700;
-  color: #d4d8e2;
-  letter-spacing: 0.02em;
+  font-weight: 800;
+  color: #e4e8f2;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
+.cash-glow {
+  color: #39ff14;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.92), 0 0 20px rgba(57, 255, 20, 0.58);
+}
+
+.portal-card-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #aeb6c7;
+  line-height: 1.38;
+  margin: 0 0 auto;
+  padding-bottom: 6px;
 }
 
 .social-card-link {
