@@ -51,7 +51,8 @@
     loaded: false,
     authListeners: [],
     pendingAction: null,
-    gsiInitialized: false
+    gsiInitialized: false,
+    hasGeminiKey: false
   };
 
   function loadStoredSession() {
@@ -149,6 +150,7 @@
         }
         if (data.googleClientId) vaultState.googleClientId = data.googleClientId;
         if (data.githubClientId) vaultState.githubClientId = data.githubClientId;
+        if (data.hasGeminiKey !== undefined) vaultState.hasGeminiKey = Boolean(data.hasGeminiKey);
         if (data.parallaxRig && window.WotanParallaxStudio) {
           window.WotanParallaxStudio.setRigConfig(data.parallaxRig);
         }
@@ -1178,17 +1180,30 @@
   }
 
   function renderMagazinesPage(appEl) {
-    renderMediaShowcasePage(appEl, {
-      navKey: 'magazines',
-      kindLabel: 'ISSUE',
-      items: cfg.MAGAZINES,
-      headerArt: 'assets/header_mw.jpg',
-      logo: 'assets/logo_mw.jpg',
-      logoAlt: 'Wotan Race Magazines',
-      badge: 'PRINT ARCHIVE // INFAMOUS BOOK OF THE STREETS',
-      titleHtml: 'STREET <span class="accent">MAGAZINES</span>',
-      subtitle: 'Underground import tuner magazine covers & champion spotlight spreads.'
-    });
+    const root = getRootPrefix();
+    const cssId = 'wotanMagazinesStudioCss';
+    if (!document.getElementById(cssId)) {
+      const lnk = document.createElement('link');
+      lnk.id = cssId;
+      lnk.rel = 'stylesheet';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206h';
+      document.head.appendChild(lnk);
+    }
+    const invoke = () => {
+      if (window.WotanMagazinesStudio && typeof window.WotanMagazinesStudio.mountReaderPage === 'function') {
+        window.WotanMagazinesStudio.mountReaderPage(appEl, getVaultPageCtx());
+        return true;
+      }
+      return false;
+    };
+    if (invoke()) return;
+    const s = document.createElement('script');
+    s.src = root + 'js/magazines_studio.js?v=20261206h';
+    s.onload = invoke;
+    s.onerror = () => {
+      appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
+    };
+    document.head.appendChild(s);
   }
 
   function renderBvtvPage(appEl) {
@@ -2427,6 +2442,7 @@
       vaultState: vaultState,
       OWNER_ADMIN_EMAIL: OWNER_ADMIN_EMAIL,
       getRootPrefix: getRootPrefix,
+      getApiUrl: getApiUrl,
       escapeHtml: escapeHtml,
       renderNav: renderNav,
       renderFooter: renderFooter,
@@ -2447,6 +2463,7 @@
       requireAuthenticatedUser: requireAuthenticatedUser,
       getEloMeta: getEloMeta,
       renderEloBadge: renderEloBadge,
+      renderItemTags: renderItemTags,
       formatRelativeTime: formatRelativeTime
     };
   }
@@ -2462,7 +2479,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206g';
+    s.src = root + 'js/app_vault.js?v=20261206h';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;

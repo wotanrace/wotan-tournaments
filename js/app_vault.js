@@ -42,7 +42,11 @@
 
       const wsRoot = document.getElementById('adminWorkspaceRoot');
       const adminState = {
-        activeTab: window.location.hash.indexOf('#books') === 0 ? 'books' : (window.location.hash.indexOf('#parallax') === 0 ? 'parallax' : 'rounds'),
+        activeTab: window.location.hash.indexOf('#books') === 0
+          ? 'books'
+          : (window.location.hash.indexOf('#parallax') === 0
+            ? 'parallax'
+            : (window.location.hash.indexOf('#magazines') === 0 ? 'magazines' : 'rounds')),
         league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
         books: { entries: [], legacyBackend: false },
         roster: [],
@@ -183,6 +187,7 @@
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'scores' ? 'active' : ''}" data-adm-tab="scores">02 // LANÇAR PONTUAÇÕES</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'books' ? 'active' : ''}" data-adm-tab="books">03 // INFAMOUS BOOKS CMS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'parallax' ? 'active' : ''}" data-adm-tab="parallax">04 // PARALLAX RIG (WEB / MOBILE)</button>
+            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'magazines' ? 'active' : ''}" data-adm-tab="magazines">05 // MAGAZINES STUDIO CMS</button>
             <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}standings/">VER TABELA PÚBLICA &gt;&gt;&gt;</a>
           </div>
 
@@ -192,6 +197,7 @@
           ${adminState.activeTab === 'scores' ? renderAdminScoresTab(rounds, selectedRound, pointSystems) : ''}
           ${adminState.activeTab === 'books' ? renderAdminBooksTab() : ''}
           ${adminState.activeTab === 'parallax' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminParallaxStudioRoot"></div></div></section>' : ''}
+          ${adminState.activeTab === 'magazines' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminMagazinesStudioRoot"></div></div></section>' : ''}
         `;
 
         wireAdminTabEvents(rounds, selectedRound, pointSystems);
@@ -982,6 +988,33 @@
                 }
               }
             });
+          }
+        }
+
+        if (adminState.activeTab === 'magazines') {
+          const magRoot = document.getElementById('adminMagazinesStudioRoot');
+          if (magRoot) {
+            const cssId = 'wotanMagazinesStudioCss';
+            if (!document.getElementById(cssId)) {
+              const lnk = document.createElement('link');
+              lnk.id = cssId;
+              lnk.rel = 'stylesheet';
+              lnk.href = root + 'css/magazines_studio.css?v=20261206h';
+              document.head.appendChild(lnk);
+            }
+            const mountMag = () => {
+              if (window.WotanMagazinesStudio && typeof window.WotanMagazinesStudio.mountAdminStudio === 'function') {
+                window.WotanMagazinesStudio.mountAdminStudio(magRoot, ctx);
+                return true;
+              }
+              return false;
+            };
+            if (!mountMag()) {
+              const s = document.createElement('script');
+              s.src = root + 'js/magazines_studio.js?v=20261206h';
+              s.onload = mountMag;
+              document.head.appendChild(s);
+            }
           }
         }
       }
