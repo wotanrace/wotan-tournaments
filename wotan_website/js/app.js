@@ -981,6 +981,63 @@
     return escapeHtml(ev.prizeHeadline || '');
   }
 
+  let portalJustifyResizeBound = false;
+  function justifyPortalCardLine(el, targetWidth) {
+    if (!el || targetWidth <= 0) return;
+    el.style.letterSpacing = '0px';
+    el.style.wordSpacing = '0px';
+    el.style.fontSize = '';
+    el.style.textAlign = '';
+
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const chars = text.length;
+    if (chars < 2) return;
+    const spaces = (text.match(/ /g) || []).length;
+
+    const baseFont = parseFloat(window.getComputedStyle(el).fontSize) || 15;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    let naturalWidth = range.getBoundingClientRect().width;
+
+    if (naturalWidth > targetWidth && naturalWidth > 0) {
+      const scaledFont = Math.max(10.5, baseFont * (targetWidth / naturalWidth));
+      el.style.fontSize = scaledFont.toFixed(2) + 'px';
+      naturalWidth = range.getBoundingClientRect().width;
+    }
+
+    const delta = targetWidth - naturalWidth;
+    if (delta <= 0.5) return;
+
+    const maxWordExtra = spaces > 0 ? Math.min(delta * 0.25, spaces * 8) : 0;
+    const wordExtraEach = spaces > 0 ? maxWordExtra / spaces : 0;
+    const letterExtraEach = Math.max(0, (delta - wordExtraEach * spaces) / Math.max(chars - 1, 1));
+
+    el.style.wordSpacing = wordExtraEach.toFixed(3) + 'px';
+    el.style.letterSpacing = letterExtraEach.toFixed(3) + 'px';
+  }
+
+  function justifyPortalCardLines() {
+    const bodies = document.querySelectorAll('.portal-grid .portal-card-body');
+    if (!bodies.length) return;
+    bodies.forEach(body => {
+      const btn = body.querySelector('.portal-card-btn');
+      const targetWidth = btn ? btn.getBoundingClientRect().width : body.clientWidth;
+      justifyPortalCardLine(body.querySelector('.portal-card-title'), targetWidth);
+      justifyPortalCardLine(body.querySelector('.portal-card-prize'), targetWidth);
+    });
+  }
+
+  function schedulePortalCardJustify() {
+    justifyPortalCardLines();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(justifyPortalCardLines)).catch(() => {});
+    }
+    if (!portalJustifyResizeBound) {
+      portalJustifyResizeBound = true;
+      window.addEventListener('resize', () => requestAnimationFrame(justifyPortalCardLines));
+    }
+  }
+
   function renderHome(appEl) {
     const root = getRootPrefix();
     const cards = Object.values(cfg.EVENTS).map(ev => `
@@ -1058,6 +1115,7 @@
         ${renderFooter(root)}
       </div>
     `;
+    schedulePortalCardJustify();
     renderHeaderAuthSlot();
   }
 
@@ -1231,7 +1289,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206n';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206o';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1243,7 +1301,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206n';
+    s.src = root + 'js/magazines_studio.js?v=20261206o';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -2564,7 +2622,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206n';
+    s.src = root + 'js/app_vault.js?v=20261206o';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;
