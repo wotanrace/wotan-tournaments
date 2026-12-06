@@ -52,7 +52,7 @@
       <br /><br />
       <strong>KHANDESTINE LEAGUE</strong><br />
       <sub>2027 SEASON • POINTS</sub><br /><br />
-      <code>$100 USD CASH</code> • <code>SOLO KHAN TAG</code><br />
+      <code>$100 USD CASH</code> • <code>+ DVD + MAG</code><br />
       <sub>2027 Points Championship</sub><br /><br />
       <a href="https://www.wotanrace.org/register/race/khandestine/">
         <img src="https://img.shields.io/badge/OPEN_REGISTRATION_%3E%3E%3E-16a34a?style=for-the-badge" alt="Register Khandestine League" />
