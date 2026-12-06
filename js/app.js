@@ -149,9 +149,15 @@
         }
         if (data.googleClientId) vaultState.googleClientId = data.googleClientId;
         if (data.githubClientId) vaultState.githubClientId = data.githubClientId;
+        if (data.parallaxRig && window.WotanParallaxStudio) {
+          window.WotanParallaxStudio.setRigConfig(data.parallaxRig);
+        }
         if (vaultState.sessionToken && !data.user) {
           saveStoredSession('', null);
         } else if (data.user) {
+          if (data.user.avatarConfig && window.WotanParallaxStudio) {
+            window.WotanParallaxStudio.setUserAvatarConfig(data.user.avatarConfig);
+          }
           saveStoredSession(vaultState.sessionToken, data.user);
         }
         vaultState.loaded = true;
@@ -194,13 +200,13 @@
     const invCount = Array.isArray(user.inventory) ? user.inventory.length : 0;
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
-    const invHref = linkBase + 'inventory/';
+    const profileHref = linkBase + 'profile/';
     const adminBtnHtml = isOwnerAdmin(user)
       ? `<a class="nav-admin-pill ${document.body.dataset.page === 'admin' ? 'active' : ''}" href="${linkBase}admin/" title="Owner Race & Book Admin Console">ADMIN</a>`
       : '';
     slot.innerHTML = `
       ${adminBtnHtml}
-      <a class="nav-user-pill" href="${invHref}" title="Open Pilot Inventory (${invCount} items)">
+      <a class="nav-user-pill" href="${profileHref}" title="Open Pilot Profile & Avatar (${invCount} items)">
         ${renderEloBadge(user.eloRank || 'ROOKIE')}
         <span class="nav-user-nick">${escapeHtml(getDisplayNick(user))}</span>
       </a>
@@ -936,6 +942,15 @@
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="hud-card px-home-card" aria-label="2D Parallax Crew Garage">
+          <div class="hud-card-header" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span><span class="hud-header-accent">GARAGE //</span> BAYVIEW 2D PARALLAX PILOT RIG</span>
+            <a class="nav-pill active" href="${root}profile/#avatar">EDITAR PERFIL &amp; AVATAR &gt;&gt;&gt;</a>
+          </div>
+          <div class="hud-card-body" style="padding:12px;">
+            <div id="homeParallaxRoot"></div>
+          </div>
+        </section>
         <section class="portal-grid">${cards}</section>
         <section class="portal-codex-strip" aria-label="League Standings and Infamous Books">
           <a class="codex-tile" href="${root}infamous-bayview/">
@@ -989,6 +1004,31 @@
       </div>
     `;
     renderHeaderAuthSlot();
+    const homePxRoot = document.getElementById('homeParallaxRoot');
+    if (homePxRoot && window.WotanParallaxStudio) {
+      let lastHomeEmail = (vaultState.user && vaultState.user.email) || '';
+      let lastHomeSig = JSON.stringify((vaultState.user && vaultState.user.avatarConfig) || null);
+      const mountHomePx = () => {
+        const uCfg = (vaultState.user && vaultState.user.avatarConfig) || window.WotanParallaxStudio.getDefaultAvatarConfig();
+        window.WotanParallaxStudio.mountUserStudio(homePxRoot, {
+          mode: 'showcase',
+          avatarConfig: uCfg
+        });
+      };
+      mountHomePx();
+      onAuthChange(user => {
+        const em = (user && user.email) || '';
+        const sig = JSON.stringify((user && user.avatarConfig) || null);
+        if (user && user.avatarConfig) {
+          window.WotanParallaxStudio.setUserAvatarConfig(user.avatarConfig);
+        }
+        if (em !== lastHomeEmail || sig !== lastHomeSig) {
+          lastHomeEmail = em;
+          lastHomeSig = sig;
+          mountHomePx();
+        }
+      });
+    }
   }
 
   function openMediaEditionModal(item, opts, root, onStatsUpdate) {
@@ -2360,7 +2400,7 @@
 
     const wsRoot = document.getElementById('adminWorkspaceRoot');
     const adminState = {
-      activeTab: window.location.hash.indexOf('#books') === 0 ? 'books' : 'rounds',
+      activeTab: window.location.hash.indexOf('#books') === 0 ? 'books' : (window.location.hash.indexOf('#parallax') === 0 ? 'parallax' : 'rounds'),
       league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
       books: { entries: [], legacyBackend: false },
       roster: [],
@@ -2503,6 +2543,7 @@
           <button type="button" class="admin-tab-btn ${adminState.activeTab === 'rounds' ? 'active' : ''}" data-adm-tab="rounds">01 // RODADAS &amp; KHAN</button>
           <button type="button" class="admin-tab-btn ${adminState.activeTab === 'scores' ? 'active' : ''}" data-adm-tab="scores">02 // LANÇAR PONTUAÇÕES</button>
           <button type="button" class="admin-tab-btn ${adminState.activeTab === 'books' ? 'active' : ''}" data-adm-tab="books">03 // INFAMOUS BOOKS CMS</button>
+          <button type="button" class="admin-tab-btn ${adminState.activeTab === 'parallax' ? 'active' : ''}" data-adm-tab="parallax">04 // PARALLAX RIG (WEB / MOBILE)</button>
           <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}standings/">VER TABELA PÚBLICA &gt;&gt;&gt;</a>
         </div>
 
@@ -2511,6 +2552,7 @@
         ${adminState.activeTab === 'rounds' ? renderAdminRoundsTab(rounds, khanPresets) : ''}
         ${adminState.activeTab === 'scores' ? renderAdminScoresTab(rounds, selectedRound, pointSystems) : ''}
         ${adminState.activeTab === 'books' ? renderAdminBooksTab() : ''}
+        ${adminState.activeTab === 'parallax' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminParallaxStudioRoot"></div></div></section>' : ''}
       `;
 
       wireAdminTabEvents(rounds, selectedRound, pointSystems);
@@ -3274,12 +3316,294 @@
           });
         });
       }
+
+      if (adminState.activeTab === 'parallax') {
+        const pxRoot = document.getElementById('adminParallaxStudioRoot');
+        if (pxRoot && window.WotanParallaxStudio) {
+          window.WotanParallaxStudio.mountAdminStudio(pxRoot, {
+            onSaveRig: async (rigPayload, statusEl) => {
+              try {
+                const res = await apiPostAction({
+                  action: 'saveParallaxRig',
+                  sessionToken: vaultState.sessionToken,
+                  parallaxRig: rigPayload
+                });
+                if (!res || !res.ok) {
+                  const errMsg = (res && res.error) || 'Erro ao salvar Rig no Google Sheets (atualize Code.gs).';
+                  if (statusEl) statusEl.textContent = errMsg;
+                  setAdminStatus('error', errMsg);
+                  return false;
+                }
+                setAdminStatus('success', 'Parallax Rig Web & Mobile + Noir salvo no Google Sheets!');
+                return true;
+              } catch (err) {
+                if (statusEl) statusEl.textContent = 'Erro de rede ao salvar Rig.';
+                setAdminStatus('error', 'Erro de rede ao salvar Rig.');
+                return false;
+              }
+            }
+          });
+        }
+      }
     }
 
     onAuthChange(() => {
       renderAdminView();
     });
     renderAdminView();
+  }
+
+  function renderProfilePage(appEl) {
+    const root = getRootPrefix();
+    const isHttp = window.location.protocol.startsWith('http');
+    const linkBase = isHttp ? '/' : root;
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('profile', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}assets/logo_league2027.jpg" alt="Wotan Pilot Profile">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>PILOT PROFILE // AVATAR &amp; GARAGE</span></div>
+              <h1 class="hero-title">PILOT <span class="accent">PROFILE</span></h1>
+              <div class="hero-kicker">EDITAR PERFIL • CUSTOMIZAR AVATAR • BANDEIRA • CARROS NFSU2</div>
+              <p class="hero-sub">Configure your driver nickname, Elo profile, 2D Parallax Avatar, country flag shirt, and garage cars.</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="checkered-strip" aria-hidden="true"></div>
+
+        <div class="admin-tabs" role="tablist" style="margin-top:16px;">
+          <button type="button" class="admin-tab-btn" data-prof-tab="info">01 // PERFIL</button>
+          <button type="button" class="admin-tab-btn" data-prof-tab="avatar">02 // AVATAR &amp; GARAGEM</button>
+          <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}inventory/">VER LOJA FANTASMA &amp; INVENTÁRIO &gt;&gt;&gt;</a>
+        </div>
+
+        <main id="profileTabBody" style="margin-top:14px;"></main>
+        ${renderFooter(root)}
+      </div>
+    `;
+
+    const tabBody = document.getElementById('profileTabBody');
+    let activeProfTab = window.location.hash === '#avatar' ? 'avatar' : 'info';
+    let lastProfEmail = (vaultState.user && vaultState.user.email) || '';
+    let lastProfSig = JSON.stringify((vaultState.user && vaultState.user.avatarConfig) || null);
+
+    function saveUserAvatarAction(avatarCfg, statusEl) {
+      const doSave = async () => {
+        try {
+          const res = await apiPostAction({
+            action: 'saveUserAvatar',
+            sessionToken: vaultState.sessionToken,
+            avatarConfig: avatarCfg
+          });
+          if (res && res.authRequired) {
+            openAuthModal(doSave, 'Faça login para salvar seu Avatar e Garagem no Pilot Vault.');
+            return false;
+          }
+          if (!res || !res.ok) {
+            if (statusEl) statusEl.textContent = (res && res.error) || 'Erro ao salvar avatar no banco.';
+            return false;
+          }
+          if (res.user) {
+            if (res.user.avatarConfig && window.WotanParallaxStudio) {
+              window.WotanParallaxStudio.setUserAvatarConfig(res.user.avatarConfig);
+            }
+            saveStoredSession(vaultState.sessionToken, res.user);
+          }
+          return true;
+        } catch (err) {
+          if (statusEl) statusEl.textContent = 'Erro de rede ao salvar avatar.';
+          return false;
+        }
+      };
+      if (!requireAuthenticatedUser(doSave, 'Faça login ou registre-se para salvar seu Avatar e Garagem no banco de dados.')) {
+        return Promise.resolve(false);
+      }
+      return doSave();
+    }
+
+    function renderProfileTabView() {
+      if (!tabBody || !document.body.contains(tabBody)) return;
+      document.querySelectorAll('[data-prof-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.profTab === activeProfTab);
+      });
+
+      const user = vaultState.user;
+
+      if (activeProfTab === 'avatar') {
+        tabBody.innerHTML = `
+          <section class="hud-card" id="avatar">
+            <div class="hud-card-header"><span class="hud-header-accent">02 //</span> AVATAR &amp; GARAGE PARALLAX STUDIO</div>
+            <div class="hud-card-body">
+              <div id="profileAvatarStudioRoot"></div>
+            </div>
+          </section>
+        `;
+        const rootEl = document.getElementById('profileAvatarStudioRoot');
+        if (rootEl && window.WotanParallaxStudio) {
+          const uCfg = (user && user.avatarConfig) || window.WotanParallaxStudio.getDefaultAvatarConfig();
+          window.WotanParallaxStudio.mountUserStudio(rootEl, {
+            mode: 'customizer',
+            avatarConfig: uCfg,
+            onSaveUser: saveUserAvatarAction
+          });
+        }
+        return;
+      }
+
+      if (!user) {
+        tabBody.innerHTML = `
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> LOGIN PARA EDITAR PERFIL</div>
+            <div class="hud-card-body">
+              <div class="vault-identity-box">
+                <div class="vault-nick-heading">GUEST ACCESS // UNVERIFIED DRIVER</div>
+                <p class="auth-modal-desc">Sign in with any email, Google Drive, or GitHub to edit your Pilot Nickname, save your Avatar, Country Flag, and NFSU2 Garage Cars.</p>
+                <div class="auth-provider-stack">
+                  <button type="button" id="profEmailBtn" class="auth-provider-btn google-drive-btn">REGISTER / SIGN IN WITH ANY EMAIL</button>
+                  <button type="button" id="profGoogleBtn" class="auth-provider-btn">LOGIN WITH GOOGLE DRIVE</button>
+                  <button type="button" id="profGithubBtn" class="auth-provider-btn">LOGIN WITH GITHUB</button>
+                </div>
+                <div style="margin-top:12px;">
+                  <button type="button" id="profGoAvatarGuestBtn" class="submit-btn">ABRIR ABA AVATAR &amp; GARAGEM &gt;&gt;&gt;</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        const emBtn = document.getElementById('profEmailBtn');
+        const gBtn = document.getElementById('profGoogleBtn');
+        const ghBtn = document.getElementById('profGithubBtn');
+        const avGuest = document.getElementById('profGoAvatarGuestBtn');
+        if (emBtn) emBtn.addEventListener('click', () => openAuthModal(null, 'Sign in or register to edit your Pilot Profile.'));
+        if (gBtn) gBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with Google Drive.'); startGoogleSignInFlow(); });
+        if (ghBtn) ghBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with GitHub.'); startGitHubSignInFlow(); });
+        if (avGuest) avGuest.addEventListener('click', () => { activeProfTab = 'avatar'; renderProfileTabView(); });
+        return;
+      }
+
+      const pts = Number(user.eloPoints || 0);
+      const elo = getEloMeta(pts);
+      const pct = elo.rank === '#GOAT' ? 100 : Math.min(100, Math.round((pts / Math.max(1, elo.next)) * 100));
+      const avCfg = user.avatarConfig || (window.WotanParallaxStudio ? window.WotanParallaxStudio.getDefaultAvatarConfig() : {});
+      const invList = Array.isArray(user.inventory) ? user.inventory : [];
+
+      tabBody.innerHTML = `
+        <div class="vault-profile-grid">
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> IDENTIDADE &amp; NICKNAME</div>
+            <div class="hud-card-body">
+              <div class="vault-nick-heading">
+                <span>${escapeHtml(getDisplayNick(user))}</span>
+                ${renderEloBadge(user.eloRank || elo.rank, pts)}
+                <span class="comment-provider-tag">${escapeHtml(user.provider || 'VAULT')}</span>
+              </div>
+              <div class="comment-time" style="margin:6px 0;">Conta: ${escapeHtml(user.email)}</div>
+              <div class="elo-progress-wrap"><div class="elo-progress-fill" style="width:${pct}%"></div></div>
+              <div class="comment-hint" style="margin:8px 0;">Elo: ${pts} pt (${elo.rank === '#GOAT' ? 'MAX TIER #GOAT' : ('Próximo nível: ' + elo.next + ' pt')}) • Itens no Vault: ${invList.length}</div>
+              <form id="profNickForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <input id="profNickInput" class="pill-input" type="text" maxlength="30" value="${escapeHtml(user.nickname && user.nickname.indexOf('@') === -1 ? user.nickname : '')}" placeholder="Novo nickname (sem @)..." style="flex:1;min-width:180px;" required>
+                <button type="submit" id="profSaveNickBtn" class="submit-btn">ATUALIZAR NICKNAME &gt;&gt;&gt;</button>
+              </form>
+              <div id="profNickStatus" class="comment-feedback" style="margin-top:8px;"></div>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">AVATAR //</span> CONFIGURAÇÃO SALVA</div>
+            <div class="hud-card-body">
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;color:var(--silver);">
+                <div><strong>Sexo / Etnia / Cabelo:</strong> ${escapeHtml(avCfg.sex || 'male')} • ${escapeHtml(avCfg.ethnicity || 'caucasian')} • ${escapeHtml(avCfg.hair || 'short')}</div>
+                <div><strong>País na Blusa:</strong> ${escapeHtml(avCfg.countryName || 'Brazil')} (${avCfg.applyFlag !== false ? 'Bandeira Ativa' : 'Blusa Branca'})</div>
+                <div><strong>Carro 1:</strong> ${escapeHtml(avCfg.car1 || 'Nissan Skyline GT-R R34')} (${escapeHtml(avCfg.car1Tint || '#ffffff')})</div>
+                <div><strong>Carro 2:</strong> ${escapeHtml(avCfg.car2 || 'Honda Civic Si')} (${escapeHtml(avCfg.car2Tint || '#ffffff')})</div>
+              </div>
+              <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" id="profEditAvatarBtn" class="submit-btn">EDITAR AVATAR &amp; GARAGEM &gt;&gt;&gt;</button>
+                <a class="nav-pill" href="${linkBase}inventory/">ABRIR INVENTÁRIO</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+
+      const nickForm = document.getElementById('profNickForm');
+      const nickInput = document.getElementById('profNickInput');
+      const nickStatus = document.getElementById('profNickStatus');
+      const nickBtn = document.getElementById('profSaveNickBtn');
+      if (nickForm) {
+        nickForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const val = String(nickInput.value || '').trim();
+          if (!val || val.indexOf('@') !== -1) {
+            nickStatus.className = 'comment-feedback';
+            nickStatus.textContent = 'Informe um nickname válido sem @.';
+            return;
+          }
+          nickBtn.disabled = true;
+          nickStatus.className = 'comment-feedback ok';
+          nickStatus.textContent = 'Salvando nickname...';
+          try {
+            const res = await apiPostAction({
+              action: 'setNickname',
+              sessionToken: vaultState.sessionToken,
+              nickname: val
+            });
+            if (!res || !res.ok) {
+              nickStatus.className = 'comment-feedback';
+              nickStatus.textContent = (res && res.error) || 'Erro ao atualizar nickname.';
+              return;
+            }
+            if (res.user) saveStoredSession(vaultState.sessionToken, res.user);
+            nickStatus.className = 'comment-feedback ok';
+            nickStatus.textContent = 'Nickname atualizado!';
+          } catch (err) {
+            nickStatus.className = 'comment-feedback';
+            nickStatus.textContent = 'Erro de rede.';
+          } finally {
+            nickBtn.disabled = false;
+          }
+        });
+      }
+      const goAvBtn = document.getElementById('profEditAvatarBtn');
+      if (goAvBtn) {
+        goAvBtn.addEventListener('click', () => {
+          activeProfTab = 'avatar';
+          window.location.hash = '#avatar';
+          renderProfileTabView();
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-prof-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeProfTab = btn.dataset.profTab;
+        window.location.hash = activeProfTab === 'avatar' ? '#avatar' : '';
+        renderProfileTabView();
+      });
+    });
+
+    onAuthChange(user => {
+      const em = (user && user.email) || '';
+      const sig = JSON.stringify((user && user.avatarConfig) || null);
+      if (user && user.avatarConfig && window.WotanParallaxStudio) {
+        window.WotanParallaxStudio.setUserAvatarConfig(user.avatarConfig);
+      }
+      if (activeProfTab === 'info' || em !== lastProfEmail || sig !== lastProfSig) {
+        lastProfEmail = em;
+        lastProfSig = sig;
+        renderProfileTabView();
+      }
+    });
+
+    renderHeaderAuthSlot();
+    renderProfileTabView();
   }
 
   function renderInventoryPage(appEl) {
@@ -3305,6 +3629,13 @@
         <div class="checkered-strip" aria-hidden="true"></div>
 
         <main class="inventory-layout">
+          <section class="hud-card" id="avatar-studio" aria-label="Pilot Avatar and Garage Studio">
+            <div class="hud-card-header"><span class="hud-header-accent">00 //</span> PILOT AVATAR &amp; GARAGE PARALLAX STUDIO</div>
+            <div class="hud-card-body">
+              <div id="inventoryAvatarStudioRoot"></div>
+            </div>
+          </section>
+
           <section class="hud-card" aria-label="Pilot Vault Profile">
             <div class="hud-card-header"><span class="hud-header-accent">01 //</span> PILOT VAULT &amp; EQUIPPED INVENTORY</div>
             <div id="vaultProfileBody" class="hud-card-body"></div>
@@ -3475,6 +3806,63 @@
     onAuthChange(renderVaultView);
     renderHeaderAuthSlot();
     renderVaultView();
+
+    const avStudioRoot = document.getElementById('inventoryAvatarStudioRoot');
+    if (avStudioRoot && window.WotanParallaxStudio) {
+      let lastInvEmail = (vaultState.user && vaultState.user.email) || '';
+      let lastInvSig = JSON.stringify((vaultState.user && vaultState.user.avatarConfig) || null);
+      const mountInvStudio = () => {
+        const uCfg = (vaultState.user && vaultState.user.avatarConfig) || window.WotanParallaxStudio.getDefaultAvatarConfig();
+        window.WotanParallaxStudio.mountUserStudio(avStudioRoot, {
+          mode: 'customizer',
+          avatarConfig: uCfg,
+          onSaveUser: async (avatarCfg, statusEl) => {
+            const doSave = async () => {
+              try {
+                const res = await apiPostAction({
+                  action: 'saveUserAvatar',
+                  sessionToken: vaultState.sessionToken,
+                  avatarConfig: avatarCfg
+                });
+                if (res && res.authRequired) {
+                  openAuthModal(doSave, 'Faça login para salvar seu Avatar e Garagem no Pilot Vault.');
+                  return false;
+                }
+                if (!res || !res.ok) {
+                  if (statusEl) statusEl.textContent = (res && res.error) || 'Erro ao salvar avatar no banco.';
+                  return false;
+                }
+                if (res.user) {
+                  if (res.user.avatarConfig) window.WotanParallaxStudio.setUserAvatarConfig(res.user.avatarConfig);
+                  saveStoredSession(vaultState.sessionToken, res.user);
+                }
+                return true;
+              } catch (err) {
+                if (statusEl) statusEl.textContent = 'Erro de rede ao salvar avatar.';
+                return false;
+              }
+            };
+            if (!requireAuthenticatedUser(doSave, 'Faça login ou registre-se para salvar seu Avatar e Garagem no banco de dados.')) {
+              return false;
+            }
+            return doSave();
+          }
+        });
+      };
+      mountInvStudio();
+      onAuthChange(user => {
+        const em = (user && user.email) || '';
+        const sig = JSON.stringify((user && user.avatarConfig) || null);
+        if (user && user.avatarConfig) {
+          window.WotanParallaxStudio.setUserAvatarConfig(user.avatarConfig);
+        }
+        if (em !== lastInvEmail || sig !== lastInvSig) {
+          lastInvEmail = em;
+          lastInvSig = sig;
+          mountInvStudio();
+        }
+      });
+    }
   }
 
   function render404Page(appEl) {
@@ -3538,6 +3926,7 @@
     else if (pageType === 'magazines') renderMagazinesPage(appEl);
     else if (pageType === 'bvtv') renderBvtvPage(appEl);
     else if (pageType === 'socials') renderSocialsPage(appEl);
+    else if (pageType === 'profile') renderProfilePage(appEl);
     else if (pageType === 'inventory') renderInventoryPage(appEl);
     else if (pageType === '404') render404Page(appEl);
     else {
