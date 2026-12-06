@@ -1022,13 +1022,13 @@
           <a class="codex-tile" href="${root}infamous-bayview/">
             <span class="codex-tile-kicker">CODEX // BAYVIEW</span>
             <h3 class="codex-tile-title">THE INFAMOUS BOOK OF BAYVIEW</h3>
-            <p class="codex-tile-sub">Midnight highway pacts, legends &amp; GOAT CUP - BAYVIEW hall of infamy.</p>
+            <p class="codex-tile-sub">Highway pacts, street legends &amp; GOAT CUP - BAYVIEW hall of infamy.</p>
             <span class="codex-tile-cta">OPEN BAYVIEW BOOK &gt;&gt;&gt;</span>
           </a>
           <a class="codex-tile" href="${root}infamous-rockport/">
             <span class="codex-tile-kicker">CODEX // ROCKPORT</span>
             <h3 class="codex-tile-title">THE INFAMOUS BOOK OF ROCKPORT</h3>
-            <p class="codex-tile-sub">Blacklist bounties, tollbooth runs &amp; GOAT CUP - ROCKPORT chronicles.</p>
+            <p class="codex-tile-sub">Tollbooth runs, street bounties &amp; GOAT CUP - ROCKPORT chronicles.</p>
             <span class="codex-tile-cta">OPEN ROCKPORT BOOK &gt;&gt;&gt;</span>
           </a>
           <a class="codex-tile codex-tile-cash" href="${root}standings/">
@@ -1242,7 +1242,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206l';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206m';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1254,7 +1254,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206l';
+    s.src = root + 'js/magazines_studio.js?v=20261206m';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -1569,7 +1569,7 @@
       bayview: {
         kicker: 'SUBPAGE // STREET CODEX',
         title: 'THE INFAMOUS BOOK OF BAYVIEW',
-        sub: 'Midnight highway pacts, legends & GOAT CUP BV hall of infamy.',
+        sub: 'Highway pacts, street legends & GOAT CUP BV hall of infamy.',
         cta: 'OPEN BAYVIEW BOOK >>>',
         href: linkBase + 'infamous-bayview/',
         cash: false
@@ -1577,7 +1577,7 @@
       mw: {
         kicker: 'SUBPAGE // STREET CODEX',
         title: 'THE INFAMOUS BOOK OF ROCKPORT',
-        sub: 'Blacklist bounties, tollbooth runs & GOAT CUP RP chronicles.',
+        sub: 'Tollbooth runs, street bounties & GOAT CUP RP chronicles.',
         cta: 'OPEN ROCKPORT BOOK >>>',
         href: linkBase + 'infamous-rockport/',
         cash: false
@@ -2575,7 +2575,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206l';
+    s.src = root + 'js/app_vault.js?v=20261206m';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;

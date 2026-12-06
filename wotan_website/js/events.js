@@ -176,7 +176,7 @@ window.WOTAN_CONFIG = {
       title: 'THE INFAMOUS BOOK OF BAYVIEW',
       accentWord: 'BAYVIEW',
       kicker: 'GOAT CUP - BAYVIEW • OFFICIAL CHRONICLE & HALL OF INFAMY',
-      description: 'Every midnight highway run, pink-slip standoff, and undisputed #GOAT record carved into the streets of Bayview.',
+      description: 'Every highway run, pink-slip standoff, and undisputed #GOAT record carved into the streets of Bayview.',
       headerArt: 'assets/header_bayview.jpg',
       logo: 'assets/logo_bayview.jpg',
       eventKey: 'bayview',
@@ -193,7 +193,7 @@ window.WOTAN_CONFIG = {
           vehicle: 'OPEN TIER // STREET CLASS',
           recordStat: '250,000 COIN PURSE',
           title: 'I. THE BRIDGE DISTRICT PACTS',
-          story: 'Bayview runs start after midnight when traffic thins along the Beacon Hill and Coal Harbor expressways. In GOAT CUP - BAYVIEW elimination heats, hesitation at the merge means sitting out until the next bracket.'
+          story: 'Bayview runs ignite when traffic thins along the Beacon Hill and Coal Harbor expressways. In GOAT CUP - BAYVIEW elimination heats, hesitation at the merge means sitting out until the next bracket.'
         },
         {
           entryId: 'seed-bv-2',
@@ -220,10 +220,10 @@ window.WOTAN_CONFIG = {
     rockport: {
       key: 'rockport',
       navKey: 'infamous-rockport',
-      badge: 'ROCKPORT BLACKLIST // STREET CODEX',
+      badge: 'ROCKPORT ARCHIVES // STREET CODEX',
       title: 'THE INFAMOUS BOOK OF ROCKPORT',
       accentWord: 'ROCKPORT',
-      kicker: 'GOAT CUP - ROCKPORT • BLACKLIST CHRONICLES & BOUNTY LEDGER',
+      kicker: 'GOAT CUP - ROCKPORT • STREET CHRONICLES & BOUNTY LEDGER',
       description: 'Tollbooth sprints, Rosewood perimeter runs, and the drivers ruthless enough to survive Rockport elimination brackets.',
       headerArt: 'assets/header_mw.jpg',
       logo: 'assets/logo_mw.jpg',
@@ -238,7 +238,7 @@ window.WOTAN_CONFIG = {
           chapterNum: 1,
           season: 'CODEX RULEBOOK',
           driverNick: 'ROCKPORT RACE CONTROL',
-          vehicle: 'OPEN TIER // BLACKLIST SPEC',
+          vehicle: 'OPEN TIER // STREET CLASS',
           recordStat: '250,000 COIN PURSE',
           title: 'I. ROSEWOOD TO CAMDEN BEACH',
           story: 'Across Rockport, raw straight-line pull means nothing if you lose exit speed through Camden industrial chicanes. GOAT CUP - ROCKPORT brackets pit direct rivals head-to-head until only one machine stands.'
@@ -251,7 +251,7 @@ window.WOTAN_CONFIG = {
           vehicle: 'MAZDA RX-7 / MITSUBISHI LANCER EVO VIII',
           recordStat: '1x DVD + 1x MAG COVER',
           title: 'II. TOLLBOOTH DISCIPLINE',
-          story: 'Every tenth of a second gained cleanly through Rockport highway sectors separates Blacklist contenders from bracket casualties. Jump starts, corner-cutting, or unsanctioned blocking carry automatic DQ.'
+          story: 'Every tenth of a second gained cleanly through Rockport highway sectors separates finalists from bracket casualties. Jump starts, corner-cutting, or unsanctioned blocking carry automatic DQ.'
         },
         {
           entryId: 'seed-rp-3',
@@ -260,7 +260,7 @@ window.WOTAN_CONFIG = {
           driverNick: 'ROCKPORT MOST WANTED',
           vehicle: 'ALL REGISTERED CHASSIS',
           recordStat: '#GOAT CREW TAG',
-          title: 'III. BLACKLIST INSCRIPTION',
+          title: 'III. ROCKPORT INSCRIPTION',
           story: 'Victors of GOAT CUP - ROCKPORT carve their nickname, machine, and season record into these pages for permanent preservation inside the Wotan Street Series vault.'
         }
       ]
