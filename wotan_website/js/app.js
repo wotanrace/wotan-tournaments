@@ -1018,52 +1018,41 @@
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <section class="portal-grid">${cards}</section>
-        <section class="portal-codex-strip" aria-label="League Standings and Infamous Books">
-          <a class="codex-tile" href="${root}infamous-bayview/">
-            <span class="codex-tile-kicker">CODEX // BAYVIEW</span>
-            <h3 class="codex-tile-title">THE INFAMOUS BOOK OF BAYVIEW</h3>
-            <p class="codex-tile-sub">Highway pacts, street legends &amp; GOAT CUP - BAYVIEW hall of infamy.</p>
-            <span class="codex-tile-cta">OPEN BAYVIEW BOOK &gt;&gt;&gt;</span>
-          </a>
-          <a class="codex-tile" href="${root}infamous-rockport/">
-            <span class="codex-tile-kicker">CODEX // ROCKPORT</span>
-            <h3 class="codex-tile-title">THE INFAMOUS BOOK OF ROCKPORT</h3>
-            <p class="codex-tile-sub">Tollbooth runs, street bounties &amp; GOAT CUP - ROCKPORT chronicles.</p>
-            <span class="codex-tile-cta">OPEN ROCKPORT BOOK &gt;&gt;&gt;</span>
-          </a>
-          <a class="codex-tile codex-tile-cash" href="${root}standings/">
-            <span class="codex-tile-kicker">POINTS // KHAN ROUNDS</span>
-            <h3 class="codex-tile-title">KHANDESTINE LEAGUE STANDINGS</h3>
-            <p class="codex-tile-sub">Official race points table, Khan locations &amp; race round breakdown.</p>
-            <span class="codex-tile-cta">VIEW POINTS TABLE &gt;&gt;&gt;</span>
-          </a>
-        </section>
-
         <section class="portal-hub-strip" aria-label="Series Sections">
           <a class="hub-tile" href="${root}dvds/">
-            <span class="hub-tile-kicker">ARCHIVE // HALL OF FAME</span>
-            <span class="hub-tile-title">DVD COVERS &gt;&gt;&gt;</span>
-            <span class="hub-tile-sub">Championship edition DVD releases &amp; #GOAT winners.</span>
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </span>
+            <span class="hub-tile-title">DVD COVERS</span>
+            <span class="hub-tile-sub">Championship edition DVD archive</span>
           </a>
           <a class="hub-tile" href="${root}magazines/">
-            <span class="hub-tile-kicker">PRINT // STREET ZINE</span>
-            <span class="hub-tile-title">MAGAZINES &gt;&gt;&gt;</span>
-            <span class="hub-tile-sub">Featured tuner covers &amp; Infamous Book of the Streets.</span>
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
+            </span>
+            <span class="hub-tile-title">MAGAZINES</span>
+            <span class="hub-tile-sub">Interactive 3D street magazines</span>
           </a>
           <a class="hub-tile" href="${root}bvtv/">
-            <span class="hub-tile-kicker">BROADCAST // TWITCH EMBED</span>
-            <span class="hub-tile-title">BVTV LIVE &gt;&gt;&gt;</span>
-            <span class="hub-tile-sub">Watch @wotan_race live heats &amp; chat directly inside the site.</span>
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><polygon points="10 9.5 15.5 12.5 10 15.5 10 9.5" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="hub-tile-title">BVTV LIVE</span>
+            <span class="hub-tile-sub">Watch live race broadcasts</span>
           </a>
           <a class="hub-tile" href="${root}socials/">
-            <span class="hub-tile-kicker">OFFICIAL CHANNELS // @wotan_race</span>
-            <span class="hub-tile-title">SOCIALS &gt;&gt;&gt;</span>
-            <span class="hub-tile-sub">YouTube, Twitch, TikTok, Instagram &amp; Discord HQ.</span>
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+            </span>
+            <span class="hub-tile-title">SOCIALS</span>
+            <span class="hub-tile-sub">Official channels and Discord</span>
           </a>
           <a class="hub-tile" href="${root}inventory/">
-            <span class="hub-tile-kicker">VAULT // LOJA FANTASMA</span>
-            <span class="hub-tile-title">INVENTORY &gt;&gt;&gt;</span>
-            <span class="hub-tile-sub">Driver Elo Vault, Garage Inventory &amp; 3 Mystery Shop drops.</span>
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.2 8.2L12 13l8.8-4.8"/><path d="M12 22V13"/></svg>
+            </span>
+            <span class="hub-tile-title">INVENTORY</span>
+            <span class="hub-tile-sub">Driver vault and drops</span>
           </a>
         </section>
         ${renderFooter(root)}
@@ -1242,7 +1231,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206m';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206n';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1254,7 +1243,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206m';
+    s.src = root + 'js/magazines_studio.js?v=20261206n';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -2223,7 +2212,7 @@
               <div class="hero-badge"><span class="dot"></span><span>KHANDESTINE LEAGUE // OFFICIAL POINTS TABLE</span></div>
               <h1 class="hero-title">LEAGUE <span class="accent">STANDINGS</span></h1>
               <div class="hero-kicker">POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN</div>
-              <p class="hero-sub">Season prize: <span class="cash-glow">$100 USD CASH</span> + SOLO KHAN CREW TAG. Track every Khan race round, participant count, and driver point total.</p>
+              <p class="hero-sub">Season prize: <span class="cash-glow">$100 USD CASH</span> + DVD + MAG. Track every Khan race round, participant count, and driver point total.</p>
             </div>
           </div>
         </header>
@@ -2575,7 +2564,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206m';
+    s.src = root + 'js/app_vault.js?v=20261206n';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;
