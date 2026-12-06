@@ -1,9 +1,13 @@
 {
-  "0": "Parallax Renderer & Visual Assets",
-  "1": "HTML Routes & Stylesheets",
+  "0": "Parallax Studio & Pilot Avatar Popups",
+  "1": "Race Registration, Standings & App UI",
   "2": "Apps Script API & Sheets DB",
-  "3": "Vault Auth, Community & UI Helpers",
-  "4": "Owner Admin Console & CMS",
+  "3": "Vault Auth, Community & Admin CMS",
+  "4": "HTML Routes & Static Assets",
   "5": "NFSU2 Car Sprite Manifest",
-  "6": "Image Zoom Lightbox"
+  "6": "Image Zoom Lightbox",
+  "7": "Caveman Mode Skill",
+  "8": "Caveman Ultra Skill",
+  "9": "Wotan Project GEMINI Rules",
+  "10": "Repository Documentation"
 }
