@@ -205,7 +205,6 @@
     const hasPhoto = Boolean(user.avatarUrl);
     const isProfilePage = document.body.dataset.page === 'profile';
     slot.innerHTML = `
-      <button type="button" id="navLogoutBtn" class="nav-login-btn nav-logout-btn" title="Sign out">LOGOUT</button>
       <a class="nav-profile-dot ${isProfilePage ? 'active' : ''}" href="${profileHref}" aria-label="Open Pilot Profile (${escapeHtml(nick)})" title="${escapeHtml(nick)} — Perfil">
         ${hasPhoto ? `<img class="nav-profile-dot-img" src="${escapeHtml(user.avatarUrl)}" alt="${escapeHtml(nick)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
         <svg class="nav-profile-dot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -213,6 +212,7 @@
           <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
         </svg>
       </a>
+      <button type="button" id="navLogoutBtn" class="nav-login-btn nav-logout-btn" title="Sign out">LOGOUT</button>
     `;
     const outBtn = document.getElementById('navLogoutBtn');
     if (outBtn) {
