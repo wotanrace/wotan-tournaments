@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/style.css?v=20261206c">
+  <link rel="stylesheet" href="../../css/style.css?v=20261206g">
 </head>
 <body>
   <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
@@ -26,7 +26,7 @@
       </div>
     </section>
   </main>
-  <script src="../../js/events.js?v=20261206c"></script>
+  <script src="../../js/events.js?v=20261206g"></script>
   <script>
     (async function () {
       const statusEl = document.getElementById('cbStatus');
@@ -38,6 +38,26 @@
       const errParam = params.get('error');
       const code = params.get('code') || '';
       const state = params.get('state') || '';
+      const OAUTH_PENDING_KEY = 'wotan_oauth_pending_state_v1';
+
+      function consumePendingOAuthState(incomingState) {
+        const sources = [];
+        try { sources.push(localStorage.getItem(OAUTH_PENDING_KEY)); } catch (e) {}
+        try { sources.push(sessionStorage.getItem(OAUTH_PENDING_KEY)); } catch (e) {}
+        try { localStorage.removeItem(OAUTH_PENDING_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(OAUTH_PENDING_KEY); } catch (e) {}
+        const now = Date.now();
+        for (const raw of sources) {
+          if (!raw) continue;
+          try {
+            const obj = JSON.parse(raw);
+            if (obj && obj.state === incomingState && (now - Number(obj.ts || 0)) < 600000) {
+              return true;
+            }
+          } catch (e) {}
+        }
+        return false;
+      }
 
       function finishWithPayload(payload) {
         if (payload && payload.ok && payload.sessionToken && payload.user) {
@@ -82,6 +102,10 @@
       }
       if (!code || !state) {
         finishWithPayload({ ok: false, error: 'Missing OAuth authorization code or state.' });
+        return;
+      }
+      if (!consumePendingOAuthState(state)) {
+        finishWithPayload({ ok: false, error: 'OAuth state mismatch or expired login request. Start sign-in again from wotanrace.org.' });
         return;
       }
 
