@@ -53,6 +53,8 @@ input {
 
 /* Top Navigation Bar */
 .top-nav {
+  position: relative;
+  z-index: 120;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -141,6 +143,89 @@ input {
   border-radius: 50%;
   background: var(--red-glow);
   box-shadow: 0 0 8px var(--red-glow);
+}
+
+/* Unified GOAT CUP Selector Dropdown */
+.nav-cup-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-cup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.nav-cup-caret {
+  font-size: 0.62rem;
+  line-height: 1;
+  transition: transform 0.16s ease;
+}
+
+.nav-cup-dropdown.open .nav-cup-caret {
+  transform: rotate(180deg);
+}
+
+.nav-cup-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #0d0d13;
+  border: 1px solid rgba(225, 6, 0, 0.48);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85), 0 0 18px rgba(225, 6, 0, 0.18);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 300;
+}
+
+.nav-cup-dropdown.open .nav-cup-menu {
+  display: flex;
+}
+
+.nav-cup-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.nav-cup-option:hover,
+.nav-cup-option.active {
+  background: rgba(225, 6, 0, 0.16);
+  border-color: var(--red);
+  transform: translateX(2px);
+}
+
+.nav-cup-opt-title {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--white);
+}
+
+.nav-cup-opt-sub {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.nav-cup-option.active .nav-cup-opt-sub,
+.nav-cup-option:hover .nav-cup-opt-sub {
+  color: #f3b5b5;
 }
 
 /* Header Visible LOGIN / Pilot Profile Slot */
@@ -3303,10 +3388,8 @@ input {
     order: 3;
     width: 100%;
     justify-content: flex-start;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 4px;
+    overflow: visible;
+    padding-bottom: 2px;
   }
 
   .nav-links::-webkit-scrollbar {
