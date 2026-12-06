@@ -198,20 +198,21 @@
       return;
     }
 
-    const invCount = Array.isArray(user.inventory) ? user.inventory.length : 0;
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
     const profileHref = linkBase + 'profile/';
-    const adminBtnHtml = isOwnerAdmin(user)
-      ? `<a class="nav-admin-pill ${document.body.dataset.page === 'admin' ? 'active' : ''}" href="${linkBase}admin/" title="Owner Race & Book Admin Console">ADMIN</a>`
-      : '';
+    const nick = getDisplayNick(user);
+    const hasPhoto = Boolean(user.avatarUrl);
+    const isProfilePage = document.body.dataset.page === 'profile';
     slot.innerHTML = `
-      ${adminBtnHtml}
-      <a class="nav-user-pill" href="${profileHref}" title="Open Pilot Profile & Avatar (${invCount} items)">
-        ${renderEloBadge(user.eloRank || 'ROOKIE')}
-        <span class="nav-user-nick">${escapeHtml(getDisplayNick(user))}</span>
+      <button type="button" id="navLogoutBtn" class="nav-login-btn nav-logout-btn" title="Sign out">LOGOUT</button>
+      <a class="nav-profile-dot ${isProfilePage ? 'active' : ''}" href="${profileHref}" aria-label="Open Pilot Profile (${escapeHtml(nick)})" title="${escapeHtml(nick)} — Perfil">
+        ${hasPhoto ? `<img class="nav-profile-dot-img" src="${escapeHtml(user.avatarUrl)}" alt="${escapeHtml(nick)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+        <svg class="nav-profile-dot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="4"></circle>
+          <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+        </svg>
       </a>
-      <button type="button" id="navLogoutBtn" class="nav-logout-mini" title="Sign out">EXIT</button>
     `;
     const outBtn = document.getElementById('navLogoutBtn');
     if (outBtn) {
@@ -637,19 +638,22 @@
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
     const homeHref = getHomeHref(root);
+    const effectiveKey = activeKey === 'standings'
+      ? 'league2027'
+      : activeKey === 'infamous-bayview'
+        ? 'bayview'
+        : activeKey === 'infamous-rockport'
+          ? 'mw'
+          : activeKey;
     const items = [
       { key: 'home', label: 'PORTAL', href: homeHref },
-      { key: 'bayview', label: 'GOAT CUP - BAYVIEW', href: linkBase + 'register/race/bayview/' },
-      { key: 'mw', label: 'GOAT CUP - ROCKPORT', href: linkBase + 'register/race/rockport/' },
+      { key: 'bayview', label: 'GOAT CUP BV', href: linkBase + 'register/race/bayview/' },
+      { key: 'mw', label: 'GOAT CUP RP', href: linkBase + 'register/race/rockport/' },
       { key: 'league2027', label: 'KHANDESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
-      { key: 'standings', label: 'STANDINGS', href: linkBase + 'standings/' },
-      { key: 'infamous-bayview', label: 'BOOK BAYVIEW', href: linkBase + 'infamous-bayview/' },
-      { key: 'infamous-rockport', label: 'BOOK ROCKPORT', href: linkBase + 'infamous-rockport/' },
-      { key: 'dvds', label: 'DVDs', href: linkBase + 'dvds/' },
-      { key: 'magazines', label: 'MAGS', href: linkBase + 'magazines/' },
-      { key: 'bvtv', label: 'BVTV LIVE', href: linkBase + 'bvtv/', live: true },
-      { key: 'socials', label: 'LINKS', href: linkBase + 'socials/' },
-      { key: 'inventory', label: 'INVENTORY', href: linkBase + 'inventory/' }
+      { key: 'dvds', label: 'DVD', href: linkBase + 'dvds/' },
+      { key: 'magazines', label: 'MAG', href: linkBase + 'magazines/' },
+      { key: 'bvtv', label: 'LIVE', href: linkBase + 'bvtv/', live: true },
+      { key: 'socials', label: 'LINKS', href: linkBase + 'socials/' }
     ];
     return `
       <nav class="top-nav" aria-label="Primary Navigation">
@@ -658,7 +662,7 @@
         </a>
         <div class="nav-links">
           ${items.map(i => `
-            <a class="nav-pill ${i.live ? 'live-pill' : ''} ${activeKey === i.key ? 'active' : ''}" href="${i.href}">
+            <a class="nav-pill ${i.live ? 'live-pill' : ''} ${effectiveKey === i.key ? 'active' : ''}" href="${i.href}">
               ${i.live ? '<span class="live-indicator"></span>' : ''}${i.label}
             </a>
           `).join('')}
@@ -1186,7 +1190,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206h';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206i';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1198,7 +1202,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206h';
+    s.src = root + 'js/magazines_studio.js?v=20261206i';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -1507,6 +1511,45 @@
     const ev = cfg.EVENTS[eventKey];
     if (!ev) return renderHome(appEl);
     const root = getRootPrefix();
+    const isHttp = window.location.protocol.startsWith('http');
+    const linkBase = isHttp ? '/' : root;
+    const cupSubpageMap = {
+      bayview: {
+        kicker: 'SUBPAGE // STREET CODEX',
+        title: 'THE INFAMOUS BOOK OF BAYVIEW',
+        sub: 'Midnight highway pacts, legends & GOAT CUP BV hall of infamy.',
+        cta: 'OPEN BAYVIEW BOOK >>>',
+        href: linkBase + 'infamous-bayview/',
+        cash: false
+      },
+      mw: {
+        kicker: 'SUBPAGE // STREET CODEX',
+        title: 'THE INFAMOUS BOOK OF ROCKPORT',
+        sub: 'Blacklist bounties, tollbooth runs & GOAT CUP RP chronicles.',
+        cta: 'OPEN ROCKPORT BOOK >>>',
+        href: linkBase + 'infamous-rockport/',
+        cash: false
+      },
+      league2027: {
+        kicker: 'SUBPAGE // OFFICIAL POINTS TABLE',
+        title: 'KHANDESTINE LEAGUE STANDINGS',
+        sub: 'Points classification, Khan race rounds & registered roster telemetry.',
+        cta: 'OPEN LEAGUE STANDINGS >>>',
+        href: linkBase + 'standings/',
+        cash: true
+      }
+    };
+    const cupSub = cupSubpageMap[eventKey] || null;
+    const cupSubHtml = cupSub ? `
+      <a class="cup-subpage-bar ${cupSub.cash ? 'is-cash' : ''}" href="${cupSub.href}">
+        <div class="cup-subpage-copy">
+          <span class="codex-tile-kicker">${cupSub.kicker}</span>
+          <strong class="cup-subpage-title">${cupSub.title}</strong>
+          <span class="cup-subpage-sub">${cupSub.sub}</span>
+        </div>
+        <span class="cup-subpage-cta">${cupSub.cta}</span>
+      </a>
+    ` : '';
 
     appEl.innerHTML = `
       <div class="page-shell">
@@ -1527,6 +1570,7 @@
         </header>
 
         <div class="checkered-strip" aria-hidden="true"></div>
+        ${cupSubHtml}
 
         <main class="cockpit-grid">
           <section class="hud-card" aria-label="Driver Registration Form">
@@ -2479,7 +2523,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206h';
+    s.src = root + 'js/app_vault.js?v=20261206i';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;

@@ -999,7 +999,7 @@
               const lnk = document.createElement('link');
               lnk.id = cssId;
               lnk.rel = 'stylesheet';
-              lnk.href = root + 'css/magazines_studio.css?v=20261206h';
+              lnk.href = root + 'css/magazines_studio.css?v=20261206i';
               document.head.appendChild(lnk);
             }
             const mountMag = () => {
@@ -1011,7 +1011,7 @@
             };
             if (!mountMag()) {
               const s = document.createElement('script');
-              s.src = root + 'js/magazines_studio.js?v=20261206h';
+              s.src = root + 'js/magazines_studio.js?v=20261206i';
               s.onload = mountMag;
               document.head.appendChild(s);
             }
@@ -1053,7 +1053,10 @@
           <div class="admin-tabs" role="tablist" style="margin-top:16px;">
             <button type="button" class="admin-tab-btn" data-prof-tab="info">01 // PERFIL</button>
             <button type="button" class="admin-tab-btn" data-prof-tab="avatar">02 // AVATAR &amp; GARAGEM</button>
-            <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}inventory/">VER LOJA FANTASMA &amp; INVENTÁRIO &gt;&gt;&gt;</a>
+            <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="profAdminLinkWrap"></span>
+              <a class="admin-action-btn" href="${linkBase}inventory/">VER LOJA FANTASMA &amp; INVENTÁRIO &gt;&gt;&gt;</a>
+            </div>
           </div>
 
           <main id="profileTabBody" style="margin-top:14px;"></main>
@@ -1261,12 +1264,21 @@
         });
       });
 
+      function updateProfileAdminShortcut() {
+        const wrap = document.getElementById('profAdminLinkWrap');
+        if (!wrap || !document.body.contains(wrap)) return;
+        wrap.innerHTML = isOwnerAdmin(vaultState.user)
+          ? `<a class="admin-action-btn" href="${linkBase}admin/">PAINEL ADMIN &gt;&gt;&gt;</a>`
+          : '';
+      }
+
       onAuthChange(user => {
         const em = (user && user.email) || '';
         const sig = JSON.stringify((user && user.avatarConfig) || null);
         if (user && user.avatarConfig && window.WotanParallaxStudio) {
           window.WotanParallaxStudio.setUserAvatarConfig(user.avatarConfig);
         }
+        updateProfileAdminShortcut();
         if (activeProfTab === 'info' || em !== lastProfEmail || sig !== lastProfSig) {
           lastProfEmail = em;
           lastProfSig = sig;
@@ -1275,6 +1287,7 @@
       });
 
       renderHeaderAuthSlot();
+      updateProfileAdminShortcut();
       renderProfileTabView();
     }
 
