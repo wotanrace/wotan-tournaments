@@ -171,6 +171,12 @@
     return 'SET NICKNAME';
   }
 
+  const OWNER_ADMIN_EMAIL = 'wotanrace@gmail.com';
+  function isOwnerAdmin(user) {
+    if (!user) return false;
+    return Boolean(user.isAdmin || String(user.email || '').trim().toLowerCase() === OWNER_ADMIN_EMAIL);
+  }
+
   function renderHeaderAuthSlot() {
     const slot = document.getElementById('navAuthSlot');
     if (!slot) return;
@@ -186,8 +192,14 @@
     }
 
     const invCount = Array.isArray(user.inventory) ? user.inventory.length : 0;
-    const invHref = window.location.protocol.startsWith('http') ? '/inventory/' : (root + 'inventory/');
+    const isHttp = window.location.protocol.startsWith('http');
+    const linkBase = isHttp ? '/' : root;
+    const invHref = linkBase + 'inventory/';
+    const adminBtnHtml = isOwnerAdmin(user)
+      ? `<a class="nav-admin-pill ${document.body.dataset.page === 'admin' ? 'active' : ''}" href="${linkBase}admin/" title="Owner Race & Book Admin Console">ADMIN</a>`
+      : '';
     slot.innerHTML = `
+      ${adminBtnHtml}
       <a class="nav-user-pill" href="${invHref}" title="Open Pilot Inventory (${invCount} items)">
         ${renderEloBadge(user.eloRank || 'ROOKIE')}
         <span class="nav-user-nick">${escapeHtml(getDisplayNick(user))}</span>
@@ -605,6 +617,9 @@
       { key: 'bayview', label: 'GOAT CUP - BAYVIEW', href: linkBase + 'register/race/bayview/' },
       { key: 'mw', label: 'GOAT CUP - ROCKPORT', href: linkBase + 'register/race/rockport/' },
       { key: 'league2027', label: 'KHANDESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
+      { key: 'standings', label: 'STANDINGS', href: linkBase + 'standings/' },
+      { key: 'infamous-bayview', label: 'BOOK BAYVIEW', href: linkBase + 'infamous-bayview/' },
+      { key: 'infamous-rockport', label: 'BOOK ROCKPORT', href: linkBase + 'infamous-rockport/' },
       { key: 'dvds', label: 'DVDs', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAGS', href: linkBase + 'magazines/' },
       { key: 'bvtv', label: 'BVTV LIVE', href: linkBase + 'bvtv/', live: true },
@@ -898,7 +913,6 @@
         <div class="portal-card-body">
           <h2 class="portal-card-title">${escapeHtml(ev.name)}</h2>
           <p class="portal-card-prize">${renderPrizeHeadline(ev)}</p>
-          <p class="portal-card-sub">${escapeHtml(ev.subtitle || '')}</p>
           <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
         </div>
       </a>
@@ -923,6 +937,27 @@
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <section class="portal-grid">${cards}</section>
+        <section class="portal-codex-strip" aria-label="League Standings and Infamous Books">
+          <a class="codex-tile" href="${root}infamous-bayview/">
+            <span class="codex-tile-kicker">CODEX // BAYVIEW</span>
+            <h3 class="codex-tile-title">THE INFAMOUS BOOK OF BAYVIEW</h3>
+            <p class="codex-tile-sub">Midnight highway pacts, legends &amp; GOAT CUP - BAYVIEW hall of infamy.</p>
+            <span class="codex-tile-cta">OPEN BAYVIEW BOOK &gt;&gt;&gt;</span>
+          </a>
+          <a class="codex-tile" href="${root}infamous-rockport/">
+            <span class="codex-tile-kicker">CODEX // ROCKPORT</span>
+            <h3 class="codex-tile-title">THE INFAMOUS BOOK OF ROCKPORT</h3>
+            <p class="codex-tile-sub">Blacklist bounties, tollbooth runs &amp; GOAT CUP - ROCKPORT chronicles.</p>
+            <span class="codex-tile-cta">OPEN ROCKPORT BOOK &gt;&gt;&gt;</span>
+          </a>
+          <a class="codex-tile codex-tile-cash" href="${root}standings/">
+            <span class="codex-tile-kicker">POINTS // KHAN ROUNDS</span>
+            <h3 class="codex-tile-title">KHANDESTINE LEAGUE STANDINGS</h3>
+            <p class="codex-tile-sub">Official race points table, Khan locations &amp; race round breakdown.</p>
+            <span class="codex-tile-cta">VIEW POINTS TABLE &gt;&gt;&gt;</span>
+          </a>
+        </section>
+
         <section class="portal-hub-strip" aria-label="Series Sections">
           <a class="hub-tile" href="${root}dvds/">
             <span class="hub-tile-kicker">ARCHIVE // HALL OF FAME</span>
@@ -1830,6 +1865,1423 @@
     loadLiveRoster();
   }
 
+  async function fetchLeagueData() {
+    const apiUrl = getApiUrl();
+    const empty = {
+      ok: false,
+      legacyBackend: false,
+      rounds: [],
+      results: [],
+      standings: [],
+      summary: { totalRounds: 0, completedRounds: 0, liveRounds: 0, peakParticipants: 0, rankedDrivers: 0 }
+    };
+    if (!apiUrl) return empty;
+    try {
+      const res = await fetch(apiUrl + '?action=leagueData');
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.rounds) || !Array.isArray(data.standings)) {
+        return { ...empty, legacyBackend: Boolean(data && data.ok && data.event !== undefined) };
+      }
+      return data;
+    } catch (e) {
+      return empty;
+    }
+  }
+
+  async function fetchInfamousBook(bookKey) {
+    const apiUrl = getApiUrl();
+    const empty = { ok: false, legacyBackend: false, book: bookKey, entries: [] };
+    if (!apiUrl) return empty;
+    try {
+      const res = await fetch(apiUrl + '?action=infamousBook&book=' + encodeURIComponent(bookKey || 'all'));
+      const data = await res.json();
+      if (!data || !data.ok || data.book === undefined || !Array.isArray(data.entries)) {
+        return { ...empty, legacyBackend: Boolean(data && data.ok && data.event !== undefined) };
+      }
+      return data;
+    } catch (e) {
+      return empty;
+    }
+  }
+
+  async function fetchEventRosterList(eventKey) {
+    const apiUrl = getApiUrl();
+    if (!apiUrl) return { ok: false, entries: [] };
+    try {
+      const res = await fetch(apiUrl + '?event=' + encodeURIComponent(eventKey));
+      return await res.json();
+    } catch (e) {
+      return { ok: false, entries: [] };
+    }
+  }
+
+  function renderInfamousBookPage(appEl, bookKey) {
+    const book = (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS[bookKey]) || (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS.bayview);
+    if (!book) {
+      render404Page(appEl);
+      return;
+    }
+    const root = getRootPrefix();
+    const isHttp = window.location.protocol.startsWith('http');
+    const linkBase = isHttp ? '/' : root;
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav(book.navKey, root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}${book.headerArt}')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}${book.logo}" alt="${escapeHtml(book.title)} Logo">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(book.badge)}</span></div>
+              <h1 class="hero-title">${escapeHtml(book.title)}</h1>
+              <div class="hero-kicker">${escapeHtml(book.kicker)}</div>
+              <p class="hero-sub">${escapeHtml(book.description)}</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="checkered-strip" aria-hidden="true"></div>
+
+        <section class="stats-strip" aria-label="Book Metrics">
+          <div class="stat-pill">
+            <span class="stat-label">CHAPTERS</span>
+            <span class="stat-val" id="bookStatChapters">--</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">LIVE LOGBOOK ENTRIES</span>
+            <span class="stat-val" id="bookStatLive">--</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">CUP STAKES</span>
+            <span class="stat-val">${escapeHtml(book.prizeSummary)}</span>
+          </div>
+        </section>
+
+        <section class="hud-card" aria-label="Book Search and Actions">
+          <div class="hud-card-header"><span class="hud-header-accent">CODEX //</span> ${escapeHtml(book.title)}</div>
+          <div class="hud-card-body">
+            <div class="book-toolbar">
+              <input id="bookSearchInput" class="pill-input book-search-input" type="search" placeholder="Search chapter title, driver nick, chassis, or record...">
+              <div class="standings-btn-group">
+                <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}${book.eventRoute}">REGISTER FOR ${escapeHtml(book.eventName)} &gt;&gt;&gt;</a>
+                <span id="bookAdminBtnWrap"></span>
+              </div>
+            </div>
+            <div id="bookChaptersGrid" class="book-chapters-grid">
+              <div class="roster-empty">Loading ${escapeHtml(book.title)} entries...</div>
+            </div>
+          </div>
+        </section>
+
+        ${renderCommunitySection('INFAMOUS BOOK WALL — ' + book.title)}
+        ${renderFooter(root)}
+      </div>
+    `;
+    renderHeaderAuthSlot();
+
+    const gridEl = document.getElementById('bookChaptersGrid');
+    const searchEl = document.getElementById('bookSearchInput');
+    const statChaptersEl = document.getElementById('bookStatChapters');
+    const statLiveEl = document.getElementById('bookStatLive');
+    const adminBtnWrap = document.getElementById('bookAdminBtnWrap');
+
+    function updateAdminShortcut() {
+      if (!adminBtnWrap || !document.body.contains(adminBtnWrap)) return;
+      if (isOwnerAdmin(vaultState.user)) {
+        adminBtnWrap.innerHTML = `<a class="admin-action-btn" href="${linkBase}admin/#books-${book.key}">EDIT IN ADMIN &gt;&gt;&gt;</a>`;
+      } else {
+        adminBtnWrap.innerHTML = '';
+      }
+    }
+    updateAdminShortcut();
+    onAuthChange(updateAdminShortcut);
+
+    let combinedChapters = [];
+    function renderChapters() {
+      if (!document.body.contains(gridEl)) return;
+      const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
+      const filtered = !q ? combinedChapters : combinedChapters.filter(ch => {
+        const blob = [ch.title, ch.driverNick, ch.vehicle, ch.recordStat, ch.story, ch.season].join(' ').toLowerCase();
+        return blob.indexOf(q) !== -1;
+      });
+      if (!filtered.length) {
+        gridEl.innerHTML = '<div class="roster-empty">No matching chapters found in this book.</div>';
+        return;
+      }
+      gridEl.innerHTML = filtered.map(ch => `
+        <article class="book-chapter-card ${ch.isLive ? 'is-live-entry' : ''}">
+          <div class="book-chapter-top">
+            <span class="book-chapter-num">${ch.isLive ? 'LIVE LOGBOOK' : 'CODEX'} // CH. ${Number(ch.chapterNum || 1)}</span>
+            <span class="book-chapter-season">${escapeHtml(ch.season || 'SEASON 2027')}</span>
+          </div>
+          <h2 class="book-chapter-title">${escapeHtml(ch.title)}</h2>
+          <div class="book-meta-pills">
+            ${ch.driverNick ? `<span class="book-meta-pill">${escapeHtml(ch.driverNick)}</span>` : ''}
+            ${ch.vehicle ? `<span class="book-meta-pill">${escapeHtml(ch.vehicle)}</span>` : ''}
+            ${ch.recordStat ? `<span class="book-meta-pill record">${escapeHtml(ch.recordStat)}</span>` : ''}
+          </div>
+          <p class="book-chapter-story">${escapeHtml(ch.story)}</p>
+        </article>
+      `).join('');
+    }
+
+    if (searchEl) searchEl.addEventListener('input', renderChapters);
+
+    (async () => {
+      const liveData = await fetchInfamousBook(book.key);
+      const liveEntries = (liveData && Array.isArray(liveData.entries))
+        ? liveData.entries.map(e => ({ ...e, isLive: true }))
+        : [];
+      const liveTitles = new Set(liveEntries.map(e => String(e.title || '').trim().toLowerCase()));
+      const fallback = (book.defaultChapters || [])
+        .filter(d => !liveTitles.has(String(d.title || '').trim().toLowerCase()))
+        .map(d => ({ ...d, isLive: false }));
+
+      combinedChapters = [...liveEntries, ...fallback].sort((a, b) => {
+        if (Boolean(a.isLive) !== Boolean(b.isLive)) return a.isLive ? -1 : 1;
+        return Number(a.chapterNum || 999) - Number(b.chapterNum || 999);
+      });
+
+      if (statChaptersEl && document.body.contains(statChaptersEl)) statChaptersEl.textContent = String(combinedChapters.length);
+      if (statLiveEl && document.body.contains(statLiveEl)) statLiveEl.textContent = String(liveEntries.length);
+      renderChapters();
+    })();
+
+    mountCommunityWidget(book.communityTarget);
+  }
+
+  function renderStandingsPage(appEl) {
+    const ev = cfg.EVENTS && cfg.EVENTS.league2027;
+    const root = getRootPrefix();
+    const isHttp = window.location.protocol.startsWith('http');
+    const linkBase = isHttp ? '/' : root;
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('standings', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}${(ev && ev.headerArt) || 'assets/header_league2027.jpg'}')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}${(ev && ev.logo) || 'assets/logo_league2027.jpg'}" alt="Khandestine League Logo">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>KHANDESTINE LEAGUE // OFFICIAL POINTS TABLE</span></div>
+              <h1 class="hero-title">LEAGUE <span class="accent">STANDINGS</span></h1>
+              <div class="hero-kicker">POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN</div>
+              <p class="hero-sub">Season prize: <span class="cash-glow">$100 USD CASH</span> + SOLO KHAN CREW TAG. Track every Khan race round, participant count, and driver point total.</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="checkered-strip" aria-hidden="true"></div>
+
+        <section class="stats-strip" aria-label="League Telemetry">
+          <div class="stat-pill">
+            <span class="stat-label">TOTAL ROUNDS</span>
+            <span class="stat-val" id="stTotalRounds">--</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">RANKED DRIVERS</span>
+            <span class="stat-val" id="stRankedDrivers">--</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">PEAK PARTICIPANTS / RACE</span>
+            <span class="stat-val" id="stPeakParticipants">--</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">REGISTERED ROSTER</span>
+            <span class="stat-val" id="stRegisteredRoster">--</span>
+          </div>
+        </section>
+
+        <div class="standings-actions-bar">
+          <input id="standingsSearchInput" class="pill-input book-search-input" type="search" placeholder="Filter standings by driver nickname, clan, or car...">
+          <div class="standings-btn-group">
+            <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}register/race/khandestine/">OPEN REGISTRATION &gt;&gt;&gt;</a>
+            <span id="standingsAdminBar"></span>
+          </div>
+        </div>
+
+        <div id="standingsBackendHint"></div>
+
+        <section class="hud-card" aria-label="Overall League Points Table">
+          <div class="hud-card-header"><span class="hud-header-accent">01 //</span> OVERALL SEASON POINTS CLASSIFICATION</div>
+          <div class="hud-card-body">
+            <div class="roster-table-wrap">
+              <table class="roster-table standings-table">
+                <thead>
+                  <tr>
+                    <th>POS</th>
+                    <th>DRIVER</th>
+                    <th>CLAN / CREW</th>
+                    <th>CAR</th>
+                    <th>RACES</th>
+                    <th>W / POD</th>
+                    <th>ROUND BREAKDOWN</th>
+                    <th>BONUS</th>
+                    <th>TOTAL PTS</th>
+                  </tr>
+                </thead>
+                <tbody id="standingsTableBody">
+                  <tr><td colspan="9" class="roster-empty">Loading league points table...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="standingsMobileList" class="roster-cards-mobile"></div>
+          </div>
+        </section>
+
+        <section class="hud-card" style="margin-top:22px;" aria-label="Race Rounds and Khan Locations">
+          <div class="hud-card-header"><span class="hud-header-accent">02 //</span> RACE ROUNDS &amp; KHAN LOCATIONS</div>
+          <div class="hud-card-body">
+            <div id="standingsRoundsGrid" class="rounds-grid">
+              <div class="roster-empty">Loading scheduled and completed race rounds...</div>
+            </div>
+          </div>
+        </section>
+
+        ${renderCommunitySection('LEAGUE STANDINGS CALLOUTS & RIVALRIES')}
+        ${renderFooter(root)}
+      </div>
+    `;
+    renderHeaderAuthSlot();
+
+    const adminBarEl = document.getElementById('standingsAdminBar');
+    const searchEl = document.getElementById('standingsSearchInput');
+    const tbodyEl = document.getElementById('standingsTableBody');
+    const mobileEl = document.getElementById('standingsMobileList');
+    const roundsEl = document.getElementById('standingsRoundsGrid');
+    const hintEl = document.getElementById('standingsBackendHint');
+
+    function updateStandingsAdminBar() {
+      if (!adminBarEl || !document.body.contains(adminBarEl)) return;
+      if (isOwnerAdmin(vaultState.user)) {
+        adminBarEl.innerHTML = `<a class="admin-action-btn" href="${linkBase}admin/">LANÇAR PONTOS &amp; GERENCIAR CORRIDAS (ADMIN) &gt;&gt;&gt;</a>`;
+      } else {
+        adminBarEl.innerHTML = `<a class="nav-pill" href="${linkBase}admin/" title="Restricted to owner account wotanrace@gmail.com">RACE ADMIN LOGIN</a>`;
+      }
+    }
+    updateStandingsAdminBar();
+    onAuthChange(updateStandingsAdminBar);
+
+    let leagueState = { rounds: [], results: [], standings: [], summary: {} };
+
+    function renderStandingsRows() {
+      if (!document.body.contains(tbodyEl)) return;
+      const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
+      const rows = (leagueState.standings || []).filter(s => {
+        if (!q) return true;
+        return [s.driverNick, s.teamOrClan, s.primaryCar].join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (!rows.length) {
+        const msg = (leagueState.standings || []).length
+          ? 'No drivers match your search filter.'
+          : 'No race scores posted yet for Season 2027. Once Admin posts Round 1 results, rankings appear here automatically.';
+        tbodyEl.innerHTML = `<tr><td colspan="9" class="roster-empty">${msg}</td></tr>`;
+        mobileEl.innerHTML = `<div class="roster-empty">${msg}</div>`;
+        return;
+      }
+
+      tbodyEl.innerHTML = rows.map(s => {
+        const rCls = s.rank <= 3 ? ('rank-' + s.rank) : '';
+        const roundsSorted = (leagueState.rounds || []).map(r => {
+          const b = s.roundBreakdown && s.roundBreakdown[r.roundId];
+          if (!b) return '';
+          return `<span class="round-mini-chip" title="${escapeHtml(r.khanLocation + ' (Pos ' + b.position + ')')}">R${Number(r.roundNum)}: ${Number(b.totalPoints)}</span>`;
+        }).filter(Boolean).join('');
+        const bonusLabel = s.bonusPoints > 0 ? ('+' + s.bonusPoints) : String(s.bonusPoints || 0);
+        return `
+          <tr>
+            <td><span class="standings-rank-badge ${rCls}">#${Number(s.rank)}</span></td>
+            <td><strong>${escapeHtml(s.driverNick)}</strong></td>
+            <td>${escapeHtml(s.teamOrClan || 'SOLO')}</td>
+            <td>${escapeHtml(s.primaryCar || '-')}</td>
+            <td>${Number(s.roundsRaced || 0)}</td>
+            <td>${Number(s.wins || 0)}W / ${Number(s.podiums || 0)}P</td>
+            <td><div class="round-chip-list">${roundsSorted || '-'}</div></td>
+            <td>${escapeHtml(bonusLabel)}</td>
+            <td><span class="standings-total-pts">${Number(s.totalPoints || 0)}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileEl.innerHTML = rows.map(s => {
+        const rCls = s.rank <= 3 ? ('rank-' + s.rank) : '';
+        return `
+          <div class="roster-mobile-card">
+            <div class="roster-mobile-head">
+              <span><span class="standings-rank-badge ${rCls}">#${Number(s.rank)}</span> ${escapeHtml(s.driverNick)}</span>
+              <span class="standings-total-pts">${Number(s.totalPoints || 0)} PTS</span>
+            </div>
+            <div class="roster-mobile-grid">
+              <span><strong>Clan</strong>${escapeHtml(s.teamOrClan || 'SOLO')}</span>
+              <span><strong>Record</strong>${Number(s.roundsRaced || 0)} R • ${Number(s.wins || 0)}W / ${Number(s.podiums || 0)}P</span>
+              <span><strong>Machine</strong>${escapeHtml(s.primaryCar || '-')}</span>
+              <span><strong>Bonus</strong>${escapeHtml(s.bonusPoints > 0 ? ('+' + s.bonusPoints) : String(s.bonusPoints || 0))}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRoundsCards() {
+      if (!document.body.contains(roundsEl)) return;
+      const rounds = leagueState.rounds || [];
+      const results = leagueState.results || [];
+      if (!rounds.length) {
+        roundsEl.innerHTML = '<div class="roster-empty">No Khandestine League race rounds configured yet.</div>';
+        return;
+      }
+
+      roundsEl.innerHTML = rounds.map(r => {
+        const roundResults = results
+          .filter(res => res.roundId === r.roundId)
+          .sort((a, b) => (a.position || 999) - (b.position || 999));
+        const resTable = roundResults.length
+          ? `
+            <div class="roster-table-wrap" style="margin-top:6px;">
+              <table class="roster-table">
+                <thead><tr><th>POS</th><th>DRIVER</th><th>CAR</th><th>PTS</th><th>BONUS</th><th>TOTAL</th><th>STATUS</th></tr></thead>
+                <tbody>
+                  ${roundResults.map(rr => `
+                    <tr>
+                      <td>#${Number(rr.position || 0)}</td>
+                      <td><strong>${escapeHtml(rr.driverNick)}</strong>${rr.teamOrClan ? ' <small>(' + escapeHtml(rr.teamOrClan) + ')</small>' : ''}</td>
+                      <td>${escapeHtml(rr.primaryCar || '-')}</td>
+                      <td>${Number(rr.points || 0)}</td>
+                      <td>${Number(rr.bonusPoints || 0)}</td>
+                      <td><strong>${Number(rr.totalPoints || 0)}</strong></td>
+                      <td>${escapeHtml(rr.status || 'FINISHED')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `
+          : '<div class="roster-empty" style="padding:10px;">Results pending publication.</div>';
+
+        return `
+          <article class="round-card">
+            <div class="round-card-head">
+              <div>
+                <div class="codex-tile-kicker">ROUND ${Number(r.roundNum)} // ${escapeHtml(r.season || 'SEASON 2027')}</div>
+                <h3 class="book-chapter-title" style="margin-top:4px;">${escapeHtml(r.title)}</h3>
+              </div>
+              <span class="round-status-pill ${escapeHtml(r.status || 'SCHEDULED')}">${escapeHtml(r.status || 'SCHEDULED')}</span>
+            </div>
+            <div class="round-meta-grid">
+              <div class="round-meta-box">
+                <span class="round-meta-label">LOCATION (KHAN)</span>
+                <strong>${escapeHtml(r.khanLocation || '-')}</strong>
+              </div>
+              <div class="round-meta-box">
+                <span class="round-meta-label">TOTAL PARTICIPANTS</span>
+                <strong>${Number(r.totalParticipants || 0)} Drivers</strong>
+              </div>
+              <div class="round-meta-box">
+                <span class="round-meta-label">DATE / UTC</span>
+                <strong>${escapeHtml(r.raceDate || 'TBA')}</strong>
+              </div>
+              <div class="round-meta-box">
+                <span class="round-meta-label">FORMAT</span>
+                <strong>${escapeHtml(r.format || 'POINTS // KHAN')}</strong>
+              </div>
+            </div>
+            ${r.notes ? `<p class="book-chapter-story" style="font-size:0.82rem;">${escapeHtml(r.notes)}</p>` : ''}
+            ${resTable}
+          </article>
+        `;
+      }).join('');
+    }
+
+    if (searchEl) searchEl.addEventListener('input', renderStandingsRows);
+
+    (async () => {
+      const [lData, rData] = await Promise.all([
+        fetchLeagueData(),
+        fetchEventRosterList('league2027')
+      ]);
+      leagueState = lData;
+
+      const sRounds = document.getElementById('stTotalRounds');
+      const sDrivers = document.getElementById('stRankedDrivers');
+      const sPeak = document.getElementById('stPeakParticipants');
+      const sReg = document.getElementById('stRegisteredRoster');
+      if (sRounds && document.body.contains(sRounds)) sRounds.textContent = String((lData.rounds || []).length);
+      if (sDrivers && document.body.contains(sDrivers)) sDrivers.textContent = String((lData.standings || []).length);
+      if (sPeak && document.body.contains(sPeak)) sPeak.textContent = String((lData.summary && lData.summary.peakParticipants) || 0);
+      if (sReg && document.body.contains(sReg)) sReg.textContent = String((rData && rData.totalDrivers) || (rData && rData.entries && rData.entries.length) || 0);
+
+      if (hintEl && document.body.contains(hintEl) && lData.legacyBackend) {
+        hintEl.innerHTML = `<div class="status-banner show info" style="margin-bottom:14px;">Apps Script Web App v3 update required on Google Apps Script to activate live League Standings sheets (` + OWNER_ADMIN_EMAIL + ` can verify in /admin/).</div>`;
+      }
+
+      renderStandingsRows();
+      renderRoundsCards();
+    })();
+
+    mountCommunityWidget('khandestine-standings');
+  }
+
+  function renderAdminPage(appEl) {
+    const root = getRootPrefix();
+    const isHttp = window.location.protocol.startsWith('http');
+    const linkBase = isHttp ? '/' : root;
+
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('admin', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Admin">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>OWNER RACE CONTROL // ${escapeHtml(OWNER_ADMIN_EMAIL)}</span></div>
+              <h1 class="hero-title">RACE &amp; BOOK <span class="accent">ADMIN</span></h1>
+              <div class="hero-kicker">SISTEMA COMPLETO DE GESTÃO DE CORRIDA • RODADAS • KHAN • PONTUAÇÃO • INFAMOUS BOOKS</div>
+              <p class="hero-sub">Restricted to owner account <strong>${escapeHtml(OWNER_ADMIN_EMAIL)}</strong>. Create League rounds, define Khan locations and participant totals, enter race scores, and edit Bayview/Rockport books.</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <main id="adminWorkspaceRoot"></main>
+        ${renderFooter(root)}
+      </div>
+    `;
+    renderHeaderAuthSlot();
+
+    const wsRoot = document.getElementById('adminWorkspaceRoot');
+    const adminState = {
+      activeTab: window.location.hash.indexOf('#books') === 0 ? 'books' : 'rounds',
+      league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
+      books: { entries: [], legacyBackend: false },
+      roster: [],
+      selectedRoundId: '',
+      scoreRows: [],
+      selectedBookKey: window.location.hash === '#books-rockport' ? 'rockport' : 'bayview',
+      loaded: false,
+      loading: false
+    };
+
+    function bindGateActions() {
+      const gBtn = document.getElementById('admGoogleBtn');
+      const eBtn = document.getElementById('admEmailBtn');
+      const ghBtn = document.getElementById('admGithubBtn');
+      const outBtn = document.getElementById('admLogoutBtn');
+      if (gBtn) gBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with owner account ' + OWNER_ADMIN_EMAIL + '.'); startGoogleSignInFlow(); });
+      if (eBtn) eBtn.addEventListener('click', () => openAuthModal(null, 'Sign in or register owner account ' + OWNER_ADMIN_EMAIL + '.'));
+      if (ghBtn) ghBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in via GitHub linked to ' + OWNER_ADMIN_EMAIL + '.'); startGitHubSignInFlow(); });
+      if (outBtn) outBtn.addEventListener('click', () => clearSession());
+    }
+
+    function syncScoreRowsForSelectedRound() {
+      const rId = adminState.selectedRoundId;
+      if (!rId) {
+        adminState.scoreRows = [];
+        return;
+      }
+      const existing = (adminState.league.results || [])
+        .filter(r => r.roundId === rId)
+        .sort((a, b) => (a.position || 999) - (b.position || 999));
+      adminState.scoreRows = existing.map(r => ({
+        position: Number(r.position || 1),
+        driverNick: r.driverNick || '',
+        teamOrClan: r.teamOrClan || '',
+        primaryCar: r.primaryCar || '',
+        points: Number(r.points || 0),
+        bonusPoints: Number(r.bonusPoints || 0),
+        status: r.status || 'FINISHED',
+        notes: r.notes || ''
+      }));
+    }
+
+    async function refreshAdminData() {
+      if (adminState.loading) return;
+      adminState.loading = true;
+      const [lData, bData, rData] = await Promise.all([
+        fetchLeagueData(),
+        fetchInfamousBook('all'),
+        fetchEventRosterList('league2027')
+      ]);
+      adminState.league = lData;
+      adminState.books = bData;
+      adminState.roster = (rData && Array.isArray(rData.entries)) ? rData.entries : [];
+      if (!adminState.selectedRoundId && lData.rounds && lData.rounds.length) {
+        adminState.selectedRoundId = lData.rounds[lData.rounds.length - 1].roundId;
+      } else if (adminState.selectedRoundId && !(lData.rounds || []).some(r => r.roundId === adminState.selectedRoundId)) {
+        adminState.selectedRoundId = (lData.rounds && lData.rounds[0]) ? lData.rounds[0].roundId : '';
+      }
+      syncScoreRowsForSelectedRound();
+      adminState.loaded = true;
+      adminState.loading = false;
+      renderAdminView();
+    }
+
+    function renderAdminView() {
+      if (!wsRoot || !document.body.contains(wsRoot)) return;
+      const user = vaultState.user;
+
+      if (!user) {
+        wsRoot.innerHTML = `
+          <section class="hud-card" style="margin-top:20px;">
+            <div class="hud-card-header"><span class="hud-header-accent">AUTH GATE //</span> OWNER LOGIN REQUIRED</div>
+            <div class="hud-card-body">
+              <div class="vault-identity-box">
+                <div class="vault-nick-heading">AUTHENTICATE AS ${escapeHtml(OWNER_ADMIN_EMAIL)}</div>
+                <p class="auth-modal-desc">Only the site owner authenticated with <strong>${escapeHtml(OWNER_ADMIN_EMAIL)}</strong> can create race rounds, assign Khan locations &amp; participant totals, post League scores, and edit the Infamous Books.</p>
+                <div class="auth-provider-stack">
+                  <button type="button" id="admGoogleBtn" class="auth-provider-btn google-drive-btn">SIGN IN WITH GOOGLE (${escapeHtml(OWNER_ADMIN_EMAIL)})</button>
+                  <button type="button" id="admEmailBtn" class="auth-provider-btn">SIGN IN / REGISTER WITH EMAIL (${escapeHtml(OWNER_ADMIN_EMAIL)})</button>
+                  <button type="button" id="admGithubBtn" class="auth-provider-btn">SIGN IN WITH GITHUB</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        bindGateActions();
+        return;
+      }
+
+      if (!isOwnerAdmin(user)) {
+        wsRoot.innerHTML = `
+          <section class="hud-card" style="margin-top:20px;">
+            <div class="hud-card-header"><span class="hud-header-accent">RESTRICTED //</span> ACCESS DENIED</div>
+            <div class="hud-card-body">
+              <div class="status-banner show error">
+                Signed in as <strong>${escapeHtml(user.email)}</strong> (${escapeHtml(getDisplayNick(user))}). Admin Race Control is strictly locked to owner account <strong>${escapeHtml(OWNER_ADMIN_EMAIL)}</strong>.
+              </div>
+              <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" id="admLogoutBtn" class="submit-btn">SIGN OUT &amp; SWITCH ACCOUNT &gt;&gt;&gt;</button>
+                <a class="nav-pill" href="${linkBase}standings/">BACK TO LEAGUE STANDINGS</a>
+              </div>
+            </div>
+          </section>
+        `;
+        bindGateActions();
+        return;
+      }
+
+      if (!adminState.loaded) {
+        wsRoot.innerHTML = '<div class="roster-empty" style="margin:24px 0;">Loading Race Control &amp; Google Sheets Vault data...</div>';
+        refreshAdminData();
+        return;
+      }
+
+      const lData = adminState.league;
+      const rounds = lData.rounds || [];
+      const selectedRound = rounds.find(r => r.roundId === adminState.selectedRoundId) || null;
+      const khanPresets = (cfg.LEAGUE_PRESETS && cfg.LEAGUE_PRESETS.KHAN_LOCATIONS) || [];
+      const pointSystems = (cfg.LEAGUE_PRESETS && cfg.LEAGUE_PRESETS.POINTS_SYSTEMS) || [];
+      const carsDatalist = (cfg.CARS || []).map(c => `<option value="${escapeHtml(c)}">`).join('');
+
+      const backendWarning = (lData.legacyBackend || adminState.books.legacyBackend)
+        ? `<div class="status-banner show error" style="margin-top:16px;">
+             <strong>Apps Script v3 Update Required:</strong> Your deployed Google Apps Script Web App returned the previous v2 schema. Open your Apps Script project, paste the updated <code>apps-script/Code.gs</code>, and deploy a <strong>New version</strong> so League Rounds, Scores, and Infamous Books save to Google Sheets.
+           </div>`
+        : '';
+
+      wsRoot.innerHTML = `
+        <datalist id="adminCarsList">${carsDatalist}</datalist>
+        <section class="stats-strip" style="margin-top:18px;">
+          <div class="stat-pill"><span class="stat-label">ADMIN OWNER</span><span class="stat-val" style="color:#39ff14;font-size:0.95rem;">${escapeHtml(user.email)}</span></div>
+          <div class="stat-pill"><span class="stat-label">LEAGUE ROUNDS</span><span class="stat-val">${rounds.length}</span></div>
+          <div class="stat-pill"><span class="stat-label">RANKED DRIVERS</span><span class="stat-val">${(lData.standings || []).length}</span></div>
+          <div class="stat-pill"><span class="stat-label">REGISTERED PILOTS</span><span class="stat-val">${adminState.roster.length}</span></div>
+        </section>
+
+        ${backendWarning}
+
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab-btn ${adminState.activeTab === 'rounds' ? 'active' : ''}" data-adm-tab="rounds">01 // RODADAS &amp; KHAN</button>
+          <button type="button" class="admin-tab-btn ${adminState.activeTab === 'scores' ? 'active' : ''}" data-adm-tab="scores">02 // LANÇAR PONTUAÇÕES</button>
+          <button type="button" class="admin-tab-btn ${adminState.activeTab === 'books' ? 'active' : ''}" data-adm-tab="books">03 // INFAMOUS BOOKS CMS</button>
+          <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}standings/">VER TABELA PÚBLICA &gt;&gt;&gt;</a>
+        </div>
+
+        <div id="adminStatusBanner" class="status-banner"></div>
+
+        ${adminState.activeTab === 'rounds' ? renderAdminRoundsTab(rounds, khanPresets) : ''}
+        ${adminState.activeTab === 'scores' ? renderAdminScoresTab(rounds, selectedRound, pointSystems) : ''}
+        ${adminState.activeTab === 'books' ? renderAdminBooksTab() : ''}
+      `;
+
+      wireAdminTabEvents(rounds, selectedRound, pointSystems);
+    }
+
+    function setAdminStatus(type, msg) {
+      const el = document.getElementById('adminStatusBanner');
+      if (!el) return;
+      el.className = 'status-banner show ' + type;
+      el.textContent = msg;
+    }
+
+    function renderAdminRoundsTab(rounds, khanPresets) {
+      const nextNum = rounds.length ? (Math.max(...rounds.map(r => Number(r.roundNum || 0))) + 1) : 1;
+      return `
+        <div class="admin-grid-2">
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">ROUND //</span> CREATE OR EDIT RACE ROUND</div>
+            <div class="hud-card-body">
+              <form id="admRoundForm" class="admin-form-stack">
+                <input type="hidden" id="admRoundId" value="">
+                <div class="admin-field-row">
+                  <div>
+                    <label class="admin-label" for="admRoundNum">RODADA (#)</label>
+                    <input class="admin-input" id="admRoundNum" type="number" min="1" max="99" value="${nextNum}" required>
+                  </div>
+                  <div>
+                    <label class="admin-label" for="admTotalParticipants">TOTAL DE PARTICIPANTES</label>
+                    <input class="admin-input" id="admTotalParticipants" type="number" min="0" max="999" value="${adminState.roster.length || 0}" required>
+                  </div>
+                </div>
+                <div>
+                  <label class="admin-label" for="admRoundTitle">TÍTULO DA CORRIDA</label>
+                  <input class="admin-input" id="admRoundTitle" type="text" maxlength="120" placeholder="Ex: ROUND 1 // BAYVIEW MIDNIGHT GP">
+                </div>
+                <div>
+                  <label class="admin-label" for="admKhanLocation">LOCALIZAÇÃO DA CORRIDA (KHAN) *</label>
+                  <input class="admin-input" id="admKhanLocation" type="text" maxlength="100" placeholder="Select preset below or type custom Khan..." required>
+                  <div class="admin-chip-strip">
+                    ${khanPresets.map(loc => `<button type="button" class="admin-chip-btn" data-pick-khan="${escapeHtml(loc)}">${escapeHtml(loc)}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="admin-field-row">
+                  <div>
+                    <label class="admin-label" for="admRaceDate">DATA / HORÁRIO (UTC)</label>
+                    <input class="admin-input" id="admRaceDate" type="text" maxlength="40" placeholder="2027-01-15 21:00 UTC">
+                  </div>
+                  <div>
+                    <label class="admin-label" for="admRoundStatus">STATUS</label>
+                    <select class="admin-select" id="admRoundStatus">
+                      <option value="SCHEDULED">SCHEDULED</option>
+                      <option value="LIVE">LIVE</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="admin-field-row">
+                  <div>
+                    <label class="admin-label" for="admRoundSeason">TEMPORADA</label>
+                    <input class="admin-input" id="admRoundSeason" type="text" maxlength="40" value="SEASON 2027">
+                  </div>
+                  <div>
+                    <label class="admin-label" for="admRoundFormat">FORMATO</label>
+                    <input class="admin-input" id="admRoundFormat" type="text" maxlength="60" value="POINTS // KHAN">
+                  </div>
+                </div>
+                <div>
+                  <label class="admin-label" for="admRoundNotes">REGRAS / OBSERVAÇÕES</label>
+                  <textarea class="admin-textarea" id="admRoundNotes" placeholder="Circuit constraints, bonus lap rules, heat count..."></textarea>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="submit" id="admSaveRoundBtn" class="submit-btn" style="flex:1;">SALVAR RODADA &gt;&gt;&gt;</button>
+                  <button type="button" id="admResetRoundBtn" class="admin-btn-sm">LIMPAR FORM</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">CALENDAR //</span> CONFIGURED LEAGUE ROUNDS (${rounds.length})</div>
+            <div class="hud-card-body">
+              ${!rounds.length ? '<div class="roster-empty">No rounds created yet. Use the form on the left to add Round 1 and set the Khan location.</div>' : `
+                <div class="admin-score-table-wrap">
+                  <table class="admin-score-table">
+                    <thead>
+                      <tr><th>#</th><th>TITLE / LOCATION (KHAN)</th><th>PARTICIPANTS</th><th>STATUS</th><th>ACTIONS</th></tr>
+                    </thead>
+                    <tbody>
+                      ${rounds.map(r => `
+                        <tr>
+                          <td><strong>R${Number(r.roundNum)}</strong></td>
+                          <td>
+                            <strong>${escapeHtml(r.title)}</strong><br>
+                            <small style="color:#9ba3b4;">Khan: ${escapeHtml(r.khanLocation)} • ${escapeHtml(r.raceDate || 'TBA')}</small>
+                          </td>
+                          <td>${Number(r.totalParticipants || 0)}</td>
+                          <td><span class="round-status-pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+                          <td>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                              <button type="button" class="admin-btn-sm green" data-score-round="${escapeHtml(r.roundId)}">LANÇAR PONTOS</button>
+                              <button type="button" class="admin-btn-sm" data-edit-round="${escapeHtml(r.roundId)}">EDITAR</button>
+                              <button type="button" class="admin-btn-sm danger" data-del-round="${escapeHtml(r.roundId)}">EXCLUIR</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAdminScoresTab(rounds, selectedRound, pointSystems) {
+      if (!rounds.length) {
+        return `<section class="hud-card"><div class="hud-card-body"><div class="roster-empty">Create at least one Race Round in Tab 01 first before entering scores.</div></div></section>`;
+      }
+      const gridRows = adminState.scoreRows || [];
+      return `
+        <section class="hud-card">
+          <div class="hud-card-header"><span class="hud-header-accent">SCOREBOARD //</span> LANÇAR PONTUAÇÕES POR RODADA</div>
+          <div class="hud-card-body">
+            <div class="admin-field-row" style="align-items:end;margin-bottom:14px;">
+              <div>
+                <label class="admin-label" for="admSelectRound">SELECIONE A RODADA</label>
+                <select class="admin-select" id="admSelectRound">
+                  ${rounds.map(r => `<option value="${escapeHtml(r.roundId)}" ${r.roundId === adminState.selectedRoundId ? 'selected' : ''}>R${Number(r.roundNum)} — ${escapeHtml(r.title)} (${escapeHtml(r.khanLocation)})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="admin-label" for="admScoreParticipants">TOTAL DE PARTICIPANTES NA RODADA</label>
+                <input class="admin-input" id="admScoreParticipants" type="number" min="0" max="999" value="${selectedRound ? Number(selectedRound.totalParticipants || 0) : gridRows.length}">
+              </div>
+            </div>
+
+            ${selectedRound ? `
+              <div class="round-meta-grid" style="margin-bottom:14px;grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div class="round-meta-box"><span class="round-meta-label">KHAN LOCATION</span><strong>${escapeHtml(selectedRound.khanLocation)}</strong></div>
+                <div class="round-meta-box"><span class="round-meta-label">DATE / UTC</span><strong>${escapeHtml(selectedRound.raceDate || 'TBA')}</strong></div>
+                <div class="round-meta-box"><span class="round-meta-label">ROUND STATUS</span><strong>${escapeHtml(selectedRound.status)}</strong></div>
+              </div>
+            ` : ''}
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+              <button type="button" id="admAddScoreRow" class="admin-btn-sm primary">+ ADICIONAR PILOTO</button>
+              <button type="button" id="admImportRoster" class="admin-btn-sm green">IMPORTAR TODOS INSCRITOS (${adminState.roster.length})</button>
+              <button type="button" id="admSortGridPos" class="admin-btn-sm">ORDENAR POR POSIÇÃO</button>
+              <button type="button" id="admSyncGridParticipants" class="admin-btn-sm">DEFINIR PARTICIPANTES = ${gridRows.length}</button>
+              <select id="admPointsPresetSel" class="admin-select" style="width:auto;padding:6px 10px;font-size:0.75rem;">
+                ${pointSystems.map(ps => `<option value="${escapeHtml(ps.id)}">${escapeHtml(ps.label)}</option>`).join('')}
+              </select>
+              <button type="button" id="admApplyPointsPreset" class="admin-btn-sm">AUTO-PREENCHER PONTOS POR POSIÇÃO</button>
+            </div>
+
+            ${adminState.roster.length ? `
+              <div style="margin-bottom:14px;">
+                <span class="admin-label">PILOTOS INSCRITOS NA KHANDESTINE LEAGUE (CLIQUE PARA ADICIONAR AO GRID):</span>
+                <div class="admin-chip-strip">
+                  ${adminState.roster.map((drv, idx) => `<button type="button" class="admin-chip-btn" data-add-roster="${idx}">+ ${escapeHtml(drv.nickname)} (${escapeHtml(drv.primaryCar || '-')})</button>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="admin-score-table-wrap">
+              <table class="admin-score-table">
+                <thead>
+                  <tr>
+                    <th style="width:62px;">POS</th>
+                    <th>PILOTO</th>
+                    <th>CLÃ / TAG</th>
+                    <th>CARRO</th>
+                    <th style="width:82px;">PONTOS</th>
+                    <th style="width:82px;">BÔNUS</th>
+                    <th style="width:74px;">TOTAL</th>
+                    <th style="width:112px;">STATUS</th>
+                    <th>NOTAS</th>
+                    <th style="width:52px;">REM</th>
+                  </tr>
+                </thead>
+                <tbody id="admScoreTableBody">
+                  ${!gridRows.length ? '<tr><td colspan="10" class="roster-empty">Grid vazio. Clique em "+ ADICIONAR PILOTO" ou importe os pilotos inscritos acima.</td></tr>' : gridRows.map((row, idx) => `
+                    <tr data-row-idx="${idx}">
+                      <td><input class="admin-mini-input" data-field="position" type="number" min="1" max="999" value="${Number(row.position || (idx + 1))}"></td>
+                      <td><input class="admin-mini-input" data-field="driverNick" type="text" maxlength="60" value="${escapeHtml(row.driverNick)}"></td>
+                      <td><input class="admin-mini-input" data-field="teamOrClan" type="text" maxlength="60" value="${escapeHtml(row.teamOrClan)}"></td>
+                      <td><input class="admin-mini-input" data-field="primaryCar" list="adminCarsList" type="text" maxlength="60" value="${escapeHtml(row.primaryCar)}"></td>
+                      <td><input class="admin-mini-input" data-field="points" type="number" step="0.5" value="${Number(row.points || 0)}"></td>
+                      <td><input class="admin-mini-input" data-field="bonusPoints" type="number" step="0.5" value="${Number(row.bonusPoints || 0)}"></td>
+                      <td><strong class="adm-row-total" style="color:#39ff14;">${Number(row.points || 0) + Number(row.bonusPoints || 0)}</strong></td>
+                      <td>
+                        <select class="admin-mini-input" data-field="status">
+                          <option value="FINISHED" ${row.status === 'FINISHED' ? 'selected' : ''}>FINISHED</option>
+                          <option value="DNF" ${row.status === 'DNF' ? 'selected' : ''}>DNF</option>
+                          <option value="DQ" ${row.status === 'DQ' ? 'selected' : ''}>DQ</option>
+                          <option value="DNS" ${row.status === 'DNS' ? 'selected' : ''}>DNS</option>
+                        </select>
+                      </td>
+                      <td><input class="admin-mini-input" data-field="notes" type="text" maxlength="200" value="${escapeHtml(row.notes)}" placeholder="Fastest lap..."></td>
+                      <td><button type="button" class="admin-btn-sm danger" data-remove-row="${idx}">✕</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+              <button type="button" id="admSaveScoresBtn" class="submit-btn">SALVAR PONTUAÇÕES NA PLANILHA &amp; ATUALIZAR TABELA &gt;&gt;&gt;</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="hud-card" style="margin-top:20px;">
+          <div class="hud-card-header"><span class="hud-header-accent">LIVE STANDINGS //</span> CLASSIFICAÇÃO GERAL ATUAL (${(adminState.league.standings || []).length} PILOTOS)</div>
+          <div class="hud-card-body">
+            <div class="roster-table-wrap">
+              <table class="roster-table">
+                <thead><tr><th>#</th><th>PILOTO</th><th>CLÃ</th><th>CORRIDAS</th><th>VITÓRIAS / PÓDIOS</th><th>TOTAL PTS</th></tr></thead>
+                <tbody>
+                  ${!(adminState.league.standings || []).length ? '<tr><td colspan="6" class="roster-empty">No standings saved yet.</td></tr>' : (adminState.league.standings || []).map(s => `
+                    <tr>
+                      <td>#${Number(s.rank)}</td>
+                      <td><strong>${escapeHtml(s.driverNick)}</strong></td>
+                      <td>${escapeHtml(s.teamOrClan || '-')}</td>
+                      <td>${Number(s.roundsRaced || 0)}</td>
+                      <td>${Number(s.wins || 0)}W / ${Number(s.podiums || 0)}P</td>
+                      <td><strong style="color:#39ff14;">${Number(s.totalPoints || 0)}</strong></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAdminBooksTab() {
+      const bookKey = adminState.selectedBookKey;
+      const entries = (adminState.books.entries || []).filter(e => e.bookKey === bookKey);
+      const nextCh = entries.length ? (Math.max(...entries.map(e => Number(e.chapterNum || 0))) + 1) : 1;
+      return `
+        <div class="admin-grid-2">
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">INFAMOUS BOOK //</span> ADD OR EDIT CHAPTER</div>
+            <div class="hud-card-body">
+              <form id="admBookForm" class="admin-form-stack">
+                <input type="hidden" id="admBookEntryId" value="">
+                <div class="admin-field-row">
+                  <div>
+                    <label class="admin-label" for="admBookSelect">LIVRO</label>
+                    <select class="admin-select" id="admBookSelect">
+                      <option value="bayview" ${bookKey === 'bayview' ? 'selected' : ''}>THE INFAMOUS BOOK OF BAYVIEW</option>
+                      <option value="rockport" ${bookKey === 'rockport' ? 'selected' : ''}>THE INFAMOUS BOOK OF ROCKPORT</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="admin-label" for="admBookChapterNum">CAPÍTULO (#)</label>
+                    <input class="admin-input" id="admBookChapterNum" type="number" min="1" max="999" value="${nextCh}" required>
+                  </div>
+                </div>
+                <div>
+                  <label class="admin-label" for="admBookTitle">TÍTULO DO CAPÍTULO *</label>
+                  <input class="admin-input" id="admBookTitle" type="text" maxlength="140" required placeholder="Ex: IV. UNDISPUTED BRIDGE KING">
+                </div>
+                <div class="admin-field-row">
+                  <div>
+                    <label class="admin-label" for="admBookDriver">PILOTO / PROTAGONISTA</label>
+                    <input class="admin-input" id="admBookDriver" type="text" maxlength="60" placeholder="Driver nickname">
+                  </div>
+                  <div>
+                    <label class="admin-label" for="admBookVehicle">VEÍCULO / CHASSI</label>
+                    <input class="admin-input" id="admBookVehicle" list="adminCarsList" type="text" maxlength="80" placeholder="Mitsubishi Lancer Evo VIII">
+                  </div>
+                </div>
+                <div class="admin-field-row">
+                  <div>
+                    <label class="admin-label" for="admBookRecord">RECORDE / BOUNTY</label>
+                    <input class="admin-input" id="admBookRecord" type="text" maxlength="100" placeholder="250,000 COIN // 8-0 STREAK">
+                  </div>
+                  <div>
+                    <label class="admin-label" for="admBookSeason">TEMPORADA / TAG</label>
+                    <input class="admin-input" id="admBookSeason" type="text" maxlength="40" value="SEASON 2027">
+                  </div>
+                </div>
+                <div>
+                  <label class="admin-label" for="admBookStory">HISTÓRIA / CRÔNICA *</label>
+                  <textarea class="admin-textarea" id="admBookStory" required placeholder="Write the official street chronicle or race lore..."></textarea>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="submit" id="admSaveBookBtn" class="submit-btn" style="flex:1;">SALVAR NO LIVRO &gt;&gt;&gt;</button>
+                  <button type="button" id="admResetBookBtn" class="admin-btn-sm">LIMPAR</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">LOGBOOK //</span> LIVE SHEET CHAPTERS (${entries.length})</div>
+            <div class="hud-card-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                <a class="nav-pill" href="${linkBase}infamous-${bookKey}/">ABRIR PÁGINA DO LIVRO &gt;&gt;&gt;</a>
+                <button type="button" id="admSeedBookBtn" class="admin-btn-sm green">IMPORTAR CAPÍTULOS INICIAIS DO CODEX</button>
+              </div>
+              ${!entries.length ? '<div class="roster-empty">No live entries saved in Sheets yet for this book. Default Codex chapters remain visible publicly until you add or import custom entries here.</div>' : `
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  ${entries.map(en => `
+                    <article class="book-chapter-card is-live-entry" style="padding:14px;">
+                      <div class="book-chapter-top">
+                        <span class="book-chapter-num">CH. ${Number(en.chapterNum || 1)}</span>
+                        <div style="display:flex;gap:6px;">
+                          <button type="button" class="admin-btn-sm" data-edit-book="${escapeHtml(en.entryId)}">EDITAR</button>
+                          <button type="button" class="admin-btn-sm danger" data-del-book="${escapeHtml(en.entryId)}">EXCLUIR</button>
+                        </div>
+                      </div>
+                      <h3 class="book-chapter-title" style="font-size:0.94rem;">${escapeHtml(en.title)}</h3>
+                      <div class="book-meta-pills">
+                        ${en.driverNick ? `<span class="book-meta-pill">${escapeHtml(en.driverNick)}</span>` : ''}
+                        ${en.recordStat ? `<span class="book-meta-pill record">${escapeHtml(en.recordStat)}</span>` : ''}
+                      </div>
+                      <p class="book-chapter-story" style="font-size:0.82rem;">${escapeHtml(en.story)}</p>
+                    </article>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function wireAdminTabEvents(rounds, selectedRound, pointSystems) {
+      wsRoot.querySelectorAll('[data-adm-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          adminState.activeTab = btn.dataset.admTab;
+          renderAdminView();
+        });
+      });
+
+      if (adminState.activeTab === 'rounds') {
+        wsRoot.querySelectorAll('[data-pick-khan]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const kEl = document.getElementById('admKhanLocation');
+            if (kEl) kEl.value = btn.dataset.pickKhan;
+          });
+        });
+
+        const resetBtn = document.getElementById('admResetRoundBtn');
+        if (resetBtn) resetBtn.addEventListener('click', () => renderAdminView());
+
+        const rForm = document.getElementById('admRoundForm');
+        if (rForm) {
+          rForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('admSaveRoundBtn');
+            btn.disabled = true;
+            btn.textContent = 'SAVING ROUND...';
+            try {
+              const res = await apiPostAction({
+                action: 'saveLeagueRound',
+                sessionToken: vaultState.sessionToken,
+                roundId: document.getElementById('admRoundId').value.trim(),
+                roundNum: Number(document.getElementById('admRoundNum').value || 1),
+                totalParticipants: Number(document.getElementById('admTotalParticipants').value || 0),
+                title: document.getElementById('admRoundTitle').value.trim(),
+                khanLocation: document.getElementById('admKhanLocation').value.trim(),
+                raceDate: document.getElementById('admRaceDate').value.trim(),
+                status: document.getElementById('admRoundStatus').value,
+                season: document.getElementById('admRoundSeason').value.trim(),
+                format: document.getElementById('admRoundFormat').value.trim(),
+                notes: document.getElementById('admRoundNotes').value.trim()
+              });
+              if (!res || !res.ok) {
+                setAdminStatus('error', (res && res.error) || 'Failed to save race round.');
+                return;
+              }
+              adminState.league = res;
+              adminState.selectedRoundId = res.savedRoundId || adminState.selectedRoundId;
+              syncScoreRowsForSelectedRound();
+              renderAdminView();
+              setAdminStatus('success', 'Race round saved cleanly to Google Sheets.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error saving race round.');
+            } finally {
+              if (document.body.contains(btn)) {
+                btn.disabled = false;
+                btn.textContent = 'SALVAR RODADA >>>';
+              }
+            }
+          });
+        }
+
+        wsRoot.querySelectorAll('[data-edit-round]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rnd = rounds.find(r => r.roundId === btn.dataset.editRound);
+            if (!rnd) return;
+            document.getElementById('admRoundId').value = rnd.roundId;
+            document.getElementById('admRoundNum').value = rnd.roundNum;
+            document.getElementById('admTotalParticipants').value = rnd.totalParticipants;
+            document.getElementById('admRoundTitle').value = rnd.title;
+            document.getElementById('admKhanLocation').value = rnd.khanLocation;
+            document.getElementById('admRaceDate').value = rnd.raceDate;
+            document.getElementById('admRoundStatus').value = rnd.status || 'SCHEDULED';
+            document.getElementById('admRoundSeason').value = rnd.season || 'SEASON 2027';
+            document.getElementById('admRoundFormat').value = rnd.format || 'POINTS // KHAN';
+            document.getElementById('admRoundNotes').value = rnd.notes || '';
+            document.getElementById('admSaveRoundBtn').textContent = 'ATUALIZAR RODADA R' + rnd.roundNum + ' >>>';
+            window.scrollTo({ top: 320, behavior: 'smooth' });
+          });
+        });
+
+        wsRoot.querySelectorAll('[data-score-round]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            adminState.selectedRoundId = btn.dataset.scoreRound;
+            syncScoreRowsForSelectedRound();
+            adminState.activeTab = 'scores';
+            renderAdminView();
+          });
+        });
+
+        wsRoot.querySelectorAll('[data-del-round]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!window.confirm('Excluir esta rodada e todas as pontuações lançadas nela?')) return;
+            try {
+              const res = await apiPostAction({
+                action: 'deleteLeagueRound',
+                sessionToken: vaultState.sessionToken,
+                roundId: btn.dataset.delRound
+              });
+              if (!res || !res.ok) {
+                setAdminStatus('error', (res && res.error) || 'Failed to delete round.');
+                return;
+              }
+              adminState.league = res;
+              if (adminState.selectedRoundId === btn.dataset.delRound) {
+                adminState.selectedRoundId = (res.rounds && res.rounds[0]) ? res.rounds[0].roundId : '';
+                syncScoreRowsForSelectedRound();
+              }
+              renderAdminView();
+              setAdminStatus('success', 'Round deleted from Google Sheets.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error deleting round.');
+            }
+          });
+        });
+      }
+
+      if (adminState.activeTab === 'scores' && rounds.length) {
+        const selRound = document.getElementById('admSelectRound');
+        if (selRound) {
+          selRound.addEventListener('change', () => {
+            adminState.selectedRoundId = selRound.value;
+            syncScoreRowsForSelectedRound();
+            renderAdminView();
+          });
+        }
+
+        const tbody = document.getElementById('admScoreTableBody');
+        if (tbody) {
+          tbody.addEventListener('input', e => {
+            const tr = e.target.closest('tr[data-row-idx]');
+            if (!tr) return;
+            const idx = Number(tr.dataset.rowIdx);
+            const field = e.target.dataset.field;
+            if (!field || !adminState.scoreRows[idx]) return;
+            const val = e.target.value;
+            adminState.scoreRows[idx][field] = (field === 'position' || field === 'points' || field === 'bonusPoints') ? Number(val || 0) : val;
+            if (field === 'points' || field === 'bonusPoints') {
+              const totalCell = tr.querySelector('.adm-row-total');
+              if (totalCell) {
+                totalCell.textContent = String(Number(adminState.scoreRows[idx].points || 0) + Number(adminState.scoreRows[idx].bonusPoints || 0));
+              }
+            }
+          });
+          tbody.addEventListener('change', e => {
+            const tr = e.target.closest('tr[data-row-idx]');
+            if (!tr) return;
+            const idx = Number(tr.dataset.rowIdx);
+            const field = e.target.dataset.field;
+            if (field === 'status' && adminState.scoreRows[idx]) {
+              adminState.scoreRows[idx].status = e.target.value;
+            }
+          });
+        }
+
+        wsRoot.querySelectorAll('[data-remove-row]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.removeRow);
+            adminState.scoreRows.splice(idx, 1);
+            renderAdminView();
+          });
+        });
+
+        const addRowBtn = document.getElementById('admAddScoreRow');
+        if (addRowBtn) {
+          addRowBtn.addEventListener('click', () => {
+            const nextPos = adminState.scoreRows.length + 1;
+            adminState.scoreRows.push({
+              position: nextPos,
+              driverNick: '',
+              teamOrClan: '',
+              primaryCar: '',
+              points: 0,
+              bonusPoints: 0,
+              status: 'FINISHED',
+              notes: ''
+            });
+            renderAdminView();
+          });
+        }
+
+        wsRoot.querySelectorAll('[data-add-roster]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const drv = adminState.roster[Number(btn.dataset.addRoster)];
+            if (!drv) return;
+            if (adminState.scoreRows.some(r => r.driverNick.trim().toLowerCase() === drv.nickname.trim().toLowerCase())) {
+              setAdminStatus('info', drv.nickname + ' already on this grid.');
+              return;
+            }
+            adminState.scoreRows.push({
+              position: adminState.scoreRows.length + 1,
+              driverNick: drv.nickname,
+              teamOrClan: 'SOLO',
+              primaryCar: drv.primaryCar || '',
+              points: 0,
+              bonusPoints: 0,
+              status: 'FINISHED',
+              notes: ''
+            });
+            renderAdminView();
+          });
+        });
+
+        const importAllBtn = document.getElementById('admImportRoster');
+        if (importAllBtn) {
+          importAllBtn.addEventListener('click', () => {
+            const existing = new Set(adminState.scoreRows.map(r => r.driverNick.trim().toLowerCase()));
+            let added = 0;
+            adminState.roster.forEach(drv => {
+              if (!existing.has(drv.nickname.trim().toLowerCase())) {
+                adminState.scoreRows.push({
+                  position: adminState.scoreRows.length + 1,
+                  driverNick: drv.nickname,
+                  teamOrClan: 'SOLO',
+                  primaryCar: drv.primaryCar || '',
+                  points: 0,
+                  bonusPoints: 0,
+                  status: 'FINISHED',
+                  notes: ''
+                });
+                added++;
+              }
+            });
+            renderAdminView();
+            setAdminStatus('info', added ? (added + ' drivers imported onto grid.') : 'All registered drivers are already in the grid.');
+          });
+        }
+
+        const sortBtn = document.getElementById('admSortGridPos');
+        if (sortBtn) {
+          sortBtn.addEventListener('click', () => {
+            adminState.scoreRows.sort((a, b) => (Number(a.position) || 999) - (Number(b.position) || 999));
+            renderAdminView();
+          });
+        }
+
+        const syncCountBtn = document.getElementById('admSyncGridParticipants');
+        if (syncCountBtn) {
+          syncCountBtn.addEventListener('click', () => {
+            const tpEl = document.getElementById('admScoreParticipants');
+            if (tpEl) tpEl.value = String(adminState.scoreRows.length);
+          });
+        }
+
+        const presetBtn = document.getElementById('admApplyPointsPreset');
+        if (presetBtn) {
+          presetBtn.addEventListener('click', () => {
+            const sysId = document.getElementById('admPointsPresetSel').value;
+            const sys = pointSystems.find(s => s.id === sysId) || pointSystems[0];
+            if (!sys) return;
+            adminState.scoreRows.forEach(r => {
+              const pos = Number(r.position || 0);
+              if (r.status === 'DNF' || r.status === 'DQ' || r.status === 'DNS') {
+                r.points = 0;
+              } else if (pos >= 1 && pos <= sys.table.length) {
+                r.points = sys.table[pos - 1];
+              } else {
+                r.points = 0;
+              }
+            });
+            renderAdminView();
+            setAdminStatus('info', 'Applied "' + sys.label + '" points based on current positions.');
+          });
+        }
+
+        const saveScoresBtn = document.getElementById('admSaveScoresBtn');
+        if (saveScoresBtn) {
+          saveScoresBtn.addEventListener('click', async () => {
+            const validRows = adminState.scoreRows.filter(r => String(r.driverNick || '').trim().length > 0);
+            const totalParticipantsVal = Number(document.getElementById('admScoreParticipants').value || validRows.length);
+            saveScoresBtn.disabled = true;
+            saveScoresBtn.textContent = 'SAVING GRID & UPDATING STANDINGS...';
+            try {
+              const res = await apiPostAction({
+                action: 'saveLeagueRoundResults',
+                sessionToken: vaultState.sessionToken,
+                roundId: adminState.selectedRoundId,
+                totalParticipants: totalParticipantsVal,
+                results: validRows
+              });
+              if (!res || !res.ok) {
+                setAdminStatus('error', (res && res.error) || 'Failed to save round scores.');
+                return;
+              }
+              adminState.league = res;
+              syncScoreRowsForSelectedRound();
+              renderAdminView();
+              setAdminStatus('success', 'Saved ' + validRows.length + ' driver scores! Standings updated live.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error saving race scores.');
+            } finally {
+              if (document.body.contains(saveScoresBtn)) {
+                saveScoresBtn.disabled = false;
+                saveScoresBtn.textContent = 'SALVAR PONTUAÇÕES NA PLANILHA & ATUALIZAR TABELA >>>';
+              }
+            }
+          });
+        }
+      }
+
+      if (adminState.activeTab === 'books') {
+        const bSel = document.getElementById('admBookSelect');
+        if (bSel) {
+          bSel.addEventListener('change', () => {
+            adminState.selectedBookKey = bSel.value;
+            renderAdminView();
+          });
+        }
+
+        const resetBookBtn = document.getElementById('admResetBookBtn');
+        if (resetBookBtn) resetBookBtn.addEventListener('click', () => renderAdminView());
+
+        const bookForm = document.getElementById('admBookForm');
+        if (bookForm) {
+          bookForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('admSaveBookBtn');
+            btn.disabled = true;
+            btn.textContent = 'SAVING...';
+            try {
+              const res = await apiPostAction({
+                action: 'saveInfamousEntry',
+                sessionToken: vaultState.sessionToken,
+                returnAll: true,
+                entryId: document.getElementById('admBookEntryId').value.trim(),
+                bookKey: document.getElementById('admBookSelect').value,
+                chapterNum: Number(document.getElementById('admBookChapterNum').value || 1),
+                title: document.getElementById('admBookTitle').value.trim(),
+                driverNick: document.getElementById('admBookDriver').value.trim(),
+                vehicle: document.getElementById('admBookVehicle').value.trim(),
+                recordStat: document.getElementById('admBookRecord').value.trim(),
+                season: document.getElementById('admBookSeason').value.trim(),
+                story: document.getElementById('admBookStory').value.trim()
+              });
+              if (!res || !res.ok) {
+                setAdminStatus('error', (res && res.error) || 'Failed to save chapter.');
+                return;
+              }
+              adminState.books = res;
+              renderAdminView();
+              setAdminStatus('success', 'Chapter saved to Infamous Books in Google Sheets.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error saving book chapter.');
+            } finally {
+              if (document.body.contains(btn)) {
+                btn.disabled = false;
+                btn.textContent = 'SALVAR NO LIVRO >>>';
+              }
+            }
+          });
+        }
+
+        const seedBtn = document.getElementById('admSeedBookBtn');
+        if (seedBtn) {
+          seedBtn.addEventListener('click', async () => {
+            const book = cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS[adminState.selectedBookKey];
+            if (!book || !Array.isArray(book.defaultChapters)) return;
+            seedBtn.disabled = true;
+            seedBtn.textContent = 'IMPORTING...';
+            try {
+              let latest = adminState.books;
+              for (const ch of book.defaultChapters) {
+                const res = await apiPostAction({
+                  action: 'saveInfamousEntry',
+                  sessionToken: vaultState.sessionToken,
+                  returnAll: true,
+                  bookKey: adminState.selectedBookKey,
+                  chapterNum: ch.chapterNum,
+                  title: ch.title,
+                  driverNick: ch.driverNick,
+                  vehicle: ch.vehicle,
+                  recordStat: ch.recordStat,
+                  season: ch.season,
+                  story: ch.story
+                });
+                if (res && res.ok) latest = res;
+                else if (res && !res.ok) {
+                  setAdminStatus('error', res.error || 'Import failed.');
+                  break;
+                }
+              }
+              adminState.books = latest;
+              renderAdminView();
+              setAdminStatus('success', 'Starter codex chapters imported to Google Sheets for custom editing.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error importing chapters.');
+            }
+          });
+        }
+
+        wsRoot.querySelectorAll('[data-edit-book]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const en = (adminState.books.entries || []).find(e => e.entryId === btn.dataset.editBook);
+            if (!en) return;
+            document.getElementById('admBookEntryId').value = en.entryId;
+            document.getElementById('admBookSelect').value = en.bookKey;
+            document.getElementById('admBookChapterNum').value = en.chapterNum;
+            document.getElementById('admBookTitle').value = en.title;
+            document.getElementById('admBookDriver').value = en.driverNick;
+            document.getElementById('admBookVehicle').value = en.vehicle;
+            document.getElementById('admBookRecord').value = en.recordStat;
+            document.getElementById('admBookSeason').value = en.season || 'SEASON 2027';
+            document.getElementById('admBookStory').value = en.story;
+            document.getElementById('admSaveBookBtn').textContent = 'ATUALIZAR CAPÍTULO >>>';
+            window.scrollTo({ top: 320, behavior: 'smooth' });
+          });
+        });
+
+        wsRoot.querySelectorAll('[data-del-book]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!window.confirm('Excluir este capítulo do Infamous Book?')) return;
+            try {
+              const res = await apiPostAction({
+                action: 'deleteInfamousEntry',
+                sessionToken: vaultState.sessionToken,
+                entryId: btn.dataset.delBook,
+                returnAll: true
+              });
+              if (!res || !res.ok) {
+                setAdminStatus('error', (res && res.error) || 'Failed to delete chapter.');
+                return;
+              }
+              adminState.books = res;
+              renderAdminView();
+              setAdminStatus('success', 'Chapter removed from Infamous Books sheet.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error deleting chapter.');
+            }
+          });
+        });
+      }
+    }
+
+    onAuthChange(() => {
+      renderAdminView();
+    });
+    renderAdminView();
+  }
+
   function renderInventoryPage(appEl) {
     const root = getRootPrefix();
     appEl.innerHTML = `
@@ -2078,6 +3530,10 @@
     if (!appEl) return;
     const pageType = document.body.dataset.page || 'event';
     if (pageType === 'home') renderHome(appEl);
+    else if (pageType === 'infamous-bayview') renderInfamousBookPage(appEl, 'bayview');
+    else if (pageType === 'infamous-rockport') renderInfamousBookPage(appEl, 'rockport');
+    else if (pageType === 'standings') renderStandingsPage(appEl);
+    else if (pageType === 'admin') renderAdminPage(appEl);
     else if (pageType === 'dvds') renderDvdsPage(appEl);
     else if (pageType === 'magazines') renderMagazinesPage(appEl);
     else if (pageType === 'bvtv') renderBvtvPage(appEl);
