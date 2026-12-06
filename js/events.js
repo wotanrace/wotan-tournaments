@@ -168,6 +168,125 @@ window.WOTAN_CONFIG = {
     'Volkswagen Golf GTI'
   ],
 
+  INFAMOUS_BOOKS: {
+    bayview: {
+      key: 'bayview',
+      navKey: 'infamous-bayview',
+      badge: 'BAYVIEW ARCHIVES // STREET CODEX',
+      title: 'THE INFAMOUS BOOK OF BAYVIEW',
+      accentWord: 'BAYVIEW',
+      kicker: 'GOAT CUP - BAYVIEW • OFFICIAL CHRONICLE & HALL OF INFAMY',
+      description: 'Every midnight highway run, pink-slip standoff, and undisputed #GOAT record carved into the streets of Bayview.',
+      headerArt: 'assets/header_bayview.jpg',
+      logo: 'assets/logo_bayview.jpg',
+      eventKey: 'bayview',
+      eventRoute: 'register/race/bayview/',
+      eventName: 'GOAT CUP - BAYVIEW',
+      prizeSummary: '250,000 COIN + STREET REWARDS',
+      communityTarget: 'infamous-bayview',
+      defaultChapters: [
+        {
+          entryId: 'seed-bv-1',
+          chapterNum: 1,
+          season: 'CODEX RULEBOOK',
+          driverNick: 'WOTAN RACE STEWARDS',
+          vehicle: 'OPEN TIER // STREET CLASS',
+          recordStat: '250,000 COIN PURSE',
+          title: 'I. THE BRIDGE DISTRICT PACTS',
+          story: 'Bayview runs start after midnight when traffic thins along the Beacon Hill and Coal Harbor expressways. In GOAT CUP - BAYVIEW elimination heats, hesitation at the merge means sitting out until the next bracket.'
+        },
+        {
+          entryId: 'seed-bv-2',
+          chapterNum: 2,
+          season: 'CODEX ARCHIVE',
+          driverNick: 'JACKSON HEIGHTS KINGS',
+          vehicle: 'NISSAN SKYLINE GT-R / COROLLA AE86',
+          recordStat: '1x DVD + 1x MAG COVER',
+          title: 'II. TOUGE APEX & HIGHWAY DRAFT',
+          story: 'Bayview rewards drivers who master both low-gear switchbacks above Jackson Heights and high-speed slipstream duels through the Airport tunnel loop. Backup chassis registration is mandatory in case of mechanical forfeit.'
+        },
+        {
+          entryId: 'seed-bv-3',
+          chapterNum: 3,
+          season: 'CODEX ARCHIVE',
+          driverNick: '#GOAT CREW HUNTERS',
+          vehicle: 'ALL REGISTERED CHASSIS',
+          recordStat: '#GOAT CREW TAG',
+          title: 'III. EARNING THE INFAMOUS INK',
+          story: 'Only finalists, undefeated heat kings, and drivers who settle rivalries cleanly on Wotan live broadcasts are inscribed into The Infamous Book of Bayview by race control.'
+        }
+      ]
+    },
+    rockport: {
+      key: 'rockport',
+      navKey: 'infamous-rockport',
+      badge: 'ROCKPORT BLACKLIST // STREET CODEX',
+      title: 'THE INFAMOUS BOOK OF ROCKPORT',
+      accentWord: 'ROCKPORT',
+      kicker: 'GOAT CUP - ROCKPORT • BLACKLIST CHRONICLES & BOUNTY LEDGER',
+      description: 'Tollbooth sprints, Rosewood perimeter runs, and the drivers ruthless enough to survive Rockport elimination brackets.',
+      headerArt: 'assets/header_mw.jpg',
+      logo: 'assets/logo_mw.jpg',
+      eventKey: 'mw',
+      eventRoute: 'register/race/rockport/',
+      eventName: 'GOAT CUP - ROCKPORT',
+      prizeSummary: '250,000 COIN + STREET REWARDS',
+      communityTarget: 'infamous-rockport',
+      defaultChapters: [
+        {
+          entryId: 'seed-rp-1',
+          chapterNum: 1,
+          season: 'CODEX RULEBOOK',
+          driverNick: 'ROCKPORT RACE CONTROL',
+          vehicle: 'OPEN TIER // BLACKLIST SPEC',
+          recordStat: '250,000 COIN PURSE',
+          title: 'I. ROSEWOOD TO CAMDEN BEACH',
+          story: 'Across Rockport, raw straight-line pull means nothing if you lose exit speed through Camden industrial chicanes. GOAT CUP - ROCKPORT brackets pit direct rivals head-to-head until only one machine stands.'
+        },
+        {
+          entryId: 'seed-rp-2',
+          chapterNum: 2,
+          season: 'CODEX ARCHIVE',
+          driverNick: 'HIGHWAY 99 OUTLAWS',
+          vehicle: 'MAZDA RX-7 / MITSUBISHI LANCER EVO VIII',
+          recordStat: '1x DVD + 1x MAG COVER',
+          title: 'II. TOLLBOOTH DISCIPLINE',
+          story: 'Every tenth of a second gained cleanly through Rockport highway sectors separates Blacklist contenders from bracket casualties. Jump starts, corner-cutting, or unsanctioned blocking carry automatic DQ.'
+        },
+        {
+          entryId: 'seed-rp-3',
+          chapterNum: 3,
+          season: 'CODEX ARCHIVE',
+          driverNick: 'ROCKPORT MOST WANTED',
+          vehicle: 'ALL REGISTERED CHASSIS',
+          recordStat: '#GOAT CREW TAG',
+          title: 'III. BLACKLIST INSCRIPTION',
+          story: 'Victors of GOAT CUP - ROCKPORT carve their nickname, machine, and season record into these pages for permanent preservation inside the Wotan Street Series vault.'
+        }
+      ]
+    }
+  },
+
+  LEAGUE_PRESETS: {
+    KHAN_LOCATIONS: [
+      'Bayview Heights Khan',
+      'Coal Harbor Industrial Khan',
+      'Jackson Heights Touge Khan',
+      'City Core & Beacon Hill Khan',
+      'Rosewood Highway Khan',
+      'Camden Beach Port Khan',
+      'Rockport Financial District Khan',
+      'Highway 99 Expressway Khan',
+      'Fortuna Coastal Loop Khan',
+      'Silverton Outer Belt Khan'
+    ],
+    POINTS_SYSTEMS: [
+      { id: 'wotan-top10', label: 'WOTAN TOP 10 (25-18-15-12-10-8-6-4-2-1)', table: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] },
+      { id: 'outlaw-8', label: 'OUTLAW TOP 8 (15-12-10-8-6-4-2-1)', table: [15, 12, 10, 8, 6, 4, 2, 1] },
+      { id: 'khan-crown', label: 'KHAN SHOWDOWN (30-20-15-12-9-7-5-3-2-1)', table: [30, 20, 15, 12, 9, 7, 5, 3, 2, 1] }
+    ]
+  },
+
   COUNTRIES: [
     { name: "Afghanistan", code: "af" },
     { name: "Åland Islands", code: "ax" },
