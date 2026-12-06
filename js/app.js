@@ -692,14 +692,12 @@
           <span>GOAT CUP</span>
           <span class="nav-cup-caret" aria-hidden="true">▾</span>
         </button>
-        <div class="nav-cup-menu" role="menu" aria-label="Select GOAT CUP">
+        <div class="nav-cup-menu" role="menu" aria-label="GOAT CUP">
           <a class="nav-cup-option ${activeCupSubKey === 'mw' ? 'active' : ''}" href="${linkBase}register/race/rockport/" role="menuitem">
             <span class="nav-cup-opt-title">ROCKPORT</span>
-            <span class="nav-cup-opt-sub">GOAT CUP // BLACKLIST</span>
           </a>
           <a class="nav-cup-option ${activeCupSubKey === 'bayview' ? 'active' : ''}" href="${linkBase}register/race/bayview/" role="menuitem">
             <span class="nav-cup-opt-title">BAYVIEW</span>
-            <span class="nav-cup-opt-sub">GOAT CUP // MIDNIGHT</span>
           </a>
         </div>
       </div>
@@ -1244,7 +1242,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206j';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206l';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1256,7 +1254,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206j';
+    s.src = root + 'js/magazines_studio.js?v=20261206l';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -2577,7 +2575,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206j';
+    s.src = root + 'js/app_vault.js?v=20261206l';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;
