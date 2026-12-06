@@ -1,0 +1,27 @@
+name: Move site into wotan_website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move public root entries into wotan_website
+        run: |
+          git config user.name "wotanrace"
+          git config user.email "wotanrace@gmail.com"
+          mkdir -p wotan_website
+          for item in *; do
+            case "$item" in
+              wotan_website) ;;
+              *) git mv "$item" "wotan_website/$item" ;;
+            esac
+          done
+          git status --short
+          git commit -m "chore: move entire website inside wotan_website master folder"
+          git push origin HEAD:main
