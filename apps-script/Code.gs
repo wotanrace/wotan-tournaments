@@ -177,6 +177,9 @@ function getVaultSpreadsheet() {
   ensureSheetHeaders(ss, 'PageLikes', ['TargetId', 'Email', 'Nickname', 'CreatedAt']);
   ensureSheetHeaders(ss, 'RaceLinks', ['EventKey', 'DriverNickname', 'AccountEmail', 'LinkedAt']);
   ensureSheetHeaders(ss, 'Sessions', ['SessionToken', 'Email', 'Provider', 'ExpiresAt', 'CreatedAt']);
+  ensureSheetHeaders(ss, 'LeagueRounds', ['RoundId', 'Season', 'RoundNum', 'Title', 'KhanLocation', 'TotalParticipants', 'RaceDate', 'Status', 'Format', 'Notes', 'UpdatedAt', 'UpdatedBy']);
+  ensureSheetHeaders(ss, 'LeagueResults', ['ResultId', 'RoundId', 'Position', 'DriverNick', 'TeamOrClan', 'PrimaryCar', 'Points', 'BonusPoints', 'TotalPoints', 'Status', 'Notes', 'UpdatedAt']);
+  ensureSheetHeaders(ss, 'InfamousBooks', ['EntryId', 'BookKey', 'ChapterNum', 'Title', 'DriverNick', 'Vehicle', 'RecordStat', 'Story', 'Season', 'UpdatedAt', 'UpdatedBy']);
 
   seedTestOwnerAccount(ss);
   return ss;
@@ -376,6 +379,10 @@ function getAllUserLikePointsMap(ss) {
   return points;
 }
 
+function isAdminUser(user) {
+  return Boolean(user && String(user.email || '').trim().toLowerCase() === TEST_OWNER_EMAIL);
+}
+
 function buildUserPayload(ss, user) {
   if (!user) return null;
   var pointsMap = getAllUserLikePointsMap(ss);
@@ -390,7 +397,8 @@ function buildUserPayload(ss, user) {
     avatarUrl: user.avatarUrl,
     eloRank: elo.rank,
     eloPoints: elo.points,
-    inventory: inv
+    inventory: inv,
+    isAdmin: isAdminUser(user)
   };
 }
 
@@ -788,6 +796,14 @@ function doGet(e) {
       });
     }
 
+    if (action === 'leagueData') {
+      return jsonResponse(getLeagueDataPayload(getVaultSpreadsheet()));
+    }
+
+    if (action === 'infamousBook') {
+      return jsonResponse(getInfamousBooksPayload(getVaultSpreadsheet(), params.book || 'all'));
+    }
+
     var eventKey = String(params.event || 'bayview').trim();
     return jsonResponse(getEntriesPayload(eventKey));
   } catch (err) {
@@ -1106,6 +1122,498 @@ function handleClaimItemPost(data) {
   });
 }
 
+function requireAdminUser(vault, sessionToken) {
+  var user = resolveSession(vault, sessionToken);
+  if (!user) {
+    return { ok: false, response: jsonResponse({ ok: false, authRequired: true, error: 'Sign in required.' }) };
+  }
+  if (!isAdminUser(user)) {
+    return {
+      ok: false,
+      response: jsonResponse({
+        ok: false,
+        adminRequired: true,
+        error: 'Access denied. Only owner account ' + TEST_OWNER_EMAIL + ' can perform race & book administration.'
+      })
+    };
+  }
+  return { ok: true, user: user };
+}
+
+function getLeagueDataPayload(vault) {
+  var rSh = vault.getSheetByName('LeagueRounds');
+  var rLast = rSh ? rSh.getLastRow() : 1;
+  var rounds = [];
+  var roundMap = {};
+
+  if (rLast >= 2) {
+    var rRows = rSh.getRange(2, 1, rLast - 1, 12).getDisplayValues();
+    for (var i = 0; i < rRows.length; i++) {
+      var r = rRows[i];
+      var rid = String(r[0] || '').trim();
+      if (!rid) continue;
+      var roundObj = {
+        roundId: rid,
+        season: String(r[1] || 'SEASON 2027').trim(),
+        roundNum: Number(r[2] || (i + 1)) || (i + 1),
+        title: String(r[3] || '').trim(),
+        khanLocation: String(r[4] || '').trim(),
+        totalParticipants: Number(r[5] || 0) || 0,
+        raceDate: String(r[6] || '').trim(),
+        status: String(r[7] || 'SCHEDULED').trim().toUpperCase(),
+        format: String(r[8] || 'POINTS // KHAN').trim(),
+        notes: String(r[9] || '').trim(),
+        updatedAt: String(r[10] || '').trim(),
+        updatedBy: String(r[11] || '').trim()
+      };
+      rounds.push(roundObj);
+      roundMap[rid] = roundObj;
+    }
+  }
+
+  rounds.sort(function (a, b) {
+    if (a.roundNum !== b.roundNum) return a.roundNum - b.roundNum;
+    return String(a.roundId).localeCompare(String(b.roundId));
+  });
+
+  var resSh = vault.getSheetByName('LeagueResults');
+  var resLast = resSh ? resSh.getLastRow() : 1;
+  var results = [];
+  var driverMap = {};
+
+  if (resLast >= 2) {
+    var resRows = resSh.getRange(2, 1, resLast - 1, 12).getDisplayValues();
+    for (var j = 0; j < resRows.length; j++) {
+      var rr = resRows[j];
+      var resultId = String(rr[0] || '').trim();
+      var rId = String(rr[1] || '').trim();
+      var driverNick = String(rr[3] || '').trim();
+      if (!resultId || !rId || !driverNick) continue;
+      var pos = Number(rr[2] || 0) || 0;
+      var pts = Number(rr[6] || 0) || 0;
+      var bonus = Number(rr[7] || 0) || 0;
+      var total = Number(rr[8] || (pts + bonus));
+      if (isNaN(total)) total = pts + bonus;
+      var st = String(rr[9] || 'FINISHED').trim().toUpperCase();
+
+      var entry = {
+        resultId: resultId,
+        roundId: rId,
+        position: pos,
+        driverNick: driverNick,
+        teamOrClan: String(rr[4] || '').trim(),
+        primaryCar: String(rr[5] || '').trim(),
+        points: pts,
+        bonusPoints: bonus,
+        totalPoints: total,
+        status: st,
+        notes: String(rr[10] || '').trim(),
+        updatedAt: String(rr[11] || '').trim()
+      };
+      results.push(entry);
+
+      var key = driverNick.toLowerCase();
+      if (!driverMap[key]) {
+        driverMap[key] = {
+          driverNick: driverNick,
+          teamOrClan: entry.teamOrClan,
+          primaryCar: entry.primaryCar,
+          basePoints: 0,
+          bonusPoints: 0,
+          totalPoints: 0,
+          roundsRaced: 0,
+          wins: 0,
+          podiums: 0,
+          bestFinish: null,
+          roundBreakdown: {}
+        };
+      }
+      var agg = driverMap[key];
+      if (entry.teamOrClan) agg.teamOrClan = entry.teamOrClan;
+      if (entry.primaryCar) agg.primaryCar = entry.primaryCar;
+      agg.basePoints += pts;
+      agg.bonusPoints += bonus;
+      agg.totalPoints += total;
+      if (st !== 'DNS') agg.roundsRaced++;
+      if (st !== 'DNF' && st !== 'DQ' && st !== 'DNS' && pos > 0) {
+        if (pos === 1) agg.wins++;
+        if (pos <= 3) agg.podiums++;
+        if (agg.bestFinish === null || pos < agg.bestFinish) agg.bestFinish = pos;
+      }
+      var rndMeta = roundMap[rId] || {};
+      agg.roundBreakdown[rId] = {
+        roundNum: rndMeta.roundNum || 0,
+        khanLocation: rndMeta.khanLocation || '',
+        position: pos,
+        points: pts,
+        bonusPoints: bonus,
+        totalPoints: total,
+        status: st
+      };
+    }
+  }
+
+  results.sort(function (a, b) {
+    if (a.roundId !== b.roundId) return String(a.roundId).localeCompare(String(b.roundId));
+    if (a.position && b.position && a.position !== b.position) return a.position - b.position;
+    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+    return String(a.driverNick).localeCompare(String(b.driverNick));
+  });
+
+  var standings = [];
+  var keys = Object.keys(driverMap);
+  for (var k = 0; k < keys.length; k++) {
+    standings.push(driverMap[keys[k]]);
+  }
+  standings.sort(function (a, b) {
+    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+    if (b.wins !== a.wins) return b.wins - a.wins;
+    if (b.podiums !== a.podiums) return b.podiums - a.podiums;
+    var af = a.bestFinish === null ? 999 : a.bestFinish;
+    var bf = b.bestFinish === null ? 999 : b.bestFinish;
+    if (af !== bf) return af - bf;
+    return String(a.driverNick).localeCompare(String(b.driverNick));
+  });
+  for (var sIdx = 0; sIdx < standings.length; sIdx++) {
+    standings[sIdx].rank = sIdx + 1;
+  }
+
+  var completedCount = 0;
+  var liveCount = 0;
+  var peakParticipants = 0;
+  for (var rIdx = 0; rIdx < rounds.length; rIdx++) {
+    if (rounds[rIdx].status === 'COMPLETED') completedCount++;
+    if (rounds[rIdx].status === 'LIVE') liveCount++;
+    if (rounds[rIdx].totalParticipants > peakParticipants) peakParticipants = rounds[rIdx].totalParticipants;
+  }
+
+  return {
+    ok: true,
+    rounds: rounds,
+    results: results,
+    standings: standings,
+    summary: {
+      totalRounds: rounds.length,
+      completedRounds: completedCount,
+      liveRounds: liveCount,
+      peakParticipants: peakParticipants,
+      rankedDrivers: standings.length
+    }
+  };
+}
+
+function handleSaveLeagueRound(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+
+  var title = String(data.title || '').trim().slice(0, 120);
+  var khanLocation = String(data.khanLocation || '').trim().slice(0, 100);
+  var roundNum = Number(data.roundNum || 1);
+  var totalParticipants = Number(data.totalParticipants || 0);
+  var season = String(data.season || 'SEASON 2027').trim().slice(0, 40) || 'SEASON 2027';
+  var raceDate = String(data.raceDate || '').trim().slice(0, 40);
+  var status = String(data.status || 'SCHEDULED').trim().toUpperCase();
+  var format = String(data.format || 'POINTS // KHAN').trim().slice(0, 60) || 'POINTS // KHAN';
+  var notes = String(data.notes || '').trim().slice(0, 500);
+
+  if (!khanLocation) {
+    return jsonResponse({ ok: false, error: 'Khan location is required for the race round.' });
+  }
+  if (isNaN(roundNum) || roundNum < 1) {
+    return jsonResponse({ ok: false, error: 'Round number must be >= 1.' });
+  }
+  if (isNaN(totalParticipants) || totalParticipants < 0) totalParticipants = 0;
+  if (['SCHEDULED', 'LIVE', 'COMPLETED'].indexOf(status) === -1) status = 'SCHEDULED';
+  if (!title) title = 'ROUND ' + roundNum + ' // ' + khanLocation.toUpperCase();
+
+  var sh = vault.getSheetByName('LeagueRounds');
+  var last = sh.getLastRow();
+  var incomingId = String(data.roundId || '').trim();
+  var foundRow = -1;
+  if (incomingId && last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0] || '').trim() === incomingId) {
+        foundRow = 2 + i;
+        break;
+      }
+    }
+  }
+
+  var roundId = foundRow !== -1 ? incomingId : ('rnd_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+  var rowVals = [
+    roundId,
+    safeText(season),
+    roundNum,
+    safeText(title),
+    safeText(khanLocation),
+    totalParticipants,
+    safeText(raceDate),
+    status,
+    safeText(format),
+    safeText(notes),
+    nowIso(),
+    guard.user.email
+  ];
+
+  if (foundRow !== -1) {
+    sh.getRange(foundRow, 1, 1, 12).setValues([rowVals]);
+  } else {
+    sh.appendRow(rowVals);
+  }
+
+  var payload = getLeagueDataPayload(vault);
+  payload.savedRoundId = roundId;
+  payload.user = buildUserPayload(vault, guard.user);
+  return jsonResponse(payload);
+}
+
+function handleDeleteLeagueRound(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+
+  var roundId = String(data.roundId || '').trim();
+  if (!roundId) return jsonResponse({ ok: false, error: 'roundId is required.' });
+
+  var rSh = vault.getSheetByName('LeagueRounds');
+  var rLast = rSh.getLastRow();
+  if (rLast >= 2) {
+    var rIds = rSh.getRange(2, 1, rLast - 1, 1).getDisplayValues();
+    for (var i = rIds.length - 1; i >= 0; i--) {
+      if (String(rIds[i][0] || '').trim() === roundId) {
+        rSh.deleteRow(2 + i);
+      }
+    }
+  }
+
+  var resSh = vault.getSheetByName('LeagueResults');
+  var resLast = resSh.getLastRow();
+  if (resLast >= 2) {
+    var resRows = resSh.getRange(2, 1, resLast - 1, 2).getDisplayValues();
+    for (var j = resRows.length - 1; j >= 0; j--) {
+      if (String(resRows[j][1] || '').trim() === roundId) {
+        resSh.deleteRow(2 + j);
+      }
+    }
+  }
+
+  var payload = getLeagueDataPayload(vault);
+  payload.user = buildUserPayload(vault, guard.user);
+  return jsonResponse(payload);
+}
+
+function handleSaveLeagueRoundResults(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+
+  var roundId = String(data.roundId || '').trim();
+  if (!roundId) return jsonResponse({ ok: false, error: 'Select a race round first.' });
+
+  var rSh = vault.getSheetByName('LeagueRounds');
+  var rLast = rSh.getLastRow();
+  var roundRow = -1;
+  if (rLast >= 2) {
+    var rIds = rSh.getRange(2, 1, rLast - 1, 1).getDisplayValues();
+    for (var i = 0; i < rIds.length; i++) {
+      if (String(rIds[i][0] || '').trim() === roundId) {
+        roundRow = 2 + i;
+        break;
+      }
+    }
+  }
+  if (roundRow === -1) {
+    return jsonResponse({ ok: false, error: 'Race round not found: ' + roundId });
+  }
+
+  var incoming = Array.isArray(data.results) ? data.results : [];
+  var resSh = vault.getSheetByName('LeagueResults');
+  var resLast = resSh.getLastRow();
+  if (resLast >= 2) {
+    var oldRows = resSh.getRange(2, 1, resLast - 1, 2).getDisplayValues();
+    for (var j = oldRows.length - 1; j >= 0; j--) {
+      if (String(oldRows[j][1] || '').trim() === roundId) {
+        resSh.deleteRow(2 + j);
+      }
+    }
+  }
+
+  var ts = nowIso();
+  var toInsert = [];
+  for (var k = 0; k < incoming.length; k++) {
+    var item = incoming[k] || {};
+    var nick = String(item.driverNick || '').trim().slice(0, 60);
+    if (!nick) continue;
+    var pos = Number(item.position || (toInsert.length + 1)) || (toInsert.length + 1);
+    var pts = Number(item.points || 0);
+    if (isNaN(pts)) pts = 0;
+    var bonus = Number(item.bonusPoints || 0);
+    if (isNaN(bonus)) bonus = 0;
+    var total = pts + bonus;
+    var st = String(item.status || 'FINISHED').trim().toUpperCase();
+    if (['FINISHED', 'DNF', 'DQ', 'DNS'].indexOf(st) === -1) st = 'FINISHED';
+    toInsert.push([
+      'res_' + Date.now() + '_' + k + '_' + Math.floor(Math.random() * 1000),
+      roundId,
+      pos,
+      safeText(nick),
+      safeText(String(item.teamOrClan || '').trim().slice(0, 60)),
+      safeText(String(item.primaryCar || '').trim().slice(0, 60)),
+      pts,
+      bonus,
+      total,
+      st,
+      safeText(String(item.notes || '').trim().slice(0, 200)),
+      ts
+    ]);
+  }
+
+  if (toInsert.length > 0) {
+    var startRow = resSh.getLastRow() + 1;
+    resSh.getRange(startRow, 1, toInsert.length, 12).setValues(toInsert);
+  }
+
+  if (data.totalParticipants !== undefined && data.totalParticipants !== null && data.totalParticipants !== '') {
+    var tp = Number(data.totalParticipants);
+    if (!isNaN(tp) && tp >= 0) {
+      rSh.getRange(roundRow, 6).setValue(tp);
+      rSh.getRange(roundRow, 11).setValue(ts);
+      rSh.getRange(roundRow, 12).setValue(guard.user.email);
+    }
+  }
+
+  var payload = getLeagueDataPayload(vault);
+  payload.savedResultsCount = toInsert.length;
+  payload.user = buildUserPayload(vault, guard.user);
+  return jsonResponse(payload);
+}
+
+function getInfamousBooksPayload(vault, rawBookKey) {
+  var bookFilter = String(rawBookKey || 'all').trim().toLowerCase();
+  var sh = vault.getSheetByName('InfamousBooks');
+  var last = sh ? sh.getLastRow() : 1;
+  var entries = [];
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, 11).getDisplayValues();
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var eid = String(r[0] || '').trim();
+      var bk = String(r[1] || '').trim().toLowerCase();
+      if (!eid || !bk) continue;
+      if (bookFilter !== 'all' && bk !== bookFilter) continue;
+      entries.push({
+        entryId: eid,
+        bookKey: bk,
+        chapterNum: Number(r[2] || (i + 1)) || (i + 1),
+        title: String(r[3] || '').trim(),
+        driverNick: String(r[4] || '').trim(),
+        vehicle: String(r[5] || '').trim(),
+        recordStat: String(r[6] || '').trim(),
+        story: String(r[7] || '').trim(),
+        season: String(r[8] || 'SEASON 2027').trim(),
+        updatedAt: String(r[9] || '').trim(),
+        updatedBy: String(r[10] || '').trim()
+      });
+    }
+  }
+  entries.sort(function (a, b) {
+    if (a.bookKey !== b.bookKey) return String(a.bookKey).localeCompare(String(b.bookKey));
+    if (a.chapterNum !== b.chapterNum) return a.chapterNum - b.chapterNum;
+    return String(a.entryId).localeCompare(String(b.entryId));
+  });
+  return {
+    ok: true,
+    book: bookFilter,
+    entries: entries
+  };
+}
+
+function handleSaveInfamousEntry(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+
+  var bookKey = String(data.bookKey || '').trim().toLowerCase();
+  if (bookKey !== 'bayview' && bookKey !== 'rockport') {
+    return jsonResponse({ ok: false, error: 'Book key must be "bayview" or "rockport".' });
+  }
+  var title = String(data.title || '').trim().slice(0, 140);
+  var driverNick = String(data.driverNick || '').trim().slice(0, 60);
+  var vehicle = String(data.vehicle || '').trim().slice(0, 80);
+  var recordStat = String(data.recordStat || '').trim().slice(0, 100);
+  var story = String(data.story || '').trim().slice(0, 2000);
+  var season = String(data.season || 'SEASON 2027').trim().slice(0, 40) || 'SEASON 2027';
+  var chapterNum = Number(data.chapterNum || 1) || 1;
+  if (!title || !story) {
+    return jsonResponse({ ok: false, error: 'Chapter title and chronicle text are required.' });
+  }
+
+  var sh = vault.getSheetByName('InfamousBooks');
+  var last = sh.getLastRow();
+  var incomingId = String(data.entryId || '').trim();
+  var foundRow = -1;
+  if (incomingId && last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0] || '').trim() === incomingId) {
+        foundRow = 2 + i;
+        break;
+      }
+    }
+  }
+
+  var entryId = foundRow !== -1 ? incomingId : ('book_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+  var rowVals = [
+    entryId,
+    bookKey,
+    chapterNum,
+    safeText(title),
+    safeText(driverNick),
+    safeText(vehicle),
+    safeText(recordStat),
+    safeText(story),
+    safeText(season),
+    nowIso(),
+    guard.user.email
+  ];
+  if (foundRow !== -1) {
+    sh.getRange(foundRow, 1, 1, 11).setValues([rowVals]);
+  } else {
+    sh.appendRow(rowVals);
+  }
+
+  var payload = getInfamousBooksPayload(vault, data.returnAll ? 'all' : bookKey);
+  payload.savedEntryId = entryId;
+  payload.user = buildUserPayload(vault, guard.user);
+  return jsonResponse(payload);
+}
+
+function handleDeleteInfamousEntry(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+
+  var entryId = String(data.entryId || '').trim();
+  if (!entryId) return jsonResponse({ ok: false, error: 'entryId is required.' });
+
+  var sh = vault.getSheetByName('InfamousBooks');
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (var i = ids.length - 1; i >= 0; i--) {
+      if (String(ids[i][0] || '').trim() === entryId) {
+        sh.deleteRow(2 + i);
+      }
+    }
+  }
+
+  var payload = getInfamousBooksPayload(vault, data.returnAll === false ? String(data.bookKey || 'all') : 'all');
+  payload.user = buildUserPayload(vault, guard.user);
+  return jsonResponse(payload);
+}
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
@@ -1123,6 +1631,11 @@ function doPost(e) {
     if (action === 'postComment') return handlePostComment(data);
     if (action === 'toggleCommentLike') return handleToggleCommentLike(data);
     if (action === 'claimItem') return handleClaimItemPost(data);
+    if (action === 'saveLeagueRound') return handleSaveLeagueRound(data);
+    if (action === 'deleteLeagueRound') return handleDeleteLeagueRound(data);
+    if (action === 'saveLeagueRoundResults') return handleSaveLeagueRoundResults(data);
+    if (action === 'saveInfamousEntry') return handleSaveInfamousEntry(data);
+    if (action === 'deleteInfamousEntry') return handleDeleteInfamousEntry(data);
 
     var eventKey = String(data.event || '').trim();
     var cfg = SHEETS_CONFIG[eventKey];
