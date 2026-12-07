@@ -4,12 +4,8 @@
 
 # WOTAN RACE // CLANDESTINE STREET SERIES 2027
 
-**Official Underground Street-Racing Championships • DVDs • 3D Street Magazines**
 
-[![PORTAL](https://img.shields.io/badge/OPEN_PORTAL-WOTANRACE.ORG-E10600?style=for-the-badge&labelColor=0d0d13)](https://www.wotanrace.org/)
-[![BAYVIEW](https://img.shields.io/badge/REGISTER-GOAT_CUP_BAYVIEW-E10600?style=for-the-badge&labelColor=0d0d13)](https://www.wotanrace.org/register/race/bayview/)
-[![ROCKPORT](https://img.shields.io/badge/REGISTER-GOAT_CUP_ROCKPORT-E10600?style=for-the-badge&labelColor=0d0d13)](https://www.wotanrace.org/register/race/rockport/)
-[![KHANDESTINE](https://img.shields.io/badge/REGISTER-KHANDESTINE_LEAGUE-16a34a?style=for-the-badge&labelColor=0d0d13)](https://www.wotanrace.org/register/race/khandestine/)
+
 
 </div>
 
