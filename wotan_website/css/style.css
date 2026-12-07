@@ -4411,3 +4411,159 @@ input {
 }
 .auth-provider-btn .oauth-btn-icon { width:18px; height:18px; flex:0 0 18px; }
 .auth-modal-desc[hidden], .auth-email-form [hidden] { display:none !important; }
+
+
+.reg-s2-top {
+  gap: 9px;
+}
+
+.reg-s2-top-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reg-s2-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+}
+
+.reg-s2-meta-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  color: var(--silver);
+  font-size: 0.72rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.reg-s2-meta-item strong {
+  flex: 0 0 auto;
+  color: var(--red-glow);
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+}
+
+.goat-cup-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.goat-cup-banner {
+  position: relative;
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid var(--red);
+  border-radius: 16px;
+  background-color: var(--bg-card);
+  background-position: center;
+  background-size: cover;
+  color: var(--white);
+  text-decoration: none;
+  transition: border-color 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+}
+
+.goat-cup-banner:hover {
+  border-color: var(--red-glow);
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.goat-cup-banner-mark,
+.goat-cup-banner-cta {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.goat-cup-banner-mark {
+  font-size: clamp(1rem, 2vw, 1.35rem);
+}
+
+.goat-cup-banner-cta {
+  padding: 10px 16px;
+  border: 1px solid var(--red-glow);
+  border-radius: 999px;
+  background: rgba(225, 6, 0, 0.86);
+  font-size: 0.7rem;
+}
+
+.goat-winners-card {
+  margin-top: 16px;
+}
+
+.goat-winners-table-wrap {
+  overflow-x: auto;
+}
+
+.goat-winners-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.goat-winners-table th,
+.goat-winners-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.goat-winners-table th {
+  color: var(--red-glow);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+}
+
+.goat-winners-table td {
+  color: var(--silver);
+  font-size: 0.82rem;
+}
+
+.goat-winners-table td strong {
+  color: var(--white);
+  font-family: var(--font-display);
+}
+
+.goat-winner-cup {
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+
+.goat-winners-table .roster-empty {
+  padding: 24px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .goat-cup-choices {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .goat-cup-banner {
+    min-height: 190px;
+  }
+
+  .reg-s2-meta-grid {
+    gap: 7px 8px;
+  }
+}
