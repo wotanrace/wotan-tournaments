@@ -376,10 +376,61 @@
 .mag-desk-controls {
   background: #09090d;
   border-top: 1px solid var(--wotan-border);
-  padding: 10px 14px;
+  padding: 8px 14px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.mag-clean-controls {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
+}
+
+.mag-clean-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #14141c;
+  border: 1px solid var(--wotan-border);
+  color: #e5e7eb;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.mag-clean-btn:hover {
+  border-color: var(--wotan-red-bright);
+  color: #fff;
+}
+
+.mag-clean-btn.active {
+  background: rgba(230, 25, 46, 0.22);
+  border-color: var(--wotan-red-bright);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(230, 25, 46, 0.35);
+}
+
+.mag-hand-icon {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.desk-viewport.is-hand {
+  cursor: grab;
+}
+
+.desk-viewport.is-hand.is-dragging {
+  cursor: grabbing;
 }
 
 .mag-controls-row {

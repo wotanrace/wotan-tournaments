@@ -9,38 +9,7 @@ window.WOTAN_CONFIG = {
     GOOGLE_CLIENT_ID: '285061551196-2hmbk28iu3g06ma6k8pngiof4lq19bup.apps.googleusercontent.com'
   },
 
-  MYSTERY_SHOP: [
-    {
-      id: 'mystery-01',
-      slot: 'MYSTERY DROP #01',
-      code: '??? // CIPHER KEY',
-      name: 'SHADOW CIPHER KEY',
-      tag: 'PHANTOM-01',
-      rarity: 'CLANDESTINE',
-      priceLabel: 'GHOST DROP // 001',
-      desc: 'Encrypted lower-docks garage ignition token. Reveals true street clearance inside an authenticated Vault.'
-    },
-    {
-      id: 'mystery-02',
-      slot: 'MYSTERY DROP #02',
-      code: '??? // TURBO CORE',
-      name: 'PHANTOM NITRO CORE',
-      tag: 'APEX-02',
-      rarity: 'UNLISTED',
-      priceLabel: 'GHOST DROP // 002',
-      desc: 'Unlisted twin-scroll spool core recovered after midnight Bayview runs. Boost telemetry: REDACTED.'
-    },
-    {
-      id: 'mystery-03',
-      slot: 'MYSTERY DROP #03',
-      code: '??? // SIGNAL TAPE',
-      name: 'WRAITH MASTER TAPE',
-      tag: 'WRAITH-03',
-      rarity: 'SECRET',
-      priceLabel: 'GHOST DROP // 003',
-      desc: 'Analog cassette carrying forbidden Rockport & Khandestine telemetry coordinates.'
-    }
-  ],
+  MYSTERY_SHOP: [],
 
   SOCIALS: [
     {
@@ -90,23 +59,29 @@ window.WOTAN_CONFIG = {
     {
       id: 'dvd-001',
       edition: '#001',
-      status: 'COMING SOON',
+      title: 'DVD VOLUME #001',
+      status: 'WATCH NOW',
       alt: 'DVD Volume #001',
-      cover: 'assets/dvd_bayview.jpg'
+      cover: 'assets/dvd_bayview.jpg',
+      youtubeUrl: 'https://www.youtube.com/watch?v=8sf7xfngxak'
     },
     {
       id: 'dvd-002',
       edition: '#002',
-      status: 'COMING SOON',
+      title: 'DVD VOLUME #002',
+      status: 'WATCH NOW',
       alt: 'DVD Volume #002',
-      cover: 'assets/dvd_mw.jpg'
+      cover: 'assets/dvd_mw.jpg',
+      youtubeUrl: 'https://www.youtube.com/watch?v=8sf7xfngxak'
     },
     {
       id: 'dvd-003',
       edition: '#003',
-      status: 'COMING SOON',
+      title: 'DVD VOLUME #003',
+      status: 'WATCH NOW',
       alt: 'DVD Volume #003',
-      cover: 'assets/dvd_classic.jpg'
+      cover: 'assets/dvd_classic.jpg',
+      youtubeUrl: 'https://www.youtube.com/watch?v=8sf7xfngxak'
     }
   ],
 
@@ -168,104 +143,61 @@ window.WOTAN_CONFIG = {
     'Volkswagen Golf GTI'
   ],
 
-  INFAMOUS_BOOKS: {
+  PAST_WINNERS_PAGES: {
     bayview: {
       key: 'bayview',
-      navKey: 'infamous-bayview',
-      badge: 'BAYVIEW ARCHIVES // STREET CODEX',
-      title: 'THE INFAMOUS BOOK OF BAYVIEW',
-      accentWord: 'BAYVIEW',
-      kicker: 'GOAT CUP - BAYVIEW • OFFICIAL CHRONICLE & HALL OF INFAMY',
-      description: 'Every highway run, pink-slip standoff, and undisputed #GOAT record carved into the streets of Bayview.',
+      navKey: 'past-winners-bayview',
+      badge: 'GOAT CUP // BAYVIEW',
+      title: 'PAST WINNERS // BAYVIEW',
+      titleHtml: 'PAST <span class="accent">WINNERS</span> // BAYVIEW',
+      kicker: 'BAYVIEW SEASON CHAMPIONS',
+      description: 'Official list of past winners by season in GOAT CUP - Bayview.',
       headerArt: 'assets/header_bayview.jpg',
-      logo: 'assets/logo_bayview.jpg',
+      logo: 'assets/logo_goat.jpg',
       eventKey: 'bayview',
       eventRoute: 'register/race/bayview/',
-      eventName: 'GOAT CUP - BAYVIEW',
-      prizeSummary: '250,000 COIN + STREET REWARDS',
+      eventName: 'BAYVIEW',
+      prizeSummary: '250,000 COIN • 1x DVD • 1x MAG • #GOAT',
       communityTarget: 'infamous-bayview',
-      defaultChapters: [
-        {
-          entryId: 'seed-bv-1',
-          chapterNum: 1,
-          season: 'CODEX RULEBOOK',
-          driverNick: 'WOTAN RACE STEWARDS',
-          vehicle: 'OPEN TIER // STREET CLASS',
-          recordStat: '250,000 COIN PURSE',
-          title: 'I. THE BRIDGE DISTRICT PACTS',
-          story: 'Bayview runs ignite when traffic thins along the Beacon Hill and Coal Harbor expressways. In GOAT CUP - BAYVIEW elimination heats, hesitation at the merge means sitting out until the next bracket.'
-        },
-        {
-          entryId: 'seed-bv-2',
-          chapterNum: 2,
-          season: 'CODEX ARCHIVE',
-          driverNick: 'JACKSON HEIGHTS KINGS',
-          vehicle: 'NISSAN SKYLINE GT-R / COROLLA AE86',
-          recordStat: '1x DVD + 1x MAG COVER',
-          title: 'II. TOUGE APEX & HIGHWAY DRAFT',
-          story: 'Bayview rewards drivers who master both low-gear switchbacks above Jackson Heights and high-speed slipstream duels through the Airport tunnel loop. Backup chassis registration is mandatory in case of mechanical forfeit.'
-        },
-        {
-          entryId: 'seed-bv-3',
-          chapterNum: 3,
-          season: 'CODEX ARCHIVE',
-          driverNick: '#GOAT CREW HUNTERS',
-          vehicle: 'ALL REGISTERED CHASSIS',
-          recordStat: '#GOAT CREW TAG',
-          title: 'III. EARNING THE INFAMOUS INK',
-          story: 'Only finalists, undefeated heat kings, and drivers who settle rivalries cleanly on Wotan live broadcasts are inscribed into The Infamous Book of Bayview by race control.'
-        }
-      ]
+      defaultChapters: []
     },
     rockport: {
       key: 'rockport',
-      navKey: 'infamous-rockport',
-      badge: 'ROCKPORT ARCHIVES // STREET CODEX',
-      title: 'THE INFAMOUS BOOK OF ROCKPORT',
-      accentWord: 'ROCKPORT',
-      kicker: 'GOAT CUP - ROCKPORT • STREET CHRONICLES & BOUNTY LEDGER',
-      description: 'Tollbooth sprints, Rosewood perimeter runs, and the drivers ruthless enough to survive Rockport elimination brackets.',
+      navKey: 'past-winners-rockport',
+      badge: 'GOAT CUP // ROCKPORT',
+      title: 'PAST WINNERS // ROCKPORT',
+      titleHtml: 'PAST <span class="accent">WINNERS</span> // ROCKPORT',
+      kicker: 'ROCKPORT SEASON CHAMPIONS',
+      description: 'Official list of past winners by season in GOAT CUP - Rockport.',
       headerArt: 'assets/header_mw.jpg',
-      logo: 'assets/logo_mw.jpg',
+      logo: 'assets/logo_goat.jpg',
       eventKey: 'mw',
       eventRoute: 'register/race/rockport/',
-      eventName: 'GOAT CUP - ROCKPORT',
-      prizeSummary: '250,000 COIN + STREET REWARDS',
+      eventName: 'ROCKPORT',
+      prizeSummary: '250,000 COIN • 1x DVD • 1x MAG • #GOAT',
       communityTarget: 'infamous-rockport',
-      defaultChapters: [
-        {
-          entryId: 'seed-rp-1',
-          chapterNum: 1,
-          season: 'CODEX RULEBOOK',
-          driverNick: 'ROCKPORT RACE CONTROL',
-          vehicle: 'OPEN TIER // STREET CLASS',
-          recordStat: '250,000 COIN PURSE',
-          title: 'I. ROSEWOOD TO CAMDEN BEACH',
-          story: 'Across Rockport, raw straight-line pull means nothing if you lose exit speed through Camden industrial chicanes. GOAT CUP - ROCKPORT brackets pit direct rivals head-to-head until only one machine stands.'
-        },
-        {
-          entryId: 'seed-rp-2',
-          chapterNum: 2,
-          season: 'CODEX ARCHIVE',
-          driverNick: 'HIGHWAY 99 OUTLAWS',
-          vehicle: 'MAZDA RX-7 / MITSUBISHI LANCER EVO VIII',
-          recordStat: '1x DVD + 1x MAG COVER',
-          title: 'II. TOLLBOOTH DISCIPLINE',
-          story: 'Every tenth of a second gained cleanly through Rockport highway sectors separates finalists from bracket casualties. Jump starts, corner-cutting, or unsanctioned blocking carry automatic DQ.'
-        },
-        {
-          entryId: 'seed-rp-3',
-          chapterNum: 3,
-          season: 'CODEX ARCHIVE',
-          driverNick: 'ROCKPORT MOST WANTED',
-          vehicle: 'ALL REGISTERED CHASSIS',
-          recordStat: '#GOAT CREW TAG',
-          title: 'III. ROCKPORT INSCRIPTION',
-          story: 'Victors of GOAT CUP - ROCKPORT carve their nickname, machine, and season record into these pages for permanent preservation inside the Wotan Street Series vault.'
-        }
-      ]
+      defaultChapters: []
+    },
+    khandestine: {
+      key: 'khandestine',
+      navKey: 'past-winners-khandestine',
+      badge: 'KHANDESTINE LEAGUE',
+      title: 'PAST WINNERS // KHANDESTINE',
+      titleHtml: 'PAST <span class="accent">WINNERS</span> // KHANDESTINE',
+      kicker: 'NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
+      description: 'Official list of past winners by season in Khandestine League.',
+      headerArt: 'assets/header_league2027.jpg',
+      logo: 'assets/logo_khan.svg',
+      eventKey: 'league2027',
+      eventRoute: 'register/race/khandestine/',
+      eventName: 'KHANDESTINE',
+      prizeSummary: '$100 USD CASH • 10,000,000 COINS • 1x DVD & MAG • KHAN',
+      communityTarget: 'past-winners-khandestine',
+      defaultChapters: []
     }
   },
+
+  INFAMOUS_BOOKS: null,
 
   LEAGUE_PRESETS: {
     KHAN_LOCATIONS: [
@@ -624,13 +556,11 @@ window.WOTAN_CONFIG = {
       headerArt: 'assets/header_bayview.jpg',
       rewardsArt: 'assets/rewards_bayview.png',
       rewardsList: [
-        { title: '250,000', sub: 'COIN', accent: 'gold' },
-        { title: 'WINNER OF CREW TAG', sub: '#GOAT', accent: 'red' },
-        { title: 'WINNER OF 1x DVD', sub: '30 SEG', accent: 'white' },
-        { title: 'WINNER OF 1x MAGAZINE', sub: 'COVER', accent: 'white' },
-        { title: 'INFAMOUS BOOK', sub: 'OF THE STREETS', accent: 'white' }
-      ],
-      rewardsNote: 'illegal money ~ clandestine transfer'
+        { kicker: 'WINNER OF', value: '250,000 COIN', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: 'CREW TAG #GOAT', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: '30 SEC DVD', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: 'MAGAZINE COVER', accent: 'white' }
+      ]
     },
     mw: {
       key: 'mw',
@@ -720,13 +650,11 @@ window.WOTAN_CONFIG = {
       headerArt: 'assets/header_mw.jpg',
       rewardsArt: 'assets/rewards_mw.png',
       rewardsList: [
-        { title: '250,000', sub: 'COIN', accent: 'gold' },
-        { title: 'WINNER OF CREW TAG', sub: '#GOAT', accent: 'red' },
-        { title: 'WINNER OF 1x DVD', sub: '30 SEG', accent: 'white' },
-        { title: 'WINNER OF 1x MAGAZINE', sub: 'COVER', accent: 'white' },
-        { title: 'INFAMOUS BOOK', sub: 'OF THE STREETS', accent: 'white' }
-      ],
-      rewardsNote: 'illegal money ~ clandestine transfer'
+        { kicker: 'WINNER OF', value: '250,000 COIN', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: 'CREW TAG #GOAT', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: '30 SEC DVD', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: 'MAGAZINE COVER', accent: 'white' }
+      ]
     },
     league2027: {
       key: 'league2027',
@@ -736,6 +664,7 @@ window.WOTAN_CONFIG = {
       name: 'KHANDESTINE LEAGUE',
       shortName: 'KHANDESTINE LEAGUE',
       heroTitleHtml: 'KHANDESTINE <span class="accent">//</span> LEAGUE',
+      heroKicker: 'NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       seasonBadge: 'ANNUAL POINTS • SEASON',
       subtitle: 'Registration & Historic - Season 1',
       sectionRightTitle: 'WINNER REWARDS',
@@ -748,7 +677,7 @@ window.WOTAN_CONFIG = {
         { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
       trackNote: 'Annual points league. Register 2 cars and keep their exact paint, decals, and look unchanged all season.',
-      rulesPreview: 'Annual points championship (Jan-Dec 2027). No cheats or dyno bugs, Safety Car active, and both registered cars must keep their original visual identity all year.',
+      rulesPreview: 'Annual points championship (Jan-Dec 2027). No cheats or dyno bugs, Safety Car active, and both registered cars must keep their original look all year.',
       fullRulesHtml: `
         <div class="rules-doc">
           <div class="rules-doc-hero">
@@ -877,10 +806,10 @@ window.WOTAN_CONFIG = {
       headerArt: 'assets/header_league2027.jpg',
       rewardsArt: 'assets/rewards_league2027.png',
       rewardsList: [
-        { title: '$100 USD CASH', sub: 'CASH PRIZE', accent: 'cash' },
-        { title: '10,000,000', sub: 'COINS', accent: 'gold' },
-        { title: '1x DVD & MAG', sub: 'WINNER EDITION', accent: 'white' },
-        { title: 'CREW TAG', sub: 'KHAN • 1 WINNER / YEAR', accent: 'red' }
+        { kicker: 'WINNER OF', value: '$100 USD CASH', accent: 'cash' },
+        { kicker: 'WINNER OF', value: '10,000,000 COINS', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: 'DVD & MAG EDITION', accent: 'white' },
+        { kicker: 'WINNER OF 1x', value: 'CREW TAG #KHAN', accent: 'white' }
       ]
     }
   },
