@@ -544,6 +544,8 @@
 
 .px-pilot-popup {
   position: fixed;
+  left: -9999px;
+  top: -9999px;
   z-index: 9950;
   width: min(470px, calc(100vw - 24px));
   max-height: calc(100vh - 24px);
@@ -555,6 +557,7 @@
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.9), 0 0 28px rgba(225, 6, 0, 0.25);
   backdrop-filter: blur(10px);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transition: opacity 0.15s ease;
   overflow: hidden;
@@ -562,6 +565,7 @@
 
 .px-pilot-popup.open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
