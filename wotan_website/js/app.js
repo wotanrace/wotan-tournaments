@@ -249,29 +249,31 @@
       <div id="wotanAuthModal" class="wotan-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
         <div class="wotan-modal">
           <div class="wotan-modal-head">
-            <span id="authModalTitle">// PILOT VAULT AUTHENTICATION</span>
+            <span id="authModalTitle">// LOGIN</span>
             <button type="button" id="authModalClose" class="wotan-modal-close" aria-label="Close">✕</button>
           </div>
           <div class="wotan-modal-body">
-            <p id="authModalDesc" class="auth-modal-desc">Choose your login provider or register directly with any email (saved in Google Drive Vault) to track Elo, comment, like, and unlock Loja Fantasma drops.</p>
+            <p id="authModalDesc" class="auth-modal-desc" hidden></p>
             <div class="auth-provider-stack">
               <button type="button" id="authGoogleDriveBtn" class="auth-provider-btn google-drive-btn">
-                <span>GOOGLE DRIVE // GOOGLE ACCOUNT</span>
+                <svg class="oauth-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.06H12v3.9h5.38a4.6 4.6 0 0 1-2 3.02v2.53h3.25c1.9-1.75 2.97-4.33 2.97-7.39z"/><path fill="#34A853" d="M12 22c2.7 0 4.97-.9 6.63-2.38l-3.25-2.53c-.9.6-2.05.96-3.38.96-2.6 0-4.8-1.76-5.6-4.12H3.04v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 13.93A6 6 0 0 1 6.08 12c0-.67.12-1.32.32-1.93v-2.6H3.04A10 10 0 0 0 2 12c0 1.62.39 3.15 1.04 4.53l3.36-2.6z"/><path fill="#EA4335" d="M12 5.95c1.47 0 2.8.5 3.84 1.52l2.88-2.88A9.62 9.62 0 0 0 12 2a10 10 0 0 0-8.96 5.47l3.36 2.6c.8-2.36 3-4.12 5.6-4.12z"/></svg>
+                <span>CONTINUE WITH GOOGLE</span>
               </button>
               <button type="button" id="authGithubBtn" class="auth-provider-btn">
-                <span>GITHUB ACCOUNT // OAUTH</span>
+                <span>CONTINUE WITH GITHUB</span>
               </button>
             </div>
             <div class="auth-divider"><span>OR // EMAIL ACCOUNT (SHEET DB)</span></div>
             <div class="auth-mode-tabs">
-              <button type="button" id="authTabRegister" class="auth-mode-tab active">REGISTER ACCOUNT</button>
-              <button type="button" id="authTabLogin" class="auth-mode-tab">SIGN IN</button>
+              <button type="button" id="authTabRegister" class="auth-mode-tab">REGISTER</button>
+              <button type="button" id="authTabLogin" class="auth-mode-tab active">SIGN IN</button>
             </div>
             <form id="authEmailForm" class="auth-email-form" novalidate>
               <input id="authEmailInput" class="pill-input" type="email" maxlength="100" placeholder="Your email (any provider)..." required>
-              <input id="authEmailNickInput" class="pill-input" type="text" maxlength="30" placeholder="Unique driver nickname (no @)..." required>
-              <input id="authPassInput" class="pill-input" type="password" minlength="6" maxlength="64" placeholder="Password (min 6 chars)..." required>
-              <button type="submit" id="authEmailSubmitBtn" class="submit-btn">REGISTER ACCOUNT &gt;&gt;&gt;</button>
+              <input id="authEmailNickInput" class="pill-input" type="text" maxlength="30" placeholder="Unique driver nickname (no @)..." hidden>
+              <input id="authPassInput" class="pill-input" type="password" minlength="6" maxlength="64" placeholder="Password..." required>
+              <input id="authPassConfirmInput" class="pill-input" type="password" minlength="6" maxlength="64" placeholder="Repeat password..." hidden>
+              <button type="submit" id="authEmailSubmitBtn" class="submit-btn">SIGN IN &gt;&gt;&gt;</button>
             </form>
             <div id="authModalStatus" class="modal-status-msg info"></div>
           </div>
@@ -325,13 +327,14 @@
     googleBtn.addEventListener('click', startGoogleSignInFlow);
     githubBtn.addEventListener('click', startGitHubSignInFlow);
 
-    let authEmailMode = 'register';
+    let authEmailMode = 'login';
     const tabReg = document.getElementById('authTabRegister');
     const tabLogin = document.getElementById('authTabLogin');
     const emailForm = document.getElementById('authEmailForm');
     const emailInput = document.getElementById('authEmailInput');
     const emailNickInput = document.getElementById('authEmailNickInput');
     const passInput = document.getElementById('authPassInput');
+    const passConfirmInput = document.getElementById('authPassConfirmInput');
     const emailSubmitBtn = document.getElementById('authEmailSubmitBtn');
     const modalStatus = document.getElementById('authModalStatus');
 
@@ -340,18 +343,24 @@
       const isReg = mode === 'register';
       tabReg.classList.toggle('active', isReg);
       tabLogin.classList.toggle('active', !isReg);
-      emailNickInput.style.display = isReg ? '' : 'none';
-      emailSubmitBtn.textContent = isReg ? 'REGISTER ACCOUNT >>>' : 'SIGN IN WITH EMAIL >>>';
+      emailNickInput.hidden = !isReg;
+      passConfirmInput.hidden = !isReg;
+      emailNickInput.required = isReg;
+      passConfirmInput.required = isReg;
+      passInput.placeholder = isReg ? 'Password (min 6 chars)...' : 'Password...';
+      emailSubmitBtn.textContent = isReg ? 'REGISTER ACCOUNT >>>' : 'SIGN IN >>>';
       modalStatus.textContent = '';
     }
     tabReg.addEventListener('click', () => setAuthEmailMode('register'));
     tabLogin.addEventListener('click', () => setAuthEmailMode('login'));
+    setAuthEmailMode('login');
 
     emailForm.addEventListener('submit', async e => {
       e.preventDefault();
       const email = String(emailInput.value || '').trim().toLowerCase();
       const nick = String(emailNickInput.value || '').trim();
       const password = String(passInput.value || '');
+      const passwordConfirm = String(passConfirmInput.value || '');
       modalStatus.className = 'modal-status-msg';
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -363,6 +372,10 @@
         return;
       }
       if (authEmailMode === 'register') {
+        if (password !== passwordConfirm) {
+          modalStatus.textContent = 'Passwords do not match.';
+          return;
+        }
         if (nick.length < 2) {
           modalStatus.textContent = 'Nickname must have at least 2 characters.';
           return;
@@ -391,7 +404,7 @@
         modalStatus.textContent = 'Network error communicating with Pilot Vault.';
       } finally {
         emailSubmitBtn.disabled = false;
-        emailSubmitBtn.textContent = authEmailMode === 'register' ? 'REGISTER ACCOUNT >>>' : 'SIGN IN WITH EMAIL >>>';
+        emailSubmitBtn.textContent = authEmailMode === 'register' ? 'REGISTER ACCOUNT >>>' : 'SIGN IN >>>';
       }
     });
 
