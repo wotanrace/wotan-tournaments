@@ -4571,11 +4571,28 @@ input {
 }
 
 
+.home-hero-card .hero-copy {
+  width: fit-content;
+  max-width: min(650px, 100%);
+}
+
+.home-hero-card .hero-kicker {
+  width: max-content;
+  max-width: 100%;
+}
+
+.home-brand-title {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+}
+
 .hero-title-checker {
   display: inline-block;
-  width: 0.46em;
-  height: 0.12em;
-  margin: 0 0.09em;
+  flex: 1 1 auto;
+  min-width: 1.15em;
+  height: 0.2em;
+  margin: 0 0.12em;
   vertical-align: baseline;
   background-color: #0b0b0e;
   background-image: repeating-conic-gradient(#f3f3f3 0 25%, #0b0b0e 0 50%);
@@ -4583,4 +4600,15 @@ input {
   border-top: 1px solid rgba(225, 6, 0, 0.7);
   border-bottom: 2px solid var(--red);
   border-radius: 1px;
+}
+
+@media (max-width: 720px) {
+  .home-hero-card .hero-copy {
+    width: 100%;
+  }
+
+  .home-hero-card .hero-kicker {
+    width: 100%;
+    white-space: normal;
+  }
 }
