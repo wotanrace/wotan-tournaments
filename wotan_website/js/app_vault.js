@@ -1794,19 +1794,16 @@
                 <p class="hero-sub hero-sub-justified" aria-label="whiskey oscar tango alfa november"><span>whiskey</span><span>oscar</span><span class="hero-sub-tango">tango</span><span>alfa</span><span>november</span></p>
               </div>
             </div>
+            <div class="bvtv-header-actions">
+              <button id="toggleChatBtn" type="button" class="social-btn-secondary">TOGGLE CHAT</button>
+              <a class="submit-btn" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
+            </div>
           </header>
           <div class="checkered-strip" aria-hidden="true"></div>
           <section class="hud-card">
             <div class="hud-card-header">BROADCAST SIGNAL FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
             <div class="hud-card-body">
-              <div class="bvtv-toolbar">
-                <span style="font-size:0.86rem;color:var(--silver);font-weight:600;">Live Channel: <strong style="color:var(--red-glow);">@${escapeHtml(cfg.TWITCH_CHANNEL)}</strong></span>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button id="toggleChatBtn" type="button" class="social-btn-secondary" style="cursor:pointer;">TOGGLE CHAT</button>
-                  <a class="submit-btn" style="padding:9px 16px;font-size:0.74rem;" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
-                </div>
-              </div>
-              <div id="bvtvGrid" class="bvtv-grid">
+<div id="bvtvGrid" class="bvtv-grid">
                 <div class="bvtv-player-frame">
                   <iframe src="${playerSrc}" allowfullscreen scrolling="no" title="Broadcast Signal Twitch Player"></iframe>
                 </div>
