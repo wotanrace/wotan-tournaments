@@ -1116,9 +1116,9 @@
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
-              <h1 class="hero-title">WOTAN <span class="accent">RACE</span></h1>
+              <h1 class="hero-title" aria-label="WOTAN_RACE">WOTAN<span class="hero-title-checker" aria-hidden="true"></span><span class="accent">RACE</span></h1>
               <div class="hero-kicker">CLANDESTINE STREET SERIES 2027</div>
-              <p class="hero-sub">Select a championship below to register, browse DVD &amp; Magazine covers, or watch BVTV live.</p>
+              <p class="hero-sub">Racing hearts. Roaring engines.</p>
             </div>
           </div>
         </header>
