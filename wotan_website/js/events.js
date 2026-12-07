@@ -674,7 +674,7 @@ window.WOTAN_CONFIG = {
         { title: '2 CARS REQUIRED', sub: 'FIXED PAINT', accent: 'white' }
       ],
       trackNote: 'Annual points league. Register 2 cars and keep their exact paint, decals, and look unchanged all season.',
-      rulesPreview: 'Annual points championship (Jan-Dec 2027). No cheats or dyno bugs, Safety Car active, and both registered cars must keep their original look all year.',
+      rulesPreview: '',
       fullRulesHtml: `
         <div class="rules-doc">
           <div class="rules-doc-hero">
