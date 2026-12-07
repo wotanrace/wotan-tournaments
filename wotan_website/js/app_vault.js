@@ -1781,17 +1781,17 @@
             <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
-                <img src="${root}assets/logo_league2027.jpg" alt="Broadcast Signal">
+                <img src="${root}assets/logo_league2027.jpg" alt="BVTV Live">
               </div>
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>BROADCAST SIGNAL // TWITCH @wotan_race</span></div>
-                <div class="hero-bvtv-stack">
-                  <h1 class="hero-title">BROADCAST <span class="accent">SIGNAL</span></h1>
-                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINETVSIGNAL">
-                    <span>CLANDESTINETVSIGNAL</span>
+                <div class="hero-bvtv-stack hero-bvtv-stack-justified">
+                  <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
+                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE BROADCAST SIGNAL">
+                    <span class="signal-clandestine">CLANDESTINE</span><span class="signal-broadcast">BROADCAST</span><span class="signal-signal">SIGNAL</span>
                   </div>
                 </div>
-                <p class="hero-sub">whiskey oscar tango alfa november</p>
+                <p class="hero-sub hero-sub-justified" aria-label="whiskey oscar tango alfa november"><span>whiskey</span><span>oscar</span><span class="hero-sub-tango">tango</span><span>alfa</span><span>november</span></p>
               </div>
             </div>
           </header>
@@ -1855,7 +1855,7 @@
                   <a class="social-btn-secondary" href="${root}register/race/bayview/">BAYVIEW REGISTER</a>
                   <a class="social-btn-secondary" href="${root}register/race/rockport/">ROCKPORT REGISTER</a>
                   <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHANDESTINE LEAGUE</a>
-                  <a class="social-btn-secondary" href="${root}live/">BROADCAST SIGNAL / LIVE</a>
+                  <a class="social-btn-secondary" href="${root}live/">BVTV / LIVE</a>
                 </div>
               </div>
             </div>
