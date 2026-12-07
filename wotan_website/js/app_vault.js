@@ -7,8 +7,36 @@
       startGoogleSignInFlow, startGitHubSignInFlow, apiPostAction,
       fetchLeagueData, fetchInfamousBook, fetchEventRosterList,
       isOwnerAdmin, getDisplayNick, saveStoredSession, requireAuthenticatedUser,
-      getEloMeta, renderEloBadge, formatRelativeTime
+      getEloMeta, renderEloBadge, formatRelativeTime,
+      getHomeHref, renderCommunitySection, mountCommunityWidget
     } = ctx || {};
+
+    function canEditOwnAvatar(u) {
+      return Boolean(u && vaultState.sessionToken && !u.needsNickname);
+    }
+
+    function mountReadonlyLoginGate(containerEl, msgText) {
+      if (!containerEl) return;
+      containerEl.innerHTML = `
+        <div class="vault-readonly-gate">
+          <div class="vault-readonly-copy">
+            <span class="vault-readonly-badge">VIEW ONLY // SOMENTE LEITURA</span>
+            <p class="vault-readonly-text">${escapeHtml(msgText || 'Somente o corredor autenticado pode customizar ou salvar seu Avatar e Garagem. Externamente a exibição é apenas visualização.')}</p>
+          </div>
+          <div class="vault-readonly-actions">
+            <button type="button" class="auth-provider-btn google-drive-btn" data-gate-auth="email">EMAIL / SENHA</button>
+            <button type="button" class="auth-provider-btn" data-gate-auth="google">GOOGLE</button>
+            <button type="button" class="auth-provider-btn" data-gate-auth="github">GITHUB</button>
+          </div>
+        </div>
+      `;
+      const em = containerEl.querySelector('[data-gate-auth="email"]');
+      const g = containerEl.querySelector('[data-gate-auth="google"]');
+      const gh = containerEl.querySelector('[data-gate-auth="github"]');
+      if (em) em.addEventListener('click', () => openAuthModal(null, 'Entre ou cadastre-se para liberar a edição do seu Avatar.'));
+      if (g) g.addEventListener('click', () => { openAuthModal(null, 'Entre com Google para editar seu Avatar.'); startGoogleSignInFlow(); });
+      if (gh) gh.addEventListener('click', () => { openAuthModal(null, 'Entre com GitHub para editar seu Avatar.'); startGitHubSignInFlow(); });
+    }
 
     function renderAdminPage(appEl) {
       const root = getRootPrefix();
@@ -971,19 +999,15 @@
                   const res = await apiPostAction({
                     action: 'saveParallaxRig',
                     sessionToken: vaultState.sessionToken,
-                    parallaxRig: rigPayload
+                    rigConfig: rigPayload
                   });
                   if (!res || !res.ok) {
-                    const errMsg = (res && res.error) || 'Erro ao salvar Rig no Google Sheets (atualize Code.gs).';
-                    if (statusEl) statusEl.textContent = errMsg;
-                    setAdminStatus('error', errMsg);
+                    if (statusEl) statusEl.textContent = (res && res.error) || 'Erro ao salvar Rig no Google Sheets.';
                     return false;
                   }
-                  setAdminStatus('success', 'Parallax Rig Web & Mobile + Noir salvo no Google Sheets!');
                   return true;
                 } catch (err) {
                   if (statusEl) statusEl.textContent = 'Erro de rede ao salvar Rig.';
-                  setAdminStatus('error', 'Erro de rede ao salvar Rig.');
                   return false;
                 }
               }
@@ -999,7 +1023,7 @@
               const lnk = document.createElement('link');
               lnk.id = cssId;
               lnk.rel = 'stylesheet';
-              lnk.href = root + 'css/magazines_studio.css?v=20261206o';
+              lnk.href = root + 'css/magazines_studio.css?v=20261206q';
               document.head.appendChild(lnk);
             }
             const mountMag = () => {
@@ -1011,7 +1035,7 @@
             };
             if (!mountMag()) {
               const s = document.createElement('script');
-              s.src = root + 'js/magazines_studio.js?v=20261206o';
+              s.src = root + 'js/magazines_studio.js?v=20261206q';
               s.onload = mountMag;
               document.head.appendChild(s);
             }
@@ -1037,26 +1061,24 @@
             <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
-                <img src="${root}assets/logo_league2027.jpg" alt="Wotan Pilot Profile">
+                <img src="${root}assets/logo_league2027.jpg" alt="Pilot Profile">
               </div>
               <div class="hero-copy">
-                <div class="hero-badge"><span class="dot"></span><span>PILOT PROFILE // AVATAR &amp; GARAGE</span></div>
+                <div class="hero-badge"><span class="dot"></span><span>PILOT VAULT // CONTA &amp; GARAGEM NFSU2</span></div>
                 <h1 class="hero-title">PILOT <span class="accent">PROFILE</span></h1>
                 <div class="hero-kicker">EDITAR PERFIL • CUSTOMIZAR AVATAR • BANDEIRA • CARROS NFSU2</div>
-                <p class="hero-sub">Configure your driver nickname, Elo profile, 2D Parallax Avatar, country flag shirt, and garage cars.</p>
+                <p class="hero-sub">Configure seu nickname, avatar customizado com bandeira na blusa e seus 2 carros NFSU2 na garagem com Parallax 2D.</p>
               </div>
             </div>
           </header>
 
           <div class="checkered-strip" aria-hidden="true"></div>
 
-          <div class="admin-tabs" role="tablist" style="margin-top:16px;">
-            <button type="button" class="admin-tab-btn" data-prof-tab="info">01 // PERFIL</button>
-            <button type="button" class="admin-tab-btn" data-prof-tab="avatar">02 // AVATAR &amp; GARAGEM</button>
-            <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <span id="profAdminLinkWrap"></span>
-              <a class="admin-action-btn" href="${linkBase}inventory/">VER LOJA FANTASMA &amp; INVENTÁRIO &gt;&gt;&gt;</a>
-            </div>
+          <div class="admin-tabs" role="tablist">
+            <button type="button" class="admin-tab-btn" data-prof-tab="info">01 // PERFIL &amp; NICKNAME</button>
+            <button type="button" class="admin-tab-btn" data-prof-tab="avatar">02 // AVATAR &amp; GARAGEM (PARALLAX 2D)</button>
+            <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}inventory/">INVENTÁRIO &amp; LOJA &gt;&gt;&gt;</a>
+            <span id="profAdminLinkWrap"></span>
           </div>
 
           <main id="profileTabBody" style="margin-top:14px;"></main>
@@ -1068,6 +1090,7 @@
       let activeProfTab = window.location.hash === '#avatar' ? 'avatar' : 'info';
       let lastProfEmail = (vaultState.user && vaultState.user.email) || '';
       let lastProfSig = JSON.stringify((vaultState.user && vaultState.user.avatarConfig) || null);
+      let lastProfAuth = canEditOwnAvatar(vaultState.user);
 
       function saveUserAvatarAction(avatarCfg, statusEl) {
         const doSave = async () => {
@@ -1112,21 +1135,33 @@
         const user = vaultState.user;
 
         if (activeProfTab === 'avatar') {
+          const editable = canEditOwnAvatar(user);
           tabBody.innerHTML = `
             <section class="hud-card" id="avatar">
-              <div class="hud-card-header"><span class="hud-header-accent">02 //</span> AVATAR &amp; GARAGE PARALLAX STUDIO</div>
+              <div class="hud-card-header"><span class="hud-header-accent">02 //</span> ${editable ? 'AVATAR &amp; GARAGE PARALLAX STUDIO' : 'AVATAR &amp; GARAGE PREVIEW (VIEW ONLY)'}</div>
               <div class="hud-card-body">
+                <div id="profileAvatarGate"></div>
                 <div id="profileAvatarStudioRoot"></div>
               </div>
             </section>
           `;
+          const gateEl = document.getElementById('profileAvatarGate');
+          if (!editable) {
+            mountReadonlyLoginGate(
+              gateEl,
+              user && user.needsNickname
+                ? 'Defina seu nickname de piloto antes de editar o seu Avatar.'
+                : 'Apenas o corredor autenticado pode editar seu próprio avatar. Faça login abaixo para desbloquear o editor.'
+            );
+          }
           const rootEl = document.getElementById('profileAvatarStudioRoot');
           if (rootEl && window.WotanParallaxStudio) {
             const uCfg = (user && user.avatarConfig) || window.WotanParallaxStudio.getDefaultAvatarConfig();
             window.WotanParallaxStudio.mountUserStudio(rootEl, {
-              mode: 'customizer',
+              mode: editable ? 'customizer' : 'view',
+              isEditable: () => canEditOwnAvatar(vaultState.user),
               avatarConfig: uCfg,
-              onSaveUser: saveUserAvatarAction
+              onSaveUser: editable ? saveUserAvatarAction : null
             });
           }
           return;
@@ -1139,14 +1174,11 @@
               <div class="hud-card-body">
                 <div class="vault-identity-box">
                   <div class="vault-nick-heading">GUEST ACCESS // UNVERIFIED DRIVER</div>
-                  <p class="auth-modal-desc">Sign in with any email, Google Drive, or GitHub to edit your Pilot Nickname, save your Avatar, Country Flag, and NFSU2 Garage Cars.</p>
+                  <p class="auth-modal-desc">Somente corredores autenticados podem editar perfil, nickname, bandeira e customizar seu Avatar. Entre com Email, Google ou GitHub.</p>
                   <div class="auth-provider-stack">
                     <button type="button" id="profEmailBtn" class="auth-provider-btn google-drive-btn">REGISTER / SIGN IN WITH ANY EMAIL</button>
                     <button type="button" id="profGoogleBtn" class="auth-provider-btn">LOGIN WITH GOOGLE DRIVE</button>
                     <button type="button" id="profGithubBtn" class="auth-provider-btn">LOGIN WITH GITHUB</button>
-                  </div>
-                  <div style="margin-top:12px;">
-                    <button type="button" id="profGoAvatarGuestBtn" class="submit-btn">ABRIR ABA AVATAR &amp; GARAGEM &gt;&gt;&gt;</button>
                   </div>
                 </div>
               </div>
@@ -1155,11 +1187,9 @@
           const emBtn = document.getElementById('profEmailBtn');
           const gBtn = document.getElementById('profGoogleBtn');
           const ghBtn = document.getElementById('profGithubBtn');
-          const avGuest = document.getElementById('profGoAvatarGuestBtn');
           if (emBtn) emBtn.addEventListener('click', () => openAuthModal(null, 'Sign in or register to edit your Pilot Profile.'));
           if (gBtn) gBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with Google Drive.'); startGoogleSignInFlow(); });
           if (ghBtn) ghBtn.addEventListener('click', () => { openAuthModal(null, 'Sign in with GitHub.'); startGitHubSignInFlow(); });
-          if (avGuest) avGuest.addEventListener('click', () => { activeProfTab = 'avatar'; renderProfileTabView(); });
           return;
         }
 
@@ -1275,13 +1305,15 @@
       onAuthChange(user => {
         const em = (user && user.email) || '';
         const sig = JSON.stringify((user && user.avatarConfig) || null);
+        const canEdit = canEditOwnAvatar(user);
         if (user && user.avatarConfig && window.WotanParallaxStudio) {
           window.WotanParallaxStudio.setUserAvatarConfig(user.avatarConfig);
         }
         updateProfileAdminShortcut();
-        if (activeProfTab === 'info' || em !== lastProfEmail || sig !== lastProfSig) {
+        if (activeProfTab === 'info' || em !== lastProfEmail || sig !== lastProfSig || canEdit !== lastProfAuth) {
           lastProfEmail = em;
           lastProfSig = sig;
+          lastProfAuth = canEdit;
           renderProfileTabView();
         }
       });
@@ -1317,6 +1349,7 @@
             <section class="hud-card" id="avatar-studio" aria-label="Pilot Avatar and Garage Studio">
               <div class="hud-card-header"><span class="hud-header-accent">00 //</span> PILOT AVATAR &amp; GARAGE PARALLAX STUDIO</div>
               <div class="hud-card-body">
+                <div id="invAvatarReadonlyGate"></div>
                 <div id="inventoryAvatarStudioRoot"></div>
               </div>
             </section>
@@ -1493,15 +1526,29 @@
       renderVaultView();
 
       const avStudioRoot = document.getElementById('inventoryAvatarStudioRoot');
+      const avGateEl = document.getElementById('invAvatarReadonlyGate');
       if (avStudioRoot && window.WotanParallaxStudio) {
         let lastInvEmail = (vaultState.user && vaultState.user.email) || '';
         let lastInvSig = JSON.stringify((vaultState.user && vaultState.user.avatarConfig) || null);
+        let lastInvAuth = canEditOwnAvatar(vaultState.user);
         const mountInvStudio = () => {
+          const editable = canEditOwnAvatar(vaultState.user);
+          if (avGateEl) {
+            if (!editable) {
+              mountReadonlyLoginGate(
+                avGateEl,
+                'Exibição externa em modo leitura. Somente o corredor autenticado pode editar e salvar seu Avatar e Garagem.'
+              );
+            } else {
+              avGateEl.innerHTML = '';
+            }
+          }
           const uCfg = (vaultState.user && vaultState.user.avatarConfig) || window.WotanParallaxStudio.getDefaultAvatarConfig();
           window.WotanParallaxStudio.mountUserStudio(avStudioRoot, {
-            mode: 'customizer',
+            mode: editable ? 'customizer' : 'view',
+            isEditable: () => canEditOwnAvatar(vaultState.user),
             avatarConfig: uCfg,
-            onSaveUser: async (avatarCfg, statusEl) => {
+            onSaveUser: editable ? async (avatarCfg, statusEl) => {
               const doSave = async () => {
                 try {
                   const res = await apiPostAction({
@@ -1531,29 +1578,453 @@
                 return false;
               }
               return doSave();
-            }
+            } : null
           });
         };
         mountInvStudio();
         onAuthChange(user => {
           const em = (user && user.email) || '';
           const sig = JSON.stringify((user && user.avatarConfig) || null);
+          const canEdit = canEditOwnAvatar(user);
           if (user && user.avatarConfig) {
             window.WotanParallaxStudio.setUserAvatarConfig(user.avatarConfig);
           }
-          if (em !== lastInvEmail || sig !== lastInvSig) {
+          if (em !== lastInvEmail || sig !== lastInvSig || canEdit !== lastInvAuth) {
             lastInvEmail = em;
             lastInvSig = sig;
+            lastInvAuth = canEdit;
             mountInvStudio();
           }
         });
       }
     }
 
+    function renderRegAuthSlide(containerEl, opts = {}) {
+      if (!containerEl) return;
+      const entry = opts.pendingEntry || {};
+      let authMode = 'register';
+      let busy = false;
+
+      containerEl.innerHTML = `
+        <div class="reg-s2-shell">
+          <div class="reg-s2-top">
+            <div class="reg-s2-summary">
+              <span class="reg-s2-badge">INSCRIÇÃO PRONTA</span>
+              <span class="reg-s2-meta">${escapeHtml(entry.nickname || '')} &bull; ${escapeHtml(entry.primaryCar || '')} / ${escapeHtml(entry.backupCar || '')} &bull; ${escapeHtml(entry.bestUtc || '')}</span>
+            </div>
+            <button type="button" id="regBackSlide1Btn" class="reg-back-btn">&larr; VOLTAR / EDITAR</button>
+          </div>
+
+          <div class="reg-s2-intro">
+            <div class="reg-s2-title">CONCRETIZAR CADASTRO // VINCULAR CONTA</div>
+            <p class="reg-s2-desc">Escolha como deseja finalizar e salvar seu perfil de corredor (Email padrão, Gmail ou GitHub):</p>
+          </div>
+
+          <div class="reg-s2-email-box">
+            <div class="reg-s2-method-head">
+              <span class="reg-s2-method-label">1. CONTA PADRÃO POR EMAIL</span>
+              <div class="reg-s2-mode-tabs">
+                <button type="button" id="regS2TabRegister" class="reg-s2-tab active">CRIAR CONTA</button>
+                <button type="button" id="regS2TabLogin" class="reg-s2-tab">JÁ TENHO CONTA</button>
+              </div>
+            </div>
+            <form id="regS2EmailForm" class="reg-s2-email-form" novalidate>
+              <input id="regS2NickInput" class="pill-input" type="text" maxlength="40" placeholder="Pilot Nickname (ex: ${escapeHtml(entry.nickname || 'WotanDriver')})" value="${escapeHtml(entry.nickname || '')}" required>
+              <input id="regS2EmailInput" class="pill-input" type="email" maxlength="100" placeholder="seu-email@exemplo.com" required>
+              <input id="regS2PassInput" class="pill-input" type="password" minlength="6" maxlength="80" placeholder="Senha (mínimo 6 caracteres)" required>
+              <button type="submit" id="regS2EmailBtn" class="submit-btn reg-submit-inside">CRIAR CONTA E FINALIZAR CADASTRO &gt;&gt;&gt;</button>
+            </form>
+          </div>
+
+          <div class="reg-s2-divider"><span>OU FINALIZAR COM CONTA EXTERNA</span></div>
+
+          <div class="reg-s2-oauth-grid">
+            <button type="button" id="regS2GoogleBtn" class="auth-provider-btn google-drive-btn">CONCLUIR COM GMAIL / GOOGLE</button>
+            <button type="button" id="regS2GithubBtn" class="auth-provider-btn">CONCLUIR COM GITHUB</button>
+          </div>
+
+          <div id="regSlide2Status" class="reg-inline-status" role="status" aria-live="polite"></div>
+
+          <div class="reg-s2-guest-row">
+            <button type="button" id="regS2GuestBtn" class="reg-s2-guest-btn">FINALIZAR APENAS A INSCRIÇÃO (CONTINUAR SEM CONTA)</button>
+          </div>
+        </div>
+      `;
+
+      const statusEl = document.getElementById('regSlide2Status');
+      const backBtn = document.getElementById('regBackSlide1Btn');
+      const tabReg = document.getElementById('regS2TabRegister');
+      const tabLogin = document.getElementById('regS2TabLogin');
+      const emailForm = document.getElementById('regS2EmailForm');
+      const nickInput = document.getElementById('regS2NickInput');
+      const emailInput = document.getElementById('regS2EmailInput');
+      const passInput = document.getElementById('regS2PassInput');
+      const emailBtn = document.getElementById('regS2EmailBtn');
+      const googleBtn = document.getElementById('regS2GoogleBtn');
+      const githubBtn = document.getElementById('regS2GithubBtn');
+      const guestBtn = document.getElementById('regS2GuestBtn');
+
+      function setStatus(type, msg) {
+        if (!statusEl) return;
+        statusEl.className = 'reg-inline-status' + (msg ? (' show ' + (type || 'info')) : '');
+        statusEl.textContent = msg || '';
+      }
+
+      function setBusy(state, labelOverride) {
+        busy = Boolean(state);
+        [backBtn, tabReg, tabLogin, emailBtn, googleBtn, githubBtn, guestBtn].forEach(b => {
+          if (b) b.disabled = busy;
+        });
+        if (emailBtn && !busy) {
+          emailBtn.textContent = authMode === 'register'
+            ? 'CRIAR CONTA E FINALIZAR CADASTRO >>>'
+            : 'ENTRAR E FINALIZAR CADASTRO >>>';
+        } else if (emailBtn && labelOverride) {
+          emailBtn.textContent = labelOverride;
+        }
+      }
+
+      function setEmailMode(mode) {
+        authMode = mode;
+        const isReg = mode === 'register';
+        tabReg.classList.toggle('active', isReg);
+        tabLogin.classList.toggle('active', !isReg);
+        nickInput.style.display = isReg ? '' : 'none';
+        emailBtn.textContent = isReg
+          ? 'CRIAR CONTA E FINALIZAR CADASTRO >>>'
+          : 'ENTRAR E FINALIZAR CADASTRO >>>';
+        setStatus('', '');
+      }
+
+      tabReg.addEventListener('click', () => setEmailMode('register'));
+      tabLogin.addEventListener('click', () => setEmailMode('login'));
+      backBtn.addEventListener('click', () => {
+        if (busy) return;
+        if (typeof opts.onBack === 'function') opts.onBack();
+      });
+
+      emailForm.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        if (busy) return;
+        const email = String(emailInput.value || '').trim().toLowerCase();
+        const nick = String(nickInput.value || '').trim();
+        const password = String(passInput.value || '');
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setStatus('error', 'Informe um endereço de e-mail válido.');
+          return;
+        }
+        if (password.length < 6) {
+          setStatus('error', 'A senha precisa ter pelo menos 6 caracteres.');
+          return;
+        }
+        if (authMode === 'register') {
+          if (nick.length < 2) {
+            setStatus('error', 'O nickname precisa ter pelo menos 2 caracteres.');
+            return;
+          }
+          if (nick.indexOf('@') !== -1 || nick.toLowerCase() === email) {
+            setStatus('error', 'O nickname deve ser diferente do seu e-mail (sem @).');
+            return;
+          }
+        }
+
+        setBusy(true, authMode === 'register' ? 'CRIANDO CONTA...' : 'AUTENTICANDO...');
+        setStatus('info', 'Autenticando conta e salvando inscrição no campeonato...');
+        try {
+          const authRes = await apiPostAction({
+            action: authMode === 'register' ? 'emailRegister' : 'emailLogin',
+            email: email,
+            nickname: nick,
+            password: password
+          });
+          if (!authRes || !authRes.ok || !authRes.sessionToken || !authRes.user) {
+            setStatus('error', (authRes && authRes.error) || 'Não foi possível autenticar a conta por e-mail.');
+            setBusy(false);
+            return;
+          }
+          saveStoredSession(authRes.sessionToken, authRes.user);
+          if (typeof opts.onFinalize === 'function') {
+            const done = await opts.onFinalize({ linkAccount: true, sessionToken: authRes.sessionToken, setStatus });
+            if (!done) setBusy(false);
+          } else {
+            setBusy(false);
+          }
+        } catch (err) {
+          setStatus('error', 'Erro de rede ao conectar ao Pilot Vault.');
+          setBusy(false);
+        }
+      });
+
+      googleBtn.addEventListener('click', () => {
+        if (busy) return;
+        setStatus('info', 'Abrindo autenticação Gmail / Google para concretizar seu cadastro...');
+        if (typeof opts.onOAuth === 'function') opts.onOAuth('google', setStatus);
+      });
+
+      githubBtn.addEventListener('click', () => {
+        if (busy) return;
+        setStatus('info', 'Abrindo autenticação GitHub para concretizar seu cadastro...');
+        if (typeof opts.onOAuth === 'function') opts.onOAuth('github', setStatus);
+      });
+
+      guestBtn.addEventListener('click', async () => {
+        if (busy) return;
+        setBusy(true);
+        setStatus('info', 'Enviando inscrição no campeonato sem vincular conta...');
+        if (typeof opts.onFinalize === 'function') {
+          const done = await opts.onFinalize({ linkAccount: false, sessionToken: '', setStatus });
+          if (!done) setBusy(false);
+        } else {
+          setBusy(false);
+        }
+      });
+    }
+
+    function renderBvtvPage(appEl) {
+      const root = getRootPrefix();
+      const ch = encodeURIComponent(cfg.TWITCH_CHANNEL || 'wotan_race');
+      const host = window.location.hostname || '';
+      const parentHosts = Array.from(new Set([host, 'www.wotanrace.org', 'wotanrace.github.io', '127.0.0.1', 'localhost'].filter(Boolean)));
+      const parentQuery = parentHosts.map(p => 'parent=' + encodeURIComponent(p)).join('&');
+      const playerSrc = `https://player.twitch.tv/?channel=${ch}&${parentQuery}&muted=false`;
+      const chatSrc = `https://www.twitch.tv/embed/${ch}/chat?darkpopout&${parentQuery}`;
+
+      appEl.innerHTML = `
+        <div class="page-shell">
+          ${renderNav('bvtv', root)}
+          <header class="hero-card">
+            <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
+            <div class="hero-inner">
+              <div class="hero-logo-wrap">
+                <img src="${root}assets/logo_league2027.jpg" alt="BVTV Live">
+              </div>
+              <div class="hero-copy">
+                <div class="hero-badge"><span class="dot"></span><span>BAYVIEW TELEVISION // TWITCH @wotan_race</span></div>
+                <div class="hero-bvtv-stack">
+                  <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
+                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE TV SIGNAL">
+                    <span>CLANDESTINE</span><span>TV</span><span>SIGNAL</span>
+                  </div>
+                </div>
+                <p class="hero-sub">Watch live highway heats, bracket eliminations, and street duels straight inside BVTV.</p>
+              </div>
+            </div>
+          </header>
+          <div class="checkered-strip" aria-hidden="true"></div>
+          <section class="hud-card">
+            <div class="hud-card-header">BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
+            <div class="hud-card-body">
+              <div class="bvtv-toolbar">
+                <span style="font-size:0.86rem;color:var(--silver);font-weight:600;">Live Channel: <strong style="color:var(--red-glow);">@${escapeHtml(cfg.TWITCH_CHANNEL)}</strong></span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button id="toggleChatBtn" type="button" class="social-btn-secondary" style="cursor:pointer;">TOGGLE CHAT</button>
+                  <a class="submit-btn" style="padding:9px 16px;font-size:0.74rem;" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
+                </div>
+              </div>
+              <div id="bvtvGrid" class="bvtv-grid">
+                <div class="bvtv-player-frame">
+                  <iframe src="${playerSrc}" allowfullscreen scrolling="no" title="BVTV Twitch Player"></iframe>
+                </div>
+                <div id="bvtvChatWrap" class="bvtv-chat-frame">
+                  <iframe src="${chatSrc}" scrolling="no" title="BVTV Twitch Chat"></iframe>
+                </div>
+              </div>
+            </div>
+          </section>
+          ${renderFooter(root)}
+        </div>
+      `;
+      renderHeaderAuthSlot();
+      const toggleBtn = document.getElementById('toggleChatBtn');
+      const grid = document.getElementById('bvtvGrid');
+      const chatWrap = document.getElementById('bvtvChatWrap');
+      if (toggleBtn && grid && chatWrap) {
+        toggleBtn.addEventListener('click', () => {
+          const hidden = chatWrap.style.display === 'none';
+          chatWrap.style.display = hidden ? '' : 'none';
+          grid.classList.toggle('chat-hidden', !hidden);
+        });
+      }
+    }
+
+    function render404Page(appEl) {
+      const root = getRootPrefix();
+      const homeHref = typeof getHomeHref === 'function' ? getHomeHref(root) : (window.location.protocol.startsWith('http') ? '/' : root + 'index.html');
+      appEl.innerHTML = `
+        <div class="page-shell">
+          ${renderNav('', root)}
+          <section class="hud-card error-404-card" aria-label="Error 404">
+            <div class="hud-card-header"><span class="hud-header-accent">404 //</span> CHIMERA GLITCH — ROUTE NOT FOUND</div>
+            <div class="hud-card-body error-404-grid">
+              <div class="error-404-art-wrap">
+                <img src="${root}assets/art_404.jpg" alt="404 Glitched Car Motorcycle Bicycle Metamorphosis">
+                <div class="error-404-scanbadge">ERR_404 // SPEC MISMATCH</div>
+              </div>
+              <div class="error-404-copy">
+                <div class="error-404-code">404 <span class="accent">// GLITCH</span></div>
+                <h1 class="error-404-heading">CAR FRONT. MOTO CORE. BICYCLE REAR.</h1>
+                <p class="error-404-desc">Looks like our underground garage compiled a Silvia S15 nose onto a sportbike engine and a fixie pedal rear wheel. Whatever URL you requested rolled off the highway.</p>
+                <div class="error-404-meta">DETECTED CHASSIS: SILVIA + SUPERBIKE + PEDAL // CODE 404</div>
+                <div class="error-404-actions">
+                  <a class="portal-card-btn" href="${homeHref}">BACK TO PORTAL &gt;&gt;&gt;</a>
+                  <a class="social-btn-secondary" href="${root}register/race/bayview/">BAYVIEW REGISTER</a>
+                  <a class="social-btn-secondary" href="${root}register/race/rockport/">ROCKPORT REGISTER</a>
+                  <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHANDESTINE LEAGUE</a>
+                  <a class="social-btn-secondary" href="${root}live/">BVTV / LIVE</a>
+                </div>
+              </div>
+            </div>
+          </section>
+          ${renderFooter(root)}
+        </div>
+      `;
+    }
+
+    function renderInfamousBookPage(appEl, bookKey) {
+      const book = (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS[bookKey]) || (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS.bayview);
+      if (!book) {
+        render404Page(appEl);
+        return;
+      }
+      const root = getRootPrefix();
+      const isHttp = window.location.protocol.startsWith('http');
+      const linkBase = isHttp ? '/' : root;
+
+      appEl.innerHTML = `
+        <div class="page-shell">
+          ${renderNav(book.navKey, root)}
+          <header class="hero-card">
+            <div class="hero-bg-art" style="background-image:url('${root}${book.headerArt}')"></div>
+            <div class="hero-inner">
+              <div class="hero-logo-wrap">
+                <img src="${root}${book.logo}" alt="${escapeHtml(book.title)} Logo">
+              </div>
+              <div class="hero-copy">
+                <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(book.badge)}</span></div>
+                <h1 class="hero-title">${escapeHtml(book.title)}</h1>
+                <div class="hero-kicker">${escapeHtml(book.kicker)}</div>
+                <p class="hero-sub">${escapeHtml(book.description)}</p>
+              </div>
+            </div>
+          </header>
+
+          <div class="checkered-strip" aria-hidden="true"></div>
+
+          <section class="stats-strip" aria-label="Book Metrics">
+            <div class="stat-pill">
+              <span class="stat-label">CHAPTERS</span>
+              <span class="stat-val" id="bookStatChapters">--</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">LIVE LOGBOOK ENTRIES</span>
+              <span class="stat-val" id="bookStatLive">--</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">CUP STAKES</span>
+              <span class="stat-val">${escapeHtml(book.prizeSummary)}</span>
+            </div>
+          </section>
+
+          <section class="hud-card" aria-label="Book Search and Actions">
+            <div class="hud-card-header"><span class="hud-header-accent">CODEX //</span> ${escapeHtml(book.title)}</div>
+            <div class="hud-card-body">
+              <div class="book-toolbar">
+                <input id="bookSearchInput" class="pill-input book-search-input" type="search" placeholder="Search chapter title, driver nick, chassis, or record...">
+                <div class="standings-btn-group">
+                  <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}${book.eventRoute}">REGISTER FOR ${escapeHtml(book.eventName)} &gt;&gt;&gt;</a>
+                  <span id="bookAdminBtnWrap"></span>
+                </div>
+              </div>
+              <div id="bookChaptersGrid" class="book-chapters-grid">
+                <div class="roster-empty">Loading ${escapeHtml(book.title)} entries...</div>
+              </div>
+            </div>
+          </section>
+
+          ${renderCommunitySection('INFAMOUS BOOK WALL — ' + book.title)}
+          ${renderFooter(root)}
+        </div>
+      `;
+      renderHeaderAuthSlot();
+
+      const gridEl = document.getElementById('bookChaptersGrid');
+      const searchEl = document.getElementById('bookSearchInput');
+      const statChaptersEl = document.getElementById('bookStatChapters');
+      const statLiveEl = document.getElementById('bookStatLive');
+      const adminBtnWrap = document.getElementById('bookAdminBtnWrap');
+
+      function updateAdminShortcut() {
+        if (!adminBtnWrap || !document.body.contains(adminBtnWrap)) return;
+        adminBtnWrap.innerHTML = isOwnerAdmin(vaultState.user)
+          ? `<a class="admin-action-btn" href="${linkBase}admin/">EDIT IN ADMIN &gt;&gt;&gt;</a>`
+          : '';
+      }
+      updateAdminShortcut();
+      onAuthChange(updateAdminShortcut);
+
+      let combinedChapters = [];
+      function renderChapters() {
+        if (!document.body.contains(gridEl)) return;
+        const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
+        const filtered = !q ? combinedChapters : combinedChapters.filter(ch => {
+          const blob = [ch.title, ch.driverNick, ch.vehicle, ch.recordStat, ch.story, ch.season].join(' ').toLowerCase();
+          return blob.indexOf(q) !== -1;
+        });
+        if (!filtered.length) {
+          gridEl.innerHTML = '<div class="roster-empty">No matching chapters found in this book.</div>';
+          return;
+        }
+        gridEl.innerHTML = filtered.map(ch => `
+          <article class="book-chapter-card ${ch.isLive ? 'is-live-entry' : ''}">
+            <div class="book-chapter-top">
+              <span class="book-chapter-num">${ch.isLive ? 'LIVE LOGBOOK' : 'CODEX'} // CH. ${Number(ch.chapterNum || 1)}</span>
+              <span class="book-chapter-season">${escapeHtml(ch.season || 'SEASON 2027')}</span>
+            </div>
+            <h2 class="book-chapter-title">${escapeHtml(ch.title)}</h2>
+            <div class="book-meta-pills">
+              ${ch.driverNick ? `<span class="book-meta-pill">${escapeHtml(ch.driverNick)}</span>` : ''}
+              ${ch.vehicle ? `<span class="book-meta-pill">${escapeHtml(ch.vehicle)}</span>` : ''}
+              ${ch.recordStat ? `<span class="book-meta-pill record">${escapeHtml(ch.recordStat)}</span>` : ''}
+            </div>
+            <p class="book-chapter-story">${escapeHtml(ch.story)}</p>
+          </article>
+        `).join('');
+      }
+
+      if (searchEl) searchEl.addEventListener('input', renderChapters);
+
+      (async () => {
+        const liveData = await fetchInfamousBook(book.key);
+        const liveEntries = (liveData && Array.isArray(liveData.entries))
+          ? liveData.entries.map(e => ({ ...e, isLive: true }))
+          : [];
+        const liveTitles = new Set(liveEntries.map(e => String(e.title || '').trim().toLowerCase()));
+        const fallback = (book.defaultChapters || [])
+          .filter(d => !liveTitles.has(String(d.title || '').trim().toLowerCase()))
+          .map(d => ({ ...d, isLive: false }));
+
+        combinedChapters = [...liveEntries, ...fallback].sort((a, b) => {
+          if (Boolean(a.isLive) !== Boolean(b.isLive)) return a.isLive ? -1 : 1;
+          return Number(a.chapterNum || 999) - Number(b.chapterNum || 999);
+        });
+
+        if (statChaptersEl && document.body.contains(statChaptersEl)) statChaptersEl.textContent = String(combinedChapters.length);
+        if (statLiveEl && document.body.contains(statLiveEl)) statLiveEl.textContent = String(liveEntries.length);
+        renderChapters();
+      })();
+
+      mountCommunityWidget(book.communityTarget);
+    }
+
     return {
       renderAdminPage: renderAdminPage,
       renderProfilePage: renderProfilePage,
-      renderInventoryPage: renderInventoryPage
+      renderInventoryPage: renderInventoryPage,
+      renderRegAuthSlide: renderRegAuthSlide,
+      renderBvtvPage: renderBvtvPage,
+      render404Page: render404Page,
+      renderInfamousBookPage: renderInfamousBookPage
     };
   }
 
@@ -1566,6 +2037,18 @@
     },
     renderInventoryPage: function (appEl, ctx) {
       return makeVaultPages(ctx).renderInventoryPage(appEl);
+    },
+    renderRegAuthSlide: function (containerEl, opts, ctx) {
+      return makeVaultPages(ctx).renderRegAuthSlide(containerEl, opts);
+    },
+    renderBvtvPage: function (appEl, ctx) {
+      return makeVaultPages(ctx).renderBvtvPage(appEl);
+    },
+    render404Page: function (appEl, ctx) {
+      return makeVaultPages(ctx).render404Page(appEl);
+    },
+    renderInfamousBookPage: function (appEl, ctx, bookKey) {
+      return makeVaultPages(ctx).renderInfamousBookPage(appEl, bookKey);
     }
   };
 })();
