@@ -4361,3 +4361,9 @@ input {
   .media-carousel-track .media-card,
   .mag-gallery-track .mag-card-live { flex-basis:calc((100% - 32px) / 3) !important; }
 }
+
+.cockpit-grid #regWizardCard .reg-card-body { flex:1 1 auto; }
+.cockpit-grid #regWizardCard .reg-slider-viewport { flex:1 1 auto; display:flex; flex-direction:column; }
+.cockpit-grid #regWizardCard .reg-slide.active { flex:1 1 auto; display:flex; flex-direction:column; }
+.cockpit-grid #regWizardCard .reg-entry-form { flex:1 1 auto; }
+.cockpit-grid #regWizardCard .reg-form-actions { margin-top:auto; }
