@@ -1669,7 +1669,7 @@
     const initialSeason = getClientCurrentSeason(ev);
     const standingsButtonHtml = `
       <div class="hud-card-actions">
-        <a class="frame-cta-btn" href="${linkBase}standings/">STANDINGS &gt;&gt;&gt;</a>
+        <a class="rules-open-btn standings-open-btn" href="${linkBase}standings/">STANDINGS &gt;&gt;&gt;</a>
       </div>
     `;
 
