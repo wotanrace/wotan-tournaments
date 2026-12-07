@@ -4,12 +4,9 @@
 
 # WOTAN RACE // CLANDESTINE STREET SERIES 2027
 
-
-
-
 </div>
 
----
+
 
 ## COMPETITIONS // REGISTER
 
