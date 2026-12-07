@@ -126,11 +126,7 @@
   </tr>
 </table>
 
-<p align="center">
-  <a href="https://www.wotanrace.org/magazines/">
-    <img src="https://img.shields.io/badge/OPEN_3D_MAGAZINES_%3E%3E%3E-E10600?style=for-the-badge" alt="Open Magazines" />
-  </a>
-</p>
+
 
 ---
 
