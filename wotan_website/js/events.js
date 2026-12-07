@@ -483,9 +483,8 @@ window.WOTAN_CONFIG = {
       trackArt: 'assets/track_bayview.svg',
       trackSpecs: [
         { title: 'OUTER RING', sub: 'BAYVIEW MAP', accent: 'red' },
-        { title: '3.92 KM / 3.92 MI', sub: 'LENGTH', accent: 'gold' },
-        { title: '1V1 MATCHES', sub: 'MONTHLY EVENT', accent: 'white' },
-        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
+        { title: '3.92 KM / 3.92 MI', sub: 'LENGTH', accent: 'white' },
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' }
       ],
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       rulesPreview: 'Monthly event in Bayview. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
@@ -577,9 +576,8 @@ window.WOTAN_CONFIG = {
       trackArt: 'assets/track_mw.svg',
       trackSpecs: [
         { title: 'ROSEWOOD LOOP', sub: 'HIGHWAY 99', accent: 'red' },
-        { title: '7.00 KM / 4.35 MI', sub: 'LENGTH', accent: 'gold' },
-        { title: '1V1 MATCHES', sub: 'MONTHLY EVENT', accent: 'white' },
-        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
+        { title: '7.00 KM / 4.35 MI', sub: 'LENGTH', accent: 'white' },
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' }
       ],
       trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       rulesPreview: 'Monthly event in Rockport. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
@@ -665,16 +663,15 @@ window.WOTAN_CONFIG = {
       shortName: 'KHANDESTINE LEAGUE',
       heroTitleHtml: 'KHANDESTINE <span class="accent">//</span> LEAGUE',
       heroKicker: 'NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
-      seasonBadge: 'ANNUAL POINTS • SEASON',
+      seasonBadge: 'ANNUAL POINTS',
       subtitle: 'Registration & Historic - Season 1',
       sectionRightTitle: 'WINNER REWARDS',
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_league2027.svg',
       trackSpecs: [
-        { title: 'ANNUAL SEASON', sub: 'POINTS RANKING', accent: 'cash' },
+        { title: 'POINTS RANKING', sub: 'ANNUAL SEASON', accent: 'cash' },
         { title: 'MULTI-MAP', sub: 'SEASON SCHEDULE', accent: 'red' },
-        { title: 'FIXED PAINT', sub: 'NO REPAINTS ALL YEAR', accent: 'white' },
-        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
+        { title: '2 CARS REQUIRED', sub: 'FIXED PAINT', accent: 'white' }
       ],
       trackNote: 'Annual points league. Register 2 cars and keep their exact paint, decals, and look unchanged all season.',
       rulesPreview: 'Annual points championship (Jan-Dec 2027). No cheats or dyno bugs, Safety Car active, and both registered cars must keep their original look all year.',
