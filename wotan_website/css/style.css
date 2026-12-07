@@ -525,10 +525,8 @@ input {
   font-size: 0.84rem;
 }
 
-.cockpit-grid .reg-google-bar {
-  padding: 9px 10px;
-  gap: 8px;
-  margin-bottom: 4px;
+.cockpit-grid .reg-card-body {
+  padding: 14px;
 }
 
 .cockpit-grid .rewards-chips {
@@ -2953,74 +2951,342 @@ input {
   background: rgba(225, 6, 0, 0.16);
 }
 
-/* Optional Google Account Bar inside Tournament Registration */
-.reg-google-bar {
+/* 2-Slide Driver Registration Wizard inside Card Frame */
+.reg-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reg-step-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #1a0b0e;
+  border: 1px solid rgba(255, 36, 48, 0.55);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--red-glow);
+  white-space: nowrap;
+}
+
+.reg-slider-viewport {
+  position: relative;
+  overflow: visible;
+}
+
+.reg-slide {
+  display: none;
+}
+
+.reg-slide.active {
+  display: block;
+}
+
+.reg-slide.active.anim-next {
+  animation: regSlideInNext 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reg-slide.active.anim-prev {
+  animation: regSlideInPrev 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes regSlideInNext {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes regSlideInPrev {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.reg-entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reg-form-actions {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+}
+
+.reg-submit-inside {
+  width: 100%;
+  text-align: center;
+}
+
+.reg-inline-status {
+  display: none;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.reg-inline-status.show {
+  display: block;
+}
+
+.reg-inline-status.error {
+  background: rgba(225, 6, 0, 0.14);
+  border: 1px solid var(--red-glow);
+  color: #ffb8b5;
+}
+
+.reg-inline-status.info {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--silver);
+}
+
+.reg-s2-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reg-s2-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  margin-bottom: 14px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #13080b 0%, #0b0b0f 100%);
-  border: 1px dashed rgba(225, 6, 0, 0.55);
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #100c12;
+  border: 1px solid var(--border-subtle);
 }
 
-.reg-google-copy {
+.reg-s2-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.reg-s2-badge {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #46e595;
+}
+
+.reg-s2-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--silver);
+  word-break: break-word;
+}
+
+.reg-back-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: #161620;
+  color: var(--silver);
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.reg-back-btn:hover:not(:disabled) {
+  border-color: var(--red-glow);
+  color: var(--white);
+}
+
+.reg-s2-intro {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.reg-google-title {
+.reg-s2-title {
   font-family: var(--font-display);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--white);
 }
 
-.reg-google-sub {
+.reg-s2-desc {
+  margin: 0;
   font-size: 0.74rem;
   color: var(--muted);
+  line-height: 1.4;
 }
 
-.reg-google-btn {
-  display: inline-flex;
+.reg-s2-email-box {
+  padding: 11px;
+  border-radius: 12px;
+  background: #0d0d14;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.reg-s2-method-head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--red-glow);
-  background: linear-gradient(135deg, #e10600 0%, #9b0400 100%);
-  color: var(--white);
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.reg-s2-method-label {
   font-family: var(--font-display);
   font-size: 0.62rem;
   font-weight: 900;
   letter-spacing: 0.06em;
-  cursor: pointer;
-  white-space: nowrap;
+  color: var(--white);
 }
 
-.reg-google-btn:hover {
-  box-shadow: 0 0 14px rgba(255, 36, 48, 0.5);
-}
-
-.reg-link-toggle {
+.reg-s2-mode-tabs {
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--silver);
+  gap: 4px;
+}
+
+.reg-s2-tab {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: #14141d;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 800;
   cursor: pointer;
 }
 
-.reg-link-toggle input {
-  accent-color: var(--red-glow);
-  width: 15px;
-  height: 15px;
+.reg-s2-tab.active {
+  border-color: var(--red-glow);
+  background: rgba(225, 6, 0, 0.16);
+  color: var(--white);
+}
+
+.reg-s2-email-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.reg-s2-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.reg-s2-divider::before,
+.reg-s2-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.reg-s2-oauth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reg-s2-oauth-grid .auth-provider-btn {
+  padding: 9px 10px;
+  font-size: 0.62rem;
+  justify-content: center;
+  text-align: center;
+}
+
+.reg-s2-guest-row {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.reg-s2-guest-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-subtle);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.reg-s2-guest-btn:hover:not(:disabled) {
+  border-color: var(--silver);
+  color: var(--white);
+}
+
+/* Read-only Avatar Guard Notice in Profile & Inventory */
+.vault-readonly-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #170a0e 0%, #0d0d14 100%);
+  border: 1px solid rgba(255, 36, 48, 0.5);
+}
+
+.vault-readonly-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 260px;
+}
+
+.vault-readonly-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(225, 6, 0, 0.2);
+  border: 1px solid var(--red-glow);
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--red-glow);
+}
+
+.vault-readonly-text {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--silver);
+}
+
+.vault-readonly-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.vault-readonly-actions .auth-provider-btn {
+  padding: 8px 12px;
+  font-size: 0.62rem;
 }
 
 .roster-nick-wrap {
@@ -3624,8 +3890,8 @@ input {
     font-size: 16px;
   }
 
-  .briefing-bar {
-    padding: 12px;
+  .reg-s2-oauth-grid {
+    grid-template-columns: 1fr;
   }
 
   .submit-btn {

@@ -731,6 +731,10 @@
   display: inline-block;
 }
 
-.px-popup-edit-link {
-  text-decoration: none;
+.px-popup-view-badge {
+  pointer-events: none;
+  opacity: 0.78;
+  cursor: default;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
 }
