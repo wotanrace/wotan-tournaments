@@ -77,38 +77,65 @@ var ALLOWED_UTC = [
   '23:00 - 00:00 UTC'
 ];
 
-var MYSTERY_SHOP_ITEMS = [
-  {
-    id: 'mystery-01',
-    slot: 'MYSTERY DROP #01',
-    code: '??? // CIPHER KEY',
-    name: 'SHADOW CIPHER KEY',
-    tag: 'PHANTOM-01',
-    rarity: 'CLANDESTINE',
-    priceLabel: 'GHOST DROP // 001',
-    desc: 'Encrypted lower-docks garage ignition token. Reveals true street clearance inside an authenticated Vault.'
-  },
-  {
-    id: 'mystery-02',
-    slot: 'MYSTERY DROP #02',
-    code: '??? // TURBO CORE',
-    name: 'PHANTOM NITRO CORE',
-    tag: 'APEX-02',
-    rarity: 'UNLISTED',
-    priceLabel: 'GHOST DROP // 002',
-    desc: 'Unlisted twin-scroll spool core recovered after midnight Bayview runs. Boost telemetry: REDACTED.'
-  },
-  {
-    id: 'mystery-03',
-    slot: 'MYSTERY DROP #03',
-    code: '??? // SIGNAL TAPE',
-    name: 'WRAITH MASTER TAPE',
-    tag: 'WRAITH-03',
-    rarity: 'SECRET',
-    priceLabel: 'GHOST DROP // 003',
-    desc: 'Analog cassette carrying forbidden Rockport & Khandestine telemetry coordinates.'
-  }
+var DEFAULT_DVD_VIDEOS = [
+  { id: 'dvd-001', edition: '#001', title: 'DVD VOLUME #001', status: 'WATCH NOW', youtubeUrl: 'https://www.youtube.com/watch?v=8sf7xfngxak' },
+  { id: 'dvd-002', edition: '#002', title: 'DVD VOLUME #002', status: 'WATCH NOW', youtubeUrl: 'https://www.youtube.com/watch?v=8sf7xfngxak' },
+  { id: 'dvd-003', edition: '#003', title: 'DVD VOLUME #003', status: 'WATCH NOW', youtubeUrl: 'https://www.youtube.com/watch?v=8sf7xfngxak' }
 ];
+
+function getDvdsConfig_(vault) {
+  var raw = getSettingValue_(vault, 'DVD_VIDEOS_JSON', '');
+  var parsed = null;
+  if (raw) {
+    try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  }
+  var list = DEFAULT_DVD_VIDEOS.map(function (def, idx) {
+    var saved = (Array.isArray(parsed) && parsed[idx]) ? parsed[idx] : null;
+    if (Array.isArray(parsed)) {
+      for (var i = 0; i < parsed.length; i++) {
+        if (parsed[i] && String(parsed[i].id || '') === def.id) { saved = parsed[i]; break; }
+      }
+    }
+    return {
+      id: def.id,
+      edition: def.edition,
+      title: (saved && String(saved.title || '').trim()) || def.title,
+      status: (saved && String(saved.status || '').trim()) || def.status,
+      youtubeUrl: (saved && String(saved.youtubeUrl || '').trim()) || def.youtubeUrl
+    };
+  });
+  return { ok: true, dvds: list };
+}
+
+function handleSaveDvdsConfig(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+
+  var incoming = Array.isArray(data.dvds) ? data.dvds : [];
+  var sanitized = DEFAULT_DVD_VIDEOS.map(function (def, idx) {
+    var item = incoming[idx] || {};
+    for (var i = 0; i < incoming.length; i++) {
+      if (incoming[i] && String(incoming[i].id || '') === def.id) { item = incoming[i]; break; }
+    }
+    var yUrl = String(item.youtubeUrl || def.youtubeUrl || '').trim().slice(0, 300);
+    return {
+      id: def.id,
+      edition: def.edition,
+      title: String(item.title || def.title).trim().slice(0, 80) || def.title,
+      status: String(item.status || def.status).trim().slice(0, 40) || def.status,
+      youtubeUrl: yUrl
+    };
+  });
+  setSettingValue_(vault, 'DVD_VIDEOS_JSON', JSON.stringify(sanitized), guard.user.email);
+  return jsonResponse({
+    ok: true,
+    dvds: sanitized,
+    user: buildUserPayload(vault, guard.user)
+  });
+}
+
+var MYSTERY_SHOP_ITEMS = [];
 
 var TEST_OWNER_EMAIL = 'wotanrace@gmail.com';
 
@@ -555,7 +582,7 @@ function buildPilotVisualMeta_(opts) {
     avatarConfig: avatarCfg,
     hasCustomAvatar: Boolean(savedCfg),
     eloRank: elo ? elo.rank : '',
-    itemTags: resolvedEmail && opts.invMap ? (opts.invMap[resolvedEmail] || []) : []
+    itemTags: []
   };
 }
 
@@ -648,7 +675,7 @@ function getCommunityPayload(ss, targetId, currentUser) {
         userLiked: userLikedComment,
         eloRank: elo.rank,
         eloPoints: elo.points,
-        itemTags: invMap[authorEmail] || [],
+        itemTags: [],
         createdAt: String(r[9] || '').trim(),
         pageTag: String(r[10] || '').trim(),
         pageNums: pageNums
@@ -1174,6 +1201,10 @@ function doGet(e) {
       return jsonResponse(getInfamousBooksPayload(getVaultSpreadsheet(), params.book || 'all'));
     }
 
+    if (action === 'dvdsConfig') {
+      return jsonResponse(getDvdsConfig_(getVaultSpreadsheet()));
+    }
+
     var eventKey = String(params.event || 'bayview').trim();
     return jsonResponse(getEntriesPayload(eventKey, Number(params.season || 0)));
   } catch (err) {
@@ -1292,7 +1323,7 @@ function handleEmailRegisterPost(data) {
 
   var existing = findUserRow(vault, email);
   if (existing) {
-    return jsonResponse({ ok: false, error: 'This email is already registered or reserved. Switch to SIGN IN or use Google/GitHub.' });
+    return jsonResponse({ ok: false, error: 'This email is already registered. Use LOGIN at the top or choose Google / GitHub.' });
   }
 
   var sh = vault.getSheetByName('Users');
@@ -2044,19 +2075,20 @@ function handleSaveInfamousEntry(data) {
   if (!guard.ok) return guard.response;
 
   var bookKey = String(data.bookKey || '').trim().toLowerCase();
-  if (bookKey !== 'bayview' && bookKey !== 'rockport') {
-    return jsonResponse({ ok: false, error: 'Book key must be "bayview" or "rockport".' });
+  if (bookKey !== 'bayview' && bookKey !== 'rockport' && bookKey !== 'khandestine') {
+    return jsonResponse({ ok: false, error: 'Competition key must be "bayview", "rockport", or "khandestine".' });
   }
   var title = String(data.title || '').trim().slice(0, 140);
   var driverNick = String(data.driverNick || '').trim().slice(0, 60);
   var vehicle = String(data.vehicle || '').trim().slice(0, 80);
   var recordStat = String(data.recordStat || '').trim().slice(0, 100);
   var story = String(data.story || '').trim().slice(0, 2000);
-  var season = String(data.season || 'SEASON 2027').trim().slice(0, 40) || 'SEASON 2027';
+  var season = String(data.season || 'Season 1').trim().slice(0, 40) || 'Season 1';
   var chapterNum = Number(data.chapterNum || 1) || 1;
-  if (!title || !story) {
-    return jsonResponse({ ok: false, error: 'Chapter title and chronicle text are required.' });
+  if (!title && !driverNick) {
+    return jsonResponse({ ok: false, error: 'Winner nickname or season title is required.' });
   }
+  if (!title) title = season + ' Winner';
 
   var sh = vault.getSheetByName('InfamousBooks');
   var last = sh.getLastRow();
@@ -2587,6 +2619,7 @@ function doPost(e) {
     if (action === 'saveMagazineMedia') return handleSaveMagazineMedia(data);
     if (action === 'generateMagazineImage') return handleGenerateMagazineImage(data);
     if (action === 'saveEventSeason') return handleSaveEventSeason(data);
+    if (action === 'saveDvdsConfig') return handleSaveDvdsConfig(data);
 
     var eventKey = String(data.event || '').trim();
     var cfg = SHEETS_CONFIG[eventKey];
