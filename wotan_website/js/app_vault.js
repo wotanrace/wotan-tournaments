@@ -1885,7 +1885,7 @@
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>GOAT CUP // BAYVIEW & ROCKPORT</span></div>
                 <h1 class="hero-title">#GOAT <span class="accent">CUP</span></h1>
-                <p class="hero-sub">The streets crown the GOATED.<br>A new GOAT CUP edition every month.</p>
+                <p class="hero-sub goat-cup-hero-copy" style="width:100%;text-align:justify;text-align-last:justify;line-height:1.5"><span style="display:block">The streets crown the GOATED.</span><span style="display:block">A new GOAT rises every month.</span></p>
               </div>
             </div>
           </header>
