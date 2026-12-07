@@ -26,7 +26,7 @@ window.WOTAN_CONFIG = {
       handle: '@wotan_race',
       url: 'https://www.twitch.tv/wotan_race',
       cta: 'WATCH LIVE >>>',
-      desc: 'Live BVTV tournament broadcasts, knockout heats & street duels.'
+      desc: 'Broadcast Signal coverage of tournament heats, knockouts & street duels.'
     },
     {
       key: 'tiktok',
