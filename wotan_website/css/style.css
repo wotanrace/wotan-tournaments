@@ -4569,3 +4569,18 @@ input {
     gap: 7px 8px;
   }
 }
+
+
+.hero-title-checker {
+  display: inline-block;
+  width: 0.46em;
+  height: 0.12em;
+  margin: 0 0.09em;
+  vertical-align: baseline;
+  background-color: #0b0b0e;
+  background-image: repeating-conic-gradient(#f3f3f3 0 25%, #0b0b0e 0 50%);
+  background-size: 0.24em 0.24em;
+  border-top: 1px solid rgba(225, 6, 0, 0.7);
+  border-bottom: 2px solid var(--red);
+  border-radius: 1px;
+}
