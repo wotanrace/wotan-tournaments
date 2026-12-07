@@ -1143,7 +1143,7 @@
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><polygon points="10 9.5 15.5 12.5 10 15.5 10 9.5" fill="currentColor" stroke="none"/></svg>
             </span>
-            <span class="hub-tile-title">BVTV LIVE</span>
+            <span class="hub-tile-title">BROADCAST SIGNAL</span>
             <span class="hub-tile-sub">Watch live race broadcasts</span>
           </a>
           <a class="hub-tile" href="${root}socials/">
@@ -2686,7 +2686,7 @@
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261207n';
+      s.src = root + 'js/app_vault.js?v=20261207o';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
