@@ -2436,7 +2436,7 @@
     ctx.fillText(mono, w / 2, h / 2 + 1);
   }
 
-  function drawMiniAvatarToCanvas(canvas, pilot) {
+  function drawMiniAvatarToCanvas(canvas, pilot, skipHeadSync = false) {
     if (!canvas || !pilot) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -2464,7 +2464,7 @@
       if (triggerBtn && (!pilot.avatarUrl || pilot.hasCustomAvatar)) {
         triggerBtn.classList.add('has-sprite');
       }
-      if (pilot === studio.popup.pilot) {
+      if (!skipHeadSync && !canvas.hasAttribute('data-px-popup-head-canvas') && pilot === studio.popup.pilot) {
         updatePopupHeadMiniCanvas();
       }
       return;
@@ -2512,7 +2512,7 @@
     if (!popup.el || !popup.pilot) return;
     const headCanvas = popup.el.querySelector('[data-px-popup-head-canvas]');
     if (headCanvas) {
-      drawMiniAvatarToCanvas(headCanvas, popup.pilot);
+      drawMiniAvatarToCanvas(headCanvas, popup.pilot, true);
     }
   }
 
@@ -2531,12 +2531,12 @@
     popupEl.classList.remove('is-centered');
     popupEl.style.transform = 'none';
 
-    const cardW = Math.min(480, vw - 24);
+    const cardW = Math.min(470, vw - 24);
     const cardH = Math.min(popupEl.offsetHeight || 410, vh - 24);
     const rect = triggerEl && triggerEl.getBoundingClientRect ? triggerEl.getBoundingClientRect() : null;
-    let left = rect ? (rect.right + 14) : Math.round((vw - cardW) / 2);
+    let left = rect ? (rect.right + 10) : Math.round((vw - cardW) / 2);
     if (left + cardW > vw - 12) {
-      left = rect ? (rect.left - cardW - 14) : Math.round((vw - cardW) / 2);
+      left = rect ? (rect.left - cardW - 10) : Math.round((vw - cardW) / 2);
     }
     left = Math.max(12, Math.min(vw - cardW - 12, left));
 
@@ -2600,7 +2600,7 @@
         clearTimeout(popup.closeTimer);
         popup.closeTimer = setTimeout(() => {
           if (!popup.pinned && !popup.pointerOverPopup) closePilotPopup();
-        }, 220);
+        }, 280);
       }
     });
     el.querySelector('[data-px-popup-close]').addEventListener('click', () => {
@@ -2614,7 +2614,7 @@
         if (frame) frame.className = `px-canvas-frame px-front-${f}`;
         if (popup.inst) popup.inst.front = f;
         el.querySelectorAll('[data-px-popup-front]').forEach(b => b.classList.toggle('active', b === btn));
-        positionPilotPopup(null);
+        positionPilotPopup(popup.lastTriggerEl || null);
       });
     });
 
@@ -2643,6 +2643,7 @@
     popup.pinned = false;
     popup.pointerOverPopup = false;
     popup.pilot = null;
+    popup.lastTriggerEl = null;
     if (popup.el) {
       popup.el.classList.remove('open', 'is-pinned');
       popup.el.setAttribute('aria-hidden', 'true');
@@ -2662,6 +2663,7 @@
     pilot._resolvedCfg = resolved;
     popup.pilot = pilot;
     popup.avatarCfg = resolved;
+    if (triggerEl) popup.lastTriggerEl = triggerEl;
     popup.pinned = Boolean(pinned || popup.pinned);
     if (pinned) popup.pinned = true;
 
@@ -2720,12 +2722,18 @@
     if (frame) frame.className = `px-canvas-frame px-front-${curFront}`;
     el.querySelectorAll('[data-px-popup-front]').forEach(b => b.classList.toggle('active', b.dataset.pxPopupFront === curFront));
 
+    positionPilotPopup(triggerEl || popup.lastTriggerEl);
     updatePopupHeadMiniCanvas();
-    positionPilotPopup(triggerEl);
+    requestAnimationFrame(() => {
+      if (studio.popup.pilot === pilot && el.classList.contains('open')) {
+        positionPilotPopup(triggerEl || popup.lastTriggerEl);
+      }
+    });
 
     await preloadPilotAssets(resolved);
     if (studio.popup.pilot === pilot) {
       updatePopupHeadMiniCanvas();
+      positionPilotPopup(triggerEl || popup.lastTriggerEl);
     }
   }
 
@@ -2779,7 +2787,7 @@
             if (!studio.popup.pinned && !studio.popup.pointerOverPopup) {
               closePilotPopup();
             }
-          }, 220);
+          }, 280);
         });
         btn.addEventListener('click', e => {
           e.preventDefault();
