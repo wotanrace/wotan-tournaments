@@ -4612,3 +4612,48 @@ input {
     white-space: normal;
   }
 }
+
+
+.hero-bvtv-stack-justified {
+  width: 100%;
+}
+
+.hero-kicker-justified > span {
+  white-space: nowrap;
+}
+
+.signal-clandestine {
+  color: var(--white);
+}
+
+.signal-broadcast {
+  color: var(--red-glow);
+}
+
+.signal-signal {
+  color: var(--muted);
+}
+
+.hero-sub-justified {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45em;
+  width: 100%;
+}
+
+.hero-sub-justified > span {
+  white-space: nowrap;
+}
+
+.hero-sub-tango {
+  color: var(--red-glow);
+}
+
+@media (max-width: 560px) {
+  .hero-sub-justified {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 4px;
+  }
+}
