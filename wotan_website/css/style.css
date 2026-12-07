@@ -4389,3 +4389,8 @@ input {
   body.mobile-nav-open .nav-auth-slot .nav-login-btn { width:100%; max-width:320px; min-height:48px; font-size:.82rem; }
   body.mobile-nav-open .nav-auth-slot .nav-profile-dot { display:none; }
 }
+
+/* Compact matching circuit and rewards stacks */
+.cockpit-grid .rewards-img-wrap { aspect-ratio:2.1 / 1; }
+.cockpit-grid .rewards-img-wrap img { object-fit:cover; }
+.cockpit-grid .rewards-chips .reward-chip { height:56px; min-height:56px; }
