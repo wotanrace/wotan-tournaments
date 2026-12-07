@@ -994,13 +994,13 @@
     if (chars < 2) return;
     const spaces = (text.match(/ /g) || []).length;
 
-    const baseFont = parseFloat(window.getComputedStyle(el).fontSize) || 15;
+    const baseFont = parseFloat(window.getComputedStyle(el).fontSize) || 14;
     const range = document.createRange();
     range.selectNodeContents(el);
     let naturalWidth = range.getBoundingClientRect().width;
 
     if (naturalWidth > targetWidth && naturalWidth > 0) {
-      const scaledFont = Math.max(10.5, baseFont * (targetWidth / naturalWidth));
+      const scaledFont = Math.max(9.5, baseFont * (targetWidth / naturalWidth));
       el.style.fontSize = scaledFont.toFixed(2) + 'px';
       naturalWidth = range.getBoundingClientRect().width;
     }
@@ -1008,7 +1008,7 @@
     const delta = targetWidth - naturalWidth;
     if (delta <= 0.5) return;
 
-    const maxWordExtra = spaces > 0 ? Math.min(delta * 0.25, spaces * 8) : 0;
+    const maxWordExtra = spaces > 0 ? Math.min(delta * 0.25, spaces * 6) : 0;
     const wordExtraEach = spaces > 0 ? maxWordExtra / spaces : 0;
     let letterExtraEach = Math.max(0, (delta - wordExtraEach * spaces) / Math.max(chars - 1, 1));
 
@@ -1028,7 +1028,8 @@
     if (!bodies.length) return;
     bodies.forEach(body => {
       const btn = body.querySelector('.portal-card-btn');
-      const targetWidth = btn ? btn.getBoundingClientRect().width : body.clientWidth;
+      const fullW = btn ? btn.getBoundingClientRect().width : body.clientWidth;
+      const targetWidth = Math.round(fullW * 0.80);
       justifyPortalCardLine(body.querySelector('.portal-card-title'), targetWidth);
       justifyPortalCardLine(body.querySelector('.portal-card-prize'), targetWidth);
     });
@@ -1215,7 +1216,7 @@
     `).join('');
 
     appEl.innerHTML = `
-      <div class="page-shell">
+      <div class="page-shell compact-viewport">
         ${renderNav(opts.navKey, root)}
         <header class="hero-card">
           <div class="hero-bg-art" style="background-image:url('${root}${opts.headerArt}')"></div>
@@ -1288,7 +1289,7 @@
     renderMediaShowcasePage(appEl, {
       navKey: 'dvds',
       kindLabel: 'VOLUME',
-      items: cfg.DVDS,
+      items: (cfg.DVDS || []).slice(0, 3),
       headerArt: 'assets/header_bayview.jpg',
       logo: 'assets/logo_bayview.jpg',
       logoAlt: 'Wotan Race DVDs',
@@ -1305,7 +1306,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206q';
+      lnk.href = root + 'css/magazines_studio.css?v=20261207a';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1317,7 +1318,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206q';
+    s.src = root + 'js/magazines_studio.js?v=20261207a';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -1355,7 +1356,7 @@
     }).join('');
 
     appEl.innerHTML = `
-      <div class="page-shell">
+      <div class="page-shell compact-viewport">
         ${renderNav('socials', root)}
         <header class="hero-card">
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
@@ -1551,33 +1552,81 @@
     if (closeBtn) closeBtn.focus();
   }
 
+  function getClientCurrentSeason(ev) {
+    if (ev && ev.seasonMode === 'manual') return 1;
+    const now = new Date();
+    const yr = now.getUTCFullYear();
+    const mo = now.getUTCMonth() + 1;
+    return Math.max(1, (yr - 2026) * 12 + (mo - 11));
+  }
+
+  function openRulesModal(ev) {
+    if (!ev) return;
+    const existing = document.getElementById('wotanRulesModal');
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'wotanRulesModal';
+    backdrop.className = 'wotan-modal-backdrop open';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'rulesModalTitle');
+    backdrop.innerHTML = `
+      <div class="wotan-modal wotan-rules-modal">
+        <div class="wotan-modal-head">
+          <span id="rulesModalTitle">${escapeHtml(ev.name)} // FULL RULES</span>
+          <button type="button" class="wotan-modal-close" aria-label="Close rules">CLOSE ✕</button>
+        </div>
+        <div class="rules-modal-scroll">
+          ${ev.fullRulesHtml || `<p>${escapeHtml(ev.rulesPreview || ev.trackNote || '')}</p>`}
+        </div>
+      </div>
+    `;
+
+    function close() {
+      backdrop.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+    }
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop || e.target.closest('.wotan-modal-close')) close();
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(backdrop);
+    const closeBtn = backdrop.querySelector('.wotan-modal-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
   function renderEventPage(appEl, eventKey) {
     const ev = cfg.EVENTS[eventKey];
     if (!ev) return renderHome(appEl);
     const root = getRootPrefix();
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
+    const initialSeason = getClientCurrentSeason(ev);
     const cupSubpageMap = {
       bayview: {
-        kicker: 'SUBPAGE // STREET CODEX',
+        kicker: 'ARCHIVE',
         title: 'THE INFAMOUS BOOK OF BAYVIEW',
-        sub: 'Highway pacts, street legends & GOAT CUP BV hall of infamy.',
+        sub: 'Past winners, stories and race records.',
         cta: 'OPEN BAYVIEW BOOK >>>',
         href: linkBase + 'infamous-bayview/',
         cash: false
       },
       mw: {
-        kicker: 'SUBPAGE // STREET CODEX',
+        kicker: 'ARCHIVE',
         title: 'THE INFAMOUS BOOK OF ROCKPORT',
-        sub: 'Tollbooth runs, street bounties & GOAT CUP RP chronicles.',
+        sub: 'Past winners, stories and race records.',
         cta: 'OPEN ROCKPORT BOOK >>>',
         href: linkBase + 'infamous-rockport/',
         cash: false
       },
       league2027: {
-        kicker: 'SUBPAGE // OFFICIAL POINTS TABLE',
+        kicker: 'STANDINGS',
         title: 'KHANDESTINE LEAGUE STANDINGS',
-        sub: 'Points classification, Khan race rounds & registered roster telemetry.',
+        sub: 'Points table, schedule and racers.',
         cta: 'OPEN LEAGUE STANDINGS >>>',
         href: linkBase + 'standings/',
         cash: true
@@ -1585,7 +1634,7 @@
     };
     const cupSub = cupSubpageMap[eventKey] || null;
     const cupSubHtml = cupSub ? `
-      <a class="cup-subpage-bar ${cupSub.cash ? 'is-cash' : ''}" href="${cupSub.href}">
+      <a class="cup-subpage-bar cup-subpage-bottom ${cupSub.cash ? 'is-cash' : ''}" href="${cupSub.href}">
         <div class="cup-subpage-copy">
           <span class="codex-tile-kicker">${cupSub.kicker}</span>
           <strong class="cup-subpage-title">${cupSub.title}</strong>
@@ -1606,22 +1655,21 @@
               <img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)}">
             </div>
             <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(ev.seasonBadge)}</span></div>
-              <h1 class="hero-title">${escapeHtml(ev.name)} <span class="accent">// ENTRY</span></h1>
-              <p class="hero-sub">${escapeHtml(ev.subtitle)}</p>
+              <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(ev.seasonBadge)} • SEASON ${initialSeason}</span></div>
+              <h1 class="hero-title">${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
+              <p id="regHeroSeasonSub" class="hero-sub">Registration &amp; Historic - Season ${initialSeason}</p>
             </div>
           </div>
         </header>
 
         <div class="checkered-strip" aria-hidden="true"></div>
-        ${cupSubHtml}
 
         <main class="cockpit-grid">
-          <section class="hud-card" aria-label="Circuit and Track Intel">
-            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> ${escapeHtml(ev.trackSectionTitle || 'CIRCUIT & TRACK INTEL')}</div>
+          <section class="hud-card" aria-label="Circuit and Rules">
+            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> CIRCUIT &amp; RULES</div>
             <div class="hud-card-body">
-              <div class="rewards-img-wrap" id="trackImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} circuit map">
-                <img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.trackSectionTitle || (ev.name + ' Track Map'))}">
+              <div class="rewards-img-wrap" id="trackImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} map">
+                <img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.name + ' Map')}">
                 <div class="rewards-zoom-hint" aria-hidden="true">
                   <span class="rewards-zoom-pill">CLICK TO ZOOM</span>
                 </div>
@@ -1634,18 +1682,16 @@
                   </div>
                 `).join('')}
               </div>
-              ${ev.trackNote ? `
-                <div class="rewards-note" title="${escapeHtml(ev.trackNote)}">
-                  <span class="rewards-note-q" aria-label="Track details">i</span>
-                  <span class="rewards-note-text">${escapeHtml(ev.trackNote)}</span>
-                </div>
-              ` : ''}
+              <div class="rules-preview-box">
+                <p class="rules-preview-text">${escapeHtml(ev.rulesPreview || ev.trackNote || '')}</p>
+                <button type="button" id="openRulesModalBtn" class="rules-open-btn">READ FULL RULES &gt;&gt;&gt;</button>
+              </div>
             </div>
           </section>
 
-          <section id="regWizardCard" class="hud-card reg-wizard-card" aria-label="Driver Registration Form">
+          <section id="regWizardCard" class="hud-card reg-wizard-card" aria-label="Racer Registration Form">
             <div class="hud-card-header reg-card-header">
-              <span><span class="hud-header-accent">02 //</span> DRIVER &amp; MACHINE SPEC</span>
+              <span><span class="hud-header-accent">02 //</span> RACER REGISTRATION</span>
               <span id="regStepBadge" class="reg-step-badge">STEP 1 / 2</span>
             </div>
             <div class="hud-card-body reg-card-body">
@@ -1654,12 +1700,12 @@
                   <form id="entryForm" class="reg-entry-form" novalidate>
                     <div class="form-row">
                       <div class="field-label-pill">${ICONS.nickname}<span class="field-num">1</span><span class="field-name">NICKNAME</span></div>
-                      <input id="fNickname" class="pill-input" type="text" maxlength="60" placeholder="Enter in-game nickname..." required>
+                      <input id="fNickname" class="pill-input" type="text" maxlength="60" placeholder="@nickname" required>
                     </div>
 
                     <div class="form-row">
-                      <div class="field-label-pill">${ICONS.discord}<span class="field-num">2</span><span class="field-name">DISCORD USER</span></div>
-                      <input id="fDiscord" class="pill-input" type="text" maxlength="60" placeholder="e.g. driver#0000 or @username" required>
+                      <div class="field-label-pill">${ICONS.discord}<span class="field-num">2</span><span class="field-name">DISCORD</span></div>
+                      <input id="fDiscord" class="pill-input" type="text" maxlength="60" placeholder="@username" required>
                     </div>
 
                     <div class="form-row">
@@ -1705,10 +1751,10 @@
                     </div>
 
                     <div class="form-row">
-                      <div class="field-label-pill">${ICONS.bestUtc}<span class="field-num">6</span><span class="field-name">BEST UTC TIME</span></div>
+                      <div class="field-label-pill">${ICONS.bestUtc}<span class="field-num">6</span><span class="field-name">BEST UTC</span></div>
                       <div id="ddBestUtc" class="custom-dropdown">
                         <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                          <span class="dropdown-trigger-text placeholder">Select UTC window...</span>
+                          <span class="dropdown-trigger-text placeholder">Select UTC...</span>
                           <span class="dropdown-arrow"></span>
                         </button>
                         <div class="dropdown-menu" role="listbox">
@@ -1720,7 +1766,7 @@
                     <div id="regSlide1Banner" class="reg-inline-status" role="status" aria-live="polite"></div>
 
                     <div class="reg-form-actions">
-                      <button id="submitBtn" class="submit-btn reg-submit-inside" type="submit">SUBMIT ENTRY &gt;&gt;&gt;</button>
+                      <button id="submitBtn" class="submit-btn reg-submit-inside" type="submit">REGISTER &gt;&gt;&gt;</button>
                     </div>
                   </form>
                 </div>
@@ -1729,8 +1775,8 @@
             </div>
           </section>
 
-          <aside class="hud-card" aria-label="Championship Rewards">
-            <div class="hud-card-header"><span class="hud-header-accent">03 //</span> ${escapeHtml(ev.sectionRightTitle)}</div>
+          <aside class="hud-card" aria-label="Winner Rewards">
+            <div class="hud-card-header"><span class="hud-header-accent">03 //</span> WINNER REWARDS</div>
             <div class="hud-card-body">
               <div class="rewards-img-wrap" id="rewardsImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} rewards">
                 <img src="${root}${ev.rewardsArt}" alt="${escapeHtml(ev.name)} Rewards">
@@ -1758,16 +1804,19 @@
 
         <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-        <section class="hud-card roster-section" aria-label="Live Registered Entries">
+        <section class="hud-card roster-section" aria-label="Registered Drivers">
           <div class="hud-card-header roster-card-header">
-            <div class="roster-header-title"><span class="hud-header-accent">04 //</span> LIVE REGISTERED DRIVERS — ${escapeHtml(ev.name)}</div>
+            <div class="roster-header-title">
+              <span class="hud-header-accent">04 //</span> <span id="rosterSeasonHeading">REGISTERED DRIVERS SEASON ${initialSeason}</span>
+              <span id="rosterSeasonTabs" class="roster-season-tabs"></span>
+            </div>
             <div class="roster-header-stats">
               <div class="roster-header-stat">
                 <span class="stat-label">REGISTERED DRIVERS</span>
                 <span id="statDrivers" class="stat-value">0</span>
               </div>
               <div class="roster-header-stat">
-                <span class="stat-label">UNIQUE NATIONALITIES</span>
+                <span class="stat-label">NATIONALITIES</span>
                 <span id="statNationalities" class="stat-value">0</span>
               </div>
             </div>
@@ -1778,16 +1827,16 @@
                 <thead>
                   <tr>
                     <th>NICKNAME</th>
-                    <th>DISCORD USER</th>
+                    <th>DISCORD</th>
                     <th class="flag-col">FLAG</th>
                     <th>NATIONALITY</th>
                     <th>PRIMARY CAR</th>
                     <th>BACKUP CAR</th>
-                    <th>BEST UTC TIME</th>
+                    <th>BEST UTC</th>
                   </tr>
                 </thead>
                 <tbody id="rosterBody">
-                  <tr><td colspan="7" class="roster-empty">Loading live entries...</td></tr>
+                  <tr><td colspan="7" class="roster-empty">Loading registrations...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1795,11 +1844,18 @@
           </div>
         </section>
 
+        ${cupSubHtml}
+
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
     ensureVaultModule().catch(() => {});
+
+    const rulesModalBtn = document.getElementById('openRulesModalBtn');
+    if (rulesModalBtn) {
+      rulesModalBtn.addEventListener('click', () => openRulesModal(ev));
+    }
 
     function prefillNicknameFromSession() {
       const u = vaultState.user;
@@ -1830,7 +1886,7 @@
 
     const trackTrigger = document.getElementById('trackImgTrigger');
     if (trackTrigger && ev.trackArt) {
-      const triggerTrackZoom = () => openImageLightbox(root + ev.trackArt, ev.name + ' // ' + (ev.trackSectionTitle || 'CIRCUIT INTEL'), ev.name + ' Circuit Map');
+      const triggerTrackZoom = () => openImageLightbox(root + ev.trackArt, ev.name + ' // MAP', ev.name + ' Map');
       trackTrigger.addEventListener('click', triggerTrackZoom);
       trackTrigger.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -1858,6 +1914,12 @@
     const rosterBody = document.getElementById('rosterBody');
     const rosterMobile = document.getElementById('rosterMobile');
     const submitBtn = document.getElementById('submitBtn');
+    const heroSeasonSub = document.getElementById('regHeroSeasonSub');
+    const heroBadgeText = document.getElementById('regHeroBadgeText');
+    const rosterSeasonHeading = document.getElementById('rosterSeasonHeading');
+    const rosterSeasonTabs = document.getElementById('rosterSeasonTabs');
+    let activeSeasonState = initialSeason;
+    let selectedSeasonState = initialSeason;
 
     function setStatus(type, msg) {
       statusBanner.className = 'status-banner show ' + type;
@@ -1869,20 +1931,45 @@
       if (payload && payload.parallaxRig && window.WotanParallaxStudio) {
         window.WotanParallaxStudio.setRigConfig(payload.parallaxRig);
       }
+      if (payload && Number(payload.currentSeason) >= 1) activeSeasonState = Number(payload.currentSeason);
+      if (payload && Number(payload.selectedSeason) >= 1) selectedSeasonState = Number(payload.selectedSeason);
+      if (heroBadgeText) heroBadgeText.textContent = ev.seasonBadge + ' • SEASON ' + activeSeasonState;
+      if (heroSeasonSub) heroSeasonSub.textContent = 'Registration & Historic - Season ' + selectedSeasonState;
+      if (rosterSeasonHeading) rosterSeasonHeading.textContent = 'REGISTERED DRIVERS SEASON ' + selectedSeasonState;
+
+      if (rosterSeasonTabs) {
+        const seasonsList = (payload && Array.isArray(payload.availableSeasons) && payload.availableSeasons.length)
+          ? payload.availableSeasons
+          : [activeSeasonState];
+        if (seasonsList.length > 1) {
+          rosterSeasonTabs.innerHTML = seasonsList.map(sNum => `
+            <button type="button" class="season-tab-btn ${Number(sNum) === selectedSeasonState ? 'active' : ''}" data-pick-season="${Number(sNum)}">SEASON ${Number(sNum)}${Number(sNum) === activeSeasonState ? ' (ACTIVE)' : ''}</button>
+          `).join('');
+          rosterSeasonTabs.querySelectorAll('[data-pick-season]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sPick = Number(btn.dataset.pickSeason || activeSeasonState);
+              loadLiveRoster(sPick);
+            });
+          });
+        } else {
+          rosterSeasonTabs.innerHTML = '';
+        }
+      }
+
       const entries = (payload && payload.entries) ? payload.entries : [];
       statDrivers.textContent = String((payload && payload.totalDrivers != null) ? payload.totalDrivers : entries.length);
       statNationalities.textContent = String((payload && payload.uniqueNationalities != null) ? payload.uniqueNationalities : 0);
 
       if (!entries.length) {
-        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">No drivers registered yet. Be the first on the grid.</td></tr>';
-        rosterMobile.innerHTML = '<div class="roster-empty">No drivers registered yet. Be the first on the grid.</div>';
+        rosterBody.innerHTML = `<tr><td colspan="7" class="roster-empty">No racers registered in Season ${selectedSeasonState} yet.</td></tr>`;
+        rosterMobile.innerHTML = `<div class="roster-empty">No racers registered in Season ${selectedSeasonState} yet.</div>`;
         return;
       }
 
       const px = window.WotanParallaxStudio;
       const pilotsMap = {};
       const badgeFor = (item, idx) => {
-        const k = `ev_${eventKey}_${idx}`;
+        const k = `ev_${eventKey}_s${selectedSeasonState}_${idx}`;
         pilotsMap[k] = item;
         return px && px.buildPilotAvatarBadgeHtml ? px.buildPilotAvatarBadgeHtml(item, k) : '';
       };
@@ -1913,7 +2000,7 @@
           </div>
           <div class="roster-mobile-grid">
             <span><strong>Discord</strong>${escapeHtml(item.discord)}</span>
-            <span><strong>UTC Window</strong>${escapeHtml(item.bestUtc)}</span>
+            <span><strong>Best UTC</strong>${escapeHtml(item.bestUtc)}</span>
             <span><strong>Primary Car</strong>${escapeHtml(item.primaryCar)}</span>
             <span><strong>Backup Car</strong>${escapeHtml(item.backupCar)}</span>
           </div>
@@ -1926,23 +2013,24 @@
       }
     }
 
-    async function loadLiveRoster() {
+    async function loadLiveRoster(requestedSeason) {
       const apiUrl = getApiUrl();
       if (!apiUrl) {
         statDrivers.textContent = '0';
         statNationalities.textContent = '0';
-        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">Configure APPS_SCRIPT_URL in js/events.js to connect live Google Drive entries.</td></tr>';
-        rosterMobile.innerHTML = '<div class="roster-empty">Configure APPS_SCRIPT_URL in js/events.js to connect live Google Drive entries.</div>';
+        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">Registration service is not configured yet.</td></tr>';
+        rosterMobile.innerHTML = '<div class="roster-empty">Registration service is not configured yet.</div>';
         return;
       }
       try {
-        const res = await fetch(apiUrl + '?event=' + encodeURIComponent(eventKey));
+        const sParam = (requestedSeason && Number(requestedSeason) >= 1) ? ('&season=' + Number(requestedSeason)) : '';
+        const res = await fetch(apiUrl + '?event=' + encodeURIComponent(eventKey) + sParam);
         const data = await res.json();
         if (data && data.ok) renderRoster(data);
-        else setStatus('error', (data && data.error) || 'Failed to load live roster.');
+        else setStatus('error', (data && data.error) || 'Failed to load registrations.');
       } catch (err) {
-        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">Unable to reach Google Drive endpoint right now.</td></tr>';
-        rosterMobile.innerHTML = '<div class="roster-empty">Unable to reach Google Drive endpoint right now.</div>';
+        rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">Unable to load registrations right now.</td></tr>';
+        rosterMobile.innerHTML = '<div class="roster-empty">Unable to load registrations right now.</div>';
       }
     }
 
@@ -1975,7 +2063,7 @@
       const reportStatus = typeof cfgOpts.setStatus === 'function' ? cfgOpts.setStatus : setStatus;
       const apiUrl = getApiUrl();
       if (!apiUrl) {
-        reportStatus('error', 'Google Drive endpoint not configured yet (APPS_SCRIPT_URL is empty in js/events.js).');
+        reportStatus('error', 'Registration service is not configured yet.');
         return false;
       }
       const tokenToSend = cfgOpts.linkAccount ? (cfgOpts.sessionToken || vaultState.sessionToken || '') : '';
@@ -1998,7 +2086,7 @@
         });
         const data = await res.json();
         if (!data || !data.ok) {
-          reportStatus('error', (data && data.error) || 'Submission rejected by Google Sheets.');
+          reportStatus('error', (data && data.error) || 'Registration failed.');
           return false;
         }
         renderRoster(data);
@@ -2010,14 +2098,14 @@
         ddNationality.reset('Select nationality...');
         ddPrimary.reset('Select primary car...');
         ddBackup.reset('Select backup car...');
-        ddUtc.reset('Select UTC window...');
+        ddUtc.reset('Select UTC...');
         pendingEntry = null;
         setSlide1Banner('', '');
         showRegStep(1, 'prev');
-        setStatus('success', 'Entry confirmed and saved to Google Drive (' + ev.name + ' — Row ' + data.insertedRow + ').');
+        setStatus('success', 'Registration confirmed for ' + ev.name + ' (Season ' + activeSeasonState + ').');
         return true;
       } catch (err) {
-        reportStatus('error', 'Network error while saving to Google Drive. Check the Apps Script Web App deployment.');
+        reportStatus('error', 'Network error while saving registration. Please try again.');
         return false;
       }
     }
@@ -2029,14 +2117,14 @@
       const nationality = state.nationality;
 
       if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.bestUtc) {
-        setSlide1Banner('error', 'Please complete all 6 required fields before submitting.');
-        setStatus('error', 'Please complete all 6 required fields before submitting.');
+        setSlide1Banner('error', 'Please fill in all 6 fields.');
+        setStatus('error', 'Please fill in all 6 fields.');
         return;
       }
 
       const apiUrl = getApiUrl();
       if (!apiUrl) {
-        setSlide1Banner('error', 'Google Drive endpoint not configured yet (APPS_SCRIPT_URL is empty in js/events.js).');
+        setSlide1Banner('error', 'Registration service is not configured yet.');
         return;
       }
 
@@ -2053,8 +2141,8 @@
       const isSignedPilot = Boolean(vaultState.user && vaultState.sessionToken && !vaultState.user.needsNickname);
       if (isSignedPilot) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'SUBMITTING...';
-        setSlide1Banner('info', 'Saving entry to Google Drive...');
+        submitBtn.textContent = 'SAVING...';
+        setSlide1Banner('info', 'Saving your registration...');
         try {
           await finalizeEntrySubmission(entryObj, {
             linkAccount: true,
@@ -2063,7 +2151,7 @@
           });
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'SUBMIT ENTRY >>>';
+          submitBtn.textContent = 'REGISTER >>>';
         }
         return;
       }
@@ -2071,7 +2159,7 @@
       pendingEntry = entryObj;
       setSlide1Banner('', '');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'CARREGANDO...';
+      submitBtn.textContent = 'LOADING...';
       try {
         await ensureVaultModule();
         window.WotanVaultPages.renderRegAuthSlide(regSlide2, {
@@ -2091,28 +2179,29 @@
           onOAuth: (provider, s2SetStatus) => {
             const afterOAuth = async () => {
               if (!pendingEntry) return;
-              s2SetStatus('info', 'Conta conectada! Salvando sua inscrição no campeonato...');
+              s2SetStatus('info', 'Account connected! Saving your registration...');
               await finalizeEntrySubmission(pendingEntry, {
                 linkAccount: true,
                 sessionToken: vaultState.sessionToken,
                 setStatus: s2SetStatus
               });
             };
-            openAuthModal(afterOAuth, 'Conclua o login para vincular sua conta e concretizar sua inscrição.');
+            openAuthModal(afterOAuth, 'Sign in to finish your registration.');
             if (provider === 'google') startGoogleSignInFlow();
             else startGitHubSignInFlow();
           }
         }, getVaultPageCtx());
         showRegStep(2, 'next');
       } catch (err) {
-        setSlide1Banner('error', 'Erro ao abrir opções de conta. Tente novamente.');
+        setSlide1Banner('error', 'Could not load sign-in options. Try again.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'SUBMIT ENTRY >>>';
+        submitBtn.textContent = 'REGISTER >>>';
       }
     });
 
-    loadLiveRoster();
+    const urlSeasonParam = Number(new URLSearchParams(window.location.search).get('season') || 0);
+    loadLiveRoster(urlSeasonParam >= 1 ? urlSeasonParam : 0);
   }
 
   async function fetchLeagueData() {
@@ -2541,7 +2630,7 @@
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261206q';
+      s.src = root + 'js/app_vault.js?v=20261207a';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

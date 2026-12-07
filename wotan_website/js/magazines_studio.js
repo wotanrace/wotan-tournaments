@@ -6,7 +6,7 @@
      ========================================================================== */
   const MEDIA_DB_NAME = 'wotan_mags_media_db_v2';
   const MEDIA_STORE = 'images';
-  const STORAGE_ISSUES_CACHE_KEY = 'wotan_mags_online_cache_v2';
+  const STORAGE_ISSUES_CACHE_KEY = 'wotan_mags_online_cache_v3';
   const STORAGE_GEMINI_KEY_LOCAL = 'wotan_mags_admin_gemini_key_v1';
 
   const memoryMediaCache = {};
@@ -455,55 +455,6 @@
             credits: 'Direção: Wotan HQ • Arte: Nano Banana IA',
             footer: 'CRÉDITOS',
             slots: [createSlot(2, '', 'assets/mag_classic.jpg', true)]
-          })
-        ]
-      },
-      {
-        id: 'mag-004',
-        num: '#04',
-        status: 'LEAGUE 2027',
-        title: 'KHANDESTINE CROWN',
-        subtitle: 'Evo VIII • Split Vertical • Numeração Superior',
-        accent: '#f59e0b',
-        tag: 'CHAMPIONSHIP',
-        date: '2027',
-        qr: { showOnCover: true, showOnBack: true, style: 'white', size: 66, label: 'KHANDESTINE // 2027', mediaKey: '', dataUrl: '' },
-        numbering: { position: 'top', format: 'editorial', align: 'center', showInternal: true, showCovers: false },
-        pages: [
-          createPage({
-            layout: 'cover-split-v', ratio: 58, kicker: 'KHANDESTINE LEAGUE // 2027', title: 'KHANDESTINE CROWN',
-            subtitle: 'MITSUBISHI LANCER EVO VIII // AWD KING',
-            badge: 'CROWN',
-            headlines: 'CAPA SPLIT VERTICAL\nNUMERAÇÃO SUPERIOR CENTRALIZADA',
-            footer: 'ISSUE #04',
-            slots: [createSlot(3, 'EVO VIII', 'assets/header_league2027.jpg', false)]
-          }),
-          createPage({
-            layout: 'content-split-lr', ratio: 58, kicker: 'AWD TELEMETRY', title: 'DOMÍNIO ABSOLUTO',
-            subtitle: '4G63T preparado para 26 PSI contínuos',
-            body: 'Nas saídas de curva fechada, nenhum tração traseira consegue acompanhar o lançamento do Evo VIII.',
-            showStats: true,
-            stats: [{ label: '0-100', value: '2.5s' }, { label: 'TRAÇÃO', value: 'AWD 45/55' }],
-            footer: 'EVO VIII',
-            slots: [createSlot(3, 'Lancer Evo VIII', 'assets/rewards_league2027.png', false)]
-          }),
-          createPage({
-            layout: 'content-spec-dyno', ratio: 46, kicker: 'DYNO SHEET', title: 'MAPA DE CORRIDA',
-            subtitle: 'Acerto final da Khandestine League',
-            body: 'Curva linear de torque garantindo retomadas instantâneas em 3ª e 4ª marcha.',
-            showStats: true,
-            stats: [{ label: 'WHP', value: '640 HP' }, { label: 'TORQUE', value: '710 NM' }, { label: 'TURBO', value: '26 PSI' }, { label: 'NITRO', value: 'STAGE 3' }],
-            footer: 'DYNO',
-            slots: [createSlot(4, 'Telemetry', 'assets/header_mw.jpg', true)]
-          }),
-          createPage({
-            layout: 'back-classic', kicker: 'BACK COVER', title: 'KHANDESTINE LEAGUE',
-            subtitle: 'One Crown • Bayview 2027',
-            body: 'Escaneie o QR Code para se inscrever na próxima temporada pelo portal wotanrace.org.',
-            socials: '@wotan_race • Twitch BVTV',
-            credits: 'Wotan Press HQ • Issue #04',
-            footer: 'CONTRACAPA',
-            slots: [createSlot(3, '', 'assets/header_league2027.jpg', true)]
           })
         ]
       }
@@ -1555,7 +1506,7 @@
       }).join('');
 
       return `
-        <div class="page-shell">
+        <div class="page-shell compact-viewport">
           ${renderNav('magazines', root)}
           <header class="hero-card">
             <div class="hero-bg-art" style="background-image:url('${root}assets/header_mw.jpg')"></div>
@@ -1567,27 +1518,22 @@
                 <div class="hero-badge"><span class="dot"></span><span>PRINT // STREET ZINE // WOTANRACE.ORG</span></div>
                 <h1 class="hero-title">STREET <span class="accent">MAGAZINES</span></h1>
                 <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
-                <p class="hero-sub">Clique em qualquer edição para abrir o leitor 3D interativo com zoom, virada de páginas e comentários dos pilotos.</p>
+                <p class="hero-sub">Official street magazine editions awarded to championship winners.</p>
               </div>
             </div>
           </header>
 
           <div class="checkered-strip" aria-hidden="true"></div>
 
-          <div class="mag-studio-root">
-            <div class="mag-gallery-toolbar">
-              <div class="mag-gallery-meta">
-                <span class="mag-pill-badge"><span class="pulse-dot" style="width:7px;height:7px;border-radius:9999px;background:#ff2438;"></span><span>${state.issues.length} ${state.issues.length === 1 ? 'EDIÇÃO PUBLICADA' : 'EDIÇÕES PUBLICADAS'}</span></span>
-                <span class="mag-pill-subtle">CLIQUE NA CAPA PARA ABRIR COM ZOOM &amp; COMENTÁRIOS</span>
-              </div>
-              ${adminVisible ? `
-                <button type="button" id="magGalleryOpenAdminBtn" class="mag-tab-btn active" style="border:1px solid #ff2438;">
-                  <span>⚙ CRIAR / EDITAR MAG (ADMIN)</span>
-                </button>` : ''}
-            </div>
-          </div>
-
           <section class="media-grid">${cardsHtml}</section>
+
+          ${adminVisible ? `
+            <div class="mag-studio-root" style="margin-top:12px;display:flex;justify-content:flex-end;">
+              <button type="button" id="magGalleryOpenAdminBtn" class="mag-tab-btn active" style="border:1px solid #ff2438;">
+                <span>⚙ CRIAR / EDITAR MAG (ADMIN)</span>
+              </button>
+            </div>` : ''}
+
           ${renderFooter(root)}
         </div>
       `;
@@ -3625,13 +3571,13 @@
     }
 
     function requestResetDefault() {
-      openConfirmModal('RESTAURAR PADRÃO', 'Restaurar as 4 edições padrão NFSU2 e sincronizar online?', () => {
+      openConfirmModal('RESTAURAR PADRÃO', 'Restaurar as 3 edições padrão NFSU2 e sincronizar online?', () => {
         state.issues = getDefaultIssues();
         state.issueIndex = 0;
         state.adminPageIndex = 0;
         queueCloudSync(true);
         refreshAdminPanels();
-        showToast('4 edições padrão restauradas!');
+        showToast('3 edições padrão restauradas!');
       });
     }
 

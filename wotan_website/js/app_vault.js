@@ -240,7 +240,22 @@
 
       function renderAdminRoundsTab(rounds, khanPresets) {
         const nextNum = rounds.length ? (Math.max(...rounds.map(r => Number(r.roundNum || 0))) + 1) : 1;
+        const leagueSeason = Number((adminState.league && adminState.league.leagueSeason) || 1);
         return `
+          <section class="hud-card" style="margin-bottom:16px;">
+            <div class="hud-card-header"><span class="hud-header-accent">SEASONS //</span> KHANDESTINE MANUAL SEASON CONTROL</div>
+            <div class="hud-card-body" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="font-size:0.86rem;color:#c9cedb;">
+                <strong>GOAT CUP (Bayview &amp; Rockport):</strong> Monthly auto-season (Season 1 = Dec 2026).<br>
+                <strong>Khandestine League:</strong> Manual annual season control (currently <strong>Season ${leagueSeason}</strong>).
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label class="admin-label" for="admLeagueSeasonInput" style="margin:0;">KHAN SEASON #</label>
+                <input class="admin-input" id="admLeagueSeasonInput" type="number" min="1" max="999" value="${leagueSeason}" style="width:90px;">
+                <button type="button" id="admSaveSeasonBtn" class="submit-btn" style="padding:8px 14px;font-size:0.75rem;">SAVE SEASON</button>
+              </div>
+            </div>
+          </section>
           <div class="admin-grid-2">
             <section class="hud-card">
               <div class="hud-card-header"><span class="hud-header-accent">ROUND //</span> CREATE OR EDIT RACE ROUND</div>
@@ -568,6 +583,37 @@
         });
 
         if (adminState.activeTab === 'rounds') {
+          const saveSeasonBtn = document.getElementById('admSaveSeasonBtn');
+          if (saveSeasonBtn) {
+            saveSeasonBtn.addEventListener('click', async () => {
+              const sVal = Math.max(1, Math.floor(Number((document.getElementById('admLeagueSeasonInput') || {}).value || 1)));
+              saveSeasonBtn.disabled = true;
+              saveSeasonBtn.textContent = 'SAVING...';
+              try {
+                const res = await apiPostAction({
+                  action: 'saveEventSeason',
+                  sessionToken: vaultState.sessionToken,
+                  event: 'league2027',
+                  season: sVal
+                });
+                if (!res || !res.ok) {
+                  setAdminStatus('error', (res && res.error) || 'Failed to update Khandestine season.');
+                  return;
+                }
+                adminState.league.leagueSeason = res.leagueSeason || sVal;
+                setAdminStatus('success', 'Khandestine League active season updated to Season ' + adminState.league.leagueSeason + '.');
+                renderAdminView();
+              } catch (err) {
+                setAdminStatus('error', 'Network error updating Khandestine season.');
+              } finally {
+                if (document.body.contains(saveSeasonBtn)) {
+                  saveSeasonBtn.disabled = false;
+                  saveSeasonBtn.textContent = 'SAVE SEASON';
+                }
+              }
+            });
+          }
+
           wsRoot.querySelectorAll('[data-pick-khan]').forEach(btn => {
             btn.addEventListener('click', () => {
               const kEl = document.getElementById('admKhanLocation');
@@ -999,15 +1045,19 @@
                   const res = await apiPostAction({
                     action: 'saveParallaxRig',
                     sessionToken: vaultState.sessionToken,
-                    rigConfig: rigPayload
+                    parallaxRig: rigPayload
                   });
                   if (!res || !res.ok) {
-                    if (statusEl) statusEl.textContent = (res && res.error) || 'Erro ao salvar Rig no Google Sheets.';
+                    const errMsg = (res && res.error) || 'Erro ao salvar Rig no Google Sheets (atualize Code.gs).';
+                    if (statusEl) statusEl.textContent = errMsg;
+                    setAdminStatus('error', errMsg);
                     return false;
                   }
+                  setAdminStatus('success', 'Parallax Rig Web & Mobile + Noir salvo no Google Sheets!');
                   return true;
                 } catch (err) {
                   if (statusEl) statusEl.textContent = 'Erro de rede ao salvar Rig.';
+                  setAdminStatus('error', 'Erro de rede ao salvar Rig.');
                   return false;
                 }
               }
@@ -1023,7 +1073,7 @@
               const lnk = document.createElement('link');
               lnk.id = cssId;
               lnk.rel = 'stylesheet';
-              lnk.href = root + 'css/magazines_studio.css?v=20261206q';
+              lnk.href = root + 'css/magazines_studio.css?v=20261207a';
               document.head.appendChild(lnk);
             }
             const mountMag = () => {
@@ -1035,7 +1085,7 @@
             };
             if (!mountMag()) {
               const s = document.createElement('script');
-              s.src = root + 'js/magazines_studio.js?v=20261206q';
+              s.src = root + 'js/magazines_studio.js?v=20261207a';
               s.onload = mountMag;
               document.head.appendChild(s);
             }
@@ -1061,24 +1111,26 @@
             <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
-                <img src="${root}assets/logo_league2027.jpg" alt="Pilot Profile">
+                <img src="${root}assets/logo_league2027.jpg" alt="Wotan Pilot Profile">
               </div>
               <div class="hero-copy">
-                <div class="hero-badge"><span class="dot"></span><span>PILOT VAULT // CONTA &amp; GARAGEM NFSU2</span></div>
+                <div class="hero-badge"><span class="dot"></span><span>PILOT PROFILE // AVATAR &amp; GARAGE</span></div>
                 <h1 class="hero-title">PILOT <span class="accent">PROFILE</span></h1>
                 <div class="hero-kicker">EDITAR PERFIL • CUSTOMIZAR AVATAR • BANDEIRA • CARROS NFSU2</div>
-                <p class="hero-sub">Configure seu nickname, avatar customizado com bandeira na blusa e seus 2 carros NFSU2 na garagem com Parallax 2D.</p>
+                <p class="hero-sub">Configure your driver nickname, Elo profile, 2D Parallax Avatar, country flag shirt, and garage cars.</p>
               </div>
             </div>
           </header>
 
           <div class="checkered-strip" aria-hidden="true"></div>
 
-          <div class="admin-tabs" role="tablist">
-            <button type="button" class="admin-tab-btn" data-prof-tab="info">01 // PERFIL &amp; NICKNAME</button>
-            <button type="button" class="admin-tab-btn" data-prof-tab="avatar">02 // AVATAR &amp; GARAGEM (PARALLAX 2D)</button>
-            <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}inventory/">INVENTÁRIO &amp; LOJA &gt;&gt;&gt;</a>
-            <span id="profAdminLinkWrap"></span>
+          <div class="admin-tabs" role="tablist" style="margin-top:16px;">
+            <button type="button" class="admin-tab-btn" data-prof-tab="info">01 // PERFIL</button>
+            <button type="button" class="admin-tab-btn" data-prof-tab="avatar">02 // AVATAR &amp; GARAGEM</button>
+            <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="profAdminLinkWrap"></span>
+              <a class="admin-action-btn" href="${linkBase}inventory/">VER LOJA FANTASMA &amp; INVENTÁRIO &gt;&gt;&gt;</a>
+            </div>
           </div>
 
           <main id="profileTabBody" style="margin-top:14px;"></main>
@@ -1609,44 +1661,44 @@
         <div class="reg-s2-shell">
           <div class="reg-s2-top">
             <div class="reg-s2-summary">
-              <span class="reg-s2-badge">INSCRIÇÃO PRONTA</span>
+              <span class="reg-s2-badge">STEP 2</span>
               <span class="reg-s2-meta">${escapeHtml(entry.nickname || '')} &bull; ${escapeHtml(entry.primaryCar || '')} / ${escapeHtml(entry.backupCar || '')} &bull; ${escapeHtml(entry.bestUtc || '')}</span>
             </div>
-            <button type="button" id="regBackSlide1Btn" class="reg-back-btn">&larr; VOLTAR / EDITAR</button>
+            <button type="button" id="regBackSlide1Btn" class="reg-back-btn">&larr; BACK</button>
           </div>
 
           <div class="reg-s2-intro">
-            <div class="reg-s2-title">CONCRETIZAR CADASTRO // VINCULAR CONTA</div>
-            <p class="reg-s2-desc">Escolha como deseja finalizar e salvar seu perfil de corredor (Email padrão, Gmail ou GitHub):</p>
+            <div class="reg-s2-title">FINISH REGISTRATION</div>
+            <p class="reg-s2-desc">Choose how to save your account (Email, Gmail, or GitHub):</p>
           </div>
 
           <div class="reg-s2-email-box">
             <div class="reg-s2-method-head">
-              <span class="reg-s2-method-label">1. CONTA PADRÃO POR EMAIL</span>
+              <span class="reg-s2-method-label">1. EMAIL &amp; PASSWORD</span>
               <div class="reg-s2-mode-tabs">
-                <button type="button" id="regS2TabRegister" class="reg-s2-tab active">CRIAR CONTA</button>
-                <button type="button" id="regS2TabLogin" class="reg-s2-tab">JÁ TENHO CONTA</button>
+                <button type="button" id="regS2TabRegister" class="reg-s2-tab active">CREATE ACCOUNT</button>
+                <button type="button" id="regS2TabLogin" class="reg-s2-tab">SIGN IN</button>
               </div>
             </div>
             <form id="regS2EmailForm" class="reg-s2-email-form" novalidate>
-              <input id="regS2NickInput" class="pill-input" type="text" maxlength="40" placeholder="Pilot Nickname (ex: ${escapeHtml(entry.nickname || 'WotanDriver')})" value="${escapeHtml(entry.nickname || '')}" required>
-              <input id="regS2EmailInput" class="pill-input" type="email" maxlength="100" placeholder="seu-email@exemplo.com" required>
-              <input id="regS2PassInput" class="pill-input" type="password" minlength="6" maxlength="80" placeholder="Senha (mínimo 6 caracteres)" required>
-              <button type="submit" id="regS2EmailBtn" class="submit-btn reg-submit-inside">CRIAR CONTA E FINALIZAR CADASTRO &gt;&gt;&gt;</button>
+              <input id="regS2NickInput" class="pill-input" type="text" maxlength="40" placeholder="@nickname" value="${escapeHtml(entry.nickname || '')}" required>
+              <input id="regS2EmailInput" class="pill-input" type="email" maxlength="100" placeholder="you@example.com" required>
+              <input id="regS2PassInput" class="pill-input" type="password" minlength="6" maxlength="80" placeholder="Password (min 6 characters)" required>
+              <button type="submit" id="regS2EmailBtn" class="submit-btn reg-submit-inside">CREATE ACCOUNT &amp; FINISH &gt;&gt;&gt;</button>
             </form>
           </div>
 
-          <div class="reg-s2-divider"><span>OU FINALIZAR COM CONTA EXTERNA</span></div>
+          <div class="reg-s2-divider"><span>OR CONTINUE WITH</span></div>
 
           <div class="reg-s2-oauth-grid">
-            <button type="button" id="regS2GoogleBtn" class="auth-provider-btn google-drive-btn">CONCLUIR COM GMAIL / GOOGLE</button>
-            <button type="button" id="regS2GithubBtn" class="auth-provider-btn">CONCLUIR COM GITHUB</button>
+            <button type="button" id="regS2GoogleBtn" class="auth-provider-btn google-drive-btn">CONTINUE WITH GMAIL / GOOGLE</button>
+            <button type="button" id="regS2GithubBtn" class="auth-provider-btn">CONTINUE WITH GITHUB</button>
           </div>
 
           <div id="regSlide2Status" class="reg-inline-status" role="status" aria-live="polite"></div>
 
           <div class="reg-s2-guest-row">
-            <button type="button" id="regS2GuestBtn" class="reg-s2-guest-btn">FINALIZAR APENAS A INSCRIÇÃO (CONTINUAR SEM CONTA)</button>
+            <button type="button" id="regS2GuestBtn" class="reg-s2-guest-btn">CONTINUE WITHOUT AN ACCOUNT</button>
           </div>
         </div>
       `;
@@ -1677,8 +1729,8 @@
         });
         if (emailBtn && !busy) {
           emailBtn.textContent = authMode === 'register'
-            ? 'CRIAR CONTA E FINALIZAR CADASTRO >>>'
-            : 'ENTRAR E FINALIZAR CADASTRO >>>';
+            ? 'CREATE ACCOUNT & FINISH >>>'
+            : 'SIGN IN & FINISH >>>';
         } else if (emailBtn && labelOverride) {
           emailBtn.textContent = labelOverride;
         }
@@ -1691,8 +1743,8 @@
         tabLogin.classList.toggle('active', !isReg);
         nickInput.style.display = isReg ? '' : 'none';
         emailBtn.textContent = isReg
-          ? 'CRIAR CONTA E FINALIZAR CADASTRO >>>'
-          : 'ENTRAR E FINALIZAR CADASTRO >>>';
+          ? 'CREATE ACCOUNT & FINISH >>>'
+          : 'SIGN IN & FINISH >>>';
         setStatus('', '');
       }
 
@@ -1711,26 +1763,26 @@
         const password = String(passInput.value || '');
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          setStatus('error', 'Informe um endereço de e-mail válido.');
+          setStatus('error', 'Please enter a valid email address.');
           return;
         }
         if (password.length < 6) {
-          setStatus('error', 'A senha precisa ter pelo menos 6 caracteres.');
+          setStatus('error', 'Password must be at least 6 characters.');
           return;
         }
         if (authMode === 'register') {
           if (nick.length < 2) {
-            setStatus('error', 'O nickname precisa ter pelo menos 2 caracteres.');
+            setStatus('error', 'Nickname must be at least 2 characters.');
             return;
           }
           if (nick.indexOf('@') !== -1 || nick.toLowerCase() === email) {
-            setStatus('error', 'O nickname deve ser diferente do seu e-mail (sem @).');
+            setStatus('error', 'Nickname must be different from your email (no @).');
             return;
           }
         }
 
-        setBusy(true, authMode === 'register' ? 'CRIANDO CONTA...' : 'AUTENTICANDO...');
-        setStatus('info', 'Autenticando conta e salvando inscrição no campeonato...');
+        setBusy(true, authMode === 'register' ? 'CREATING ACCOUNT...' : 'SIGNING IN...');
+        setStatus('info', 'Signing in and saving your registration...');
         try {
           const authRes = await apiPostAction({
             action: authMode === 'register' ? 'emailRegister' : 'emailLogin',
@@ -1739,7 +1791,7 @@
             password: password
           });
           if (!authRes || !authRes.ok || !authRes.sessionToken || !authRes.user) {
-            setStatus('error', (authRes && authRes.error) || 'Não foi possível autenticar a conta por e-mail.');
+            setStatus('error', (authRes && authRes.error) || 'Could not sign in with email.');
             setBusy(false);
             return;
           }
@@ -1751,27 +1803,27 @@
             setBusy(false);
           }
         } catch (err) {
-          setStatus('error', 'Erro de rede ao conectar ao Pilot Vault.');
+          setStatus('error', 'Network error. Please try again.');
           setBusy(false);
         }
       });
 
       googleBtn.addEventListener('click', () => {
         if (busy) return;
-        setStatus('info', 'Abrindo autenticação Gmail / Google para concretizar seu cadastro...');
+        setStatus('info', 'Opening Google sign-in...');
         if (typeof opts.onOAuth === 'function') opts.onOAuth('google', setStatus);
       });
 
       githubBtn.addEventListener('click', () => {
         if (busy) return;
-        setStatus('info', 'Abrindo autenticação GitHub para concretizar seu cadastro...');
+        setStatus('info', 'Opening GitHub sign-in...');
         if (typeof opts.onOAuth === 'function') opts.onOAuth('github', setStatus);
       });
 
       guestBtn.addEventListener('click', async () => {
         if (busy) return;
         setBusy(true);
-        setStatus('info', 'Enviando inscrição no campeonato sem vincular conta...');
+        setStatus('info', 'Saving registration without an account...');
         if (typeof opts.onFinalize === 'function') {
           const done = await opts.onFinalize({ linkAccount: false, sessionToken: '', setStatus });
           if (!done) setBusy(false);
@@ -1791,7 +1843,7 @@
       const chatSrc = `https://www.twitch.tv/embed/${ch}/chat?darkpopout&${parentQuery}`;
 
       appEl.innerHTML = `
-        <div class="page-shell">
+        <div class="page-shell compact-viewport">
           ${renderNav('bvtv', root)}
           <header class="hero-card">
             <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>

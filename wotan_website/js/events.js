@@ -530,13 +530,9 @@ window.WOTAN_CONFIG = {
   ],
 
   UTC_TIMES: [
-    '12:00 & 15:00 UTC',
-    '15:00 & 18:00 UTC',
-    '18:00 & 21:00 UTC',
-    '21:00 & 00:00 UTC',
-    '00:00 & 03:00 UTC',
-    '03:00 & 06:00 UTC',
-    'Flexible / All Times'
+    '07:00 - 08:00 UTC',
+    '15:00 - 16:00 UTC',
+    '23:00 - 00:00 UTC'
   ],
 
   EVENTS: {
@@ -544,27 +540,87 @@ window.WOTAN_CONFIG = {
       key: 'bayview',
       slug: 'bayview',
       route: 'register/race/bayview/',
+      seasonMode: 'monthly',
       name: 'GOAT CUP - BAYVIEW',
       shortName: 'GOAT CUP - BAYVIEW',
-      seasonBadge: 'SEASON 2026 // ELIMINATION',
-      subtitle: 'NFSU2 OFFICIAL DRIVER REGISTRATION • ELIMINATION FORMAT',
-      sectionRightTitle: 'CHAMPIONSHIP REWARDS',
-      trackSectionTitle: 'CIRCUIT // OUTER RING',
+      heroTitleHtml: 'GOAT CUP <span class="accent">//</span> BAYVIEW',
+      seasonBadge: 'BAYVIEW • MONTHLY',
+      subtitle: 'Registration & Historic - Season 1',
+      sectionRightTitle: 'WINNER REWARDS',
+      trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_bayview.svg',
       trackSpecs: [
-        { title: 'OUTER RING', sub: 'NFSU2 BAYVIEW LOOP', accent: 'red' },
-        { title: '3.92 KM / 3.92 MI', sub: 'CIRCUIT DISTANCE', accent: 'gold' },
-        { title: 'HIGHWAY 27', sub: 'AROUND CITY CORE', accent: 'white' },
-        { title: 'HIGH-SPEED LOOP', sub: 'RAMPS & TUNNELS', accent: 'white' }
+        { title: 'OUTER RING', sub: 'BAYVIEW MAP', accent: 'red' },
+        { title: '3.92 KM / 3.92 MI', sub: 'LENGTH', accent: 'gold' },
+        { title: '1V1 MATCHES', sub: 'MONTHLY EVENT', accent: 'white' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
-      trackNote: 'Outer Ring follows Highway 27 encircling Bayview City Core with long expressway bends & sweeping ramps.',
-      briefingBadge: 'RACE BRIEFING',
-      briefingText: 'Complete all 6 fields above and submit your entry to the GOAT CUP - BAYVIEW organizers.',
-      rightTag: 'ELIMINATION // 250K >>>',
+      trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
+      rulesPreview: 'Monthly event in Bayview. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
+      fullRulesHtml: `
+        <div class="rules-doc">
+          <div class="rules-doc-hero">
+            <h3>GOAT CUP — BAYVIEW</h3>
+            <p class="rules-doc-sub">OFFICIAL REGULATIONS • 2027 • NEED FOR SPEED UNDERGROUND 2</p>
+          </div>
+          <section class="rules-doc-sec">
+            <h4>1. COMPETITION OVERVIEW</h4>
+            <p>The GOAT CUP — BAYVIEW is a monthly underground racing competition held in the city of Bayview.</p>
+            <p>Each edition is an independent seasonal event, with its own winner, prize package, and official recognition.</p>
+            <ul class="rules-doc-list">
+              <li><strong>Frequency:</strong> Once per month.</li>
+              <li><strong>Location:</strong> Bayview.</li>
+            </ul>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>2. WINNER'S PRIZE PACKAGE</h4>
+            <p>The winner of each edition will receive:</p>
+            <ul class="rules-doc-list">
+              <li><strong>500,000 Coins</strong></li>
+              <li><strong>1 DVD</strong> (approximately 30 seconds)</li>
+              <li><strong>1 Magazine Edition</strong></li>
+              <li><strong>GOAT Crew Tag</strong></li>
+            </ul>
+            <p>The DVD will serve as an audiovisual record of the victory, while the magazine edition will commemorate the winner and their achievement.</p>
+            <p>The GOAT Crew Tag represents official recognition of excellence in the Bayview underground racing scene.</p>
+            <p>Each GOAT CUP event is independent of the KHANDESTINE LEAGUE. Winning a GOAT CUP does not directly affect the annual league standings or final results.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>3. COMPETITIVE INTEGRITY</h4>
+            <p>The use of cheats, hacks, external tools providing unfair advantages, or exploitation of Dyno bugs is strictly prohibited.</p>
+            <p>Any proven violation may result in immediate disqualification and forfeiture of the title and associated prizes.</p>
+            <p>The community may participate in investigations by submitting recordings, screenshots, and other evidence. The organization may appoint community members as judges to review suspected violations.</p>
+            <p>The accused participant must be given an opportunity to present their defense before a disciplinary decision is made.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>4. SAFETY CAR</h4>
+            <p>At least one Safety Car must be present to provide operational support, monitor races, and assist with maintaining order.</p>
+            <p>The Safety Car must not interfere with race results or provide competitive advantages.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>5. VEHICLE REGISTRATION</h4>
+            <p>Every participant must register two vehicles:</p>
+            <ul class="rules-doc-list">
+              <li>One primary vehicle.</li>
+              <li>One secondary vehicle.</li>
+            </ul>
+            <p>During the official lineup presentation, the competitor must be driving one of these two registered vehicles, maintaining its registered color and visual identification.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>6. GENERAL PROVISIONS</h4>
+            <p>Participation implies full acceptance of these regulations.</p>
+            <p>The organization reserves the right to review exceptional situations and enforce disciplinary measures when necessary.</p>
+            <p class="rules-doc-motto">GOAT is earned monthly.</p>
+          </section>
+        </div>
+      `,
+      briefingBadge: 'REGISTRATION',
+      briefingText: 'Fill in all 6 fields to register.',
+      rightTag: 'MONTHLY // 250K >>>',
       formatLabel: 'ELIMINATION',
       prizeHeadline: '250,000 COIN + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/15eE0P9VyzdWFkNXcLu93N47LodClj5-sKzM55B83-2Y/edit?gid=0#gid=0',
-      logo: 'assets/logo_bayview.jpg',
+      logo: 'assets/logo_goat.jpg',
       headerArt: 'assets/header_bayview.jpg',
       rewardsArt: 'assets/rewards_bayview.png',
       rewardsList: [
@@ -580,27 +636,87 @@ window.WOTAN_CONFIG = {
       key: 'mw',
       slug: 'mw',
       route: 'register/race/rockport/',
+      seasonMode: 'monthly',
       name: 'GOAT CUP - ROCKPORT',
       shortName: 'GOAT CUP - ROCKPORT',
-      seasonBadge: 'SEASON 2026 // ELIMINATION',
-      subtitle: 'ROCKPORT OFFICIAL DRIVER REGISTRATION • ELIMINATION FORMAT',
-      sectionRightTitle: 'CHAMPIONSHIP REWARDS',
-      trackSectionTitle: 'CIRCUIT // ROSEWOOD LOOP',
+      heroTitleHtml: 'GOAT CUP <span class="accent">//</span> ROCKPORT',
+      seasonBadge: 'ROCKPORT • MONTHLY',
+      subtitle: 'Registration & Historic - Season 1',
+      sectionRightTitle: 'WINNER REWARDS',
+      trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_mw.svg',
       trackSpecs: [
-        { title: 'GRANDE CÍRCULO', sub: 'ROSEWOOD OUTER LOOP', accent: 'red' },
-        { title: 'HIGHWAY 99', sub: 'ENTIRE PERIMETER RING', accent: 'gold' },
-        { title: '~7.00 KM / 4.35 MI', sub: 'BELTWAY CIRCUIT', accent: 'white' },
-        { title: 'STADIUM & RAMPS', sub: 'ROSEWOOD INTERCHANGES', accent: 'white' }
+        { title: 'ROSEWOOD LOOP', sub: 'HIGHWAY 99', accent: 'red' },
+        { title: '7.00 KM / 4.35 MI', sub: 'LENGTH', accent: 'gold' },
+        { title: '1V1 MATCHES', sub: 'MONTHLY EVENT', accent: 'white' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
-      trackNote: 'O elo externo de toda rodovia Rosewood (Highway 99), formando o Grande Círculo de alta velocidade.',
-      briefingBadge: 'RACE BRIEFING',
-      briefingText: 'Complete all 6 fields above and submit your entry to the GOAT CUP - ROCKPORT organizers.',
-      rightTag: 'ELIMINATION // 250K >>>',
+      trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
+      rulesPreview: 'Monthly event in Rockport. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
+      fullRulesHtml: `
+        <div class="rules-doc">
+          <div class="rules-doc-hero">
+            <h3>GOAT CUP — ROCKPORT</h3>
+            <p class="rules-doc-sub">OFFICIAL REGULATIONS • 2027 • NEED FOR SPEED UNDERGROUND 2</p>
+          </div>
+          <section class="rules-doc-sec">
+            <h4>1. COMPETITION OVERVIEW</h4>
+            <p>The GOAT CUP — ROCKPORT is a monthly underground racing competition held in the city of Rockport.</p>
+            <p>Each edition is an independent seasonal event, with its own winner, prize package, and official recognition.</p>
+            <ul class="rules-doc-list">
+              <li><strong>Frequency:</strong> Once per month.</li>
+              <li><strong>Location:</strong> Rockport.</li>
+            </ul>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>2. WINNER'S PRIZE PACKAGE</h4>
+            <p>The winner of each edition will receive:</p>
+            <ul class="rules-doc-list">
+              <li><strong>500,000 Coins</strong></li>
+              <li><strong>1 DVD</strong> (approximately 30 seconds)</li>
+              <li><strong>1 Magazine Edition</strong></li>
+              <li><strong>GOAT Crew Tag</strong></li>
+            </ul>
+            <p>The DVD will serve as an audiovisual record of the victory, while the magazine edition will commemorate the winner and their achievement.</p>
+            <p>The GOAT Crew Tag represents official recognition of excellence in the Rockport underground racing scene.</p>
+            <p>Each GOAT CUP event is independent of the KHANDESTINE LEAGUE. Winning a GOAT CUP does not directly affect the annual league standings or final results.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>3. COMPETITIVE INTEGRITY</h4>
+            <p>The use of cheats, hacks, external tools providing unfair advantages, or exploitation of Dyno bugs is strictly prohibited.</p>
+            <p>Any proven violation may result in immediate disqualification and forfeiture of the title and associated prizes.</p>
+            <p>The community may participate in investigations by submitting recordings, screenshots, and other evidence. The organization may appoint community members as judges to review suspected violations.</p>
+            <p>The accused participant must be given an opportunity to present their defense before a disciplinary decision is made.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>4. SAFETY CAR</h4>
+            <p>At least one Safety Car must be present to provide operational support, monitor races, and assist with maintaining order.</p>
+            <p>The Safety Car must not interfere with race results or provide competitive advantages.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>5. VEHICLE REGISTRATION</h4>
+            <p>Every participant must register two vehicles:</p>
+            <ul class="rules-doc-list">
+              <li>One primary vehicle.</li>
+              <li>One secondary vehicle.</li>
+            </ul>
+            <p>During the official lineup presentation, the competitor must be driving one of these two registered vehicles, maintaining its registered color and visual identification.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>6. GENERAL PROVISIONS</h4>
+            <p>Participation implies full acceptance of these regulations.</p>
+            <p>The organization reserves the right to review exceptional situations and enforce disciplinary measures when necessary.</p>
+            <p class="rules-doc-motto">GOAT is earned monthly.</p>
+          </section>
+        </div>
+      `,
+      briefingBadge: 'REGISTRATION',
+      briefingText: 'Fill in all 6 fields to register.',
+      rightTag: 'MONTHLY // 250K >>>',
       formatLabel: 'ELIMINATION',
       prizeHeadline: '250,000 COIN + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/19Tk78UrrMGRhMlUWMRQLRLuaJ6g5PsJjg52xlvdyjAE/edit?gid=0#gid=0',
-      logo: 'assets/logo_mw.jpg',
+      logo: 'assets/logo_goat.jpg',
       headerArt: 'assets/header_mw.jpg',
       rewardsArt: 'assets/rewards_mw.png',
       rewardsList: [
@@ -616,35 +732,155 @@ window.WOTAN_CONFIG = {
       key: 'league2027',
       slug: 'league2027',
       route: 'register/race/khandestine/',
+      seasonMode: 'manual',
       name: 'KHANDESTINE LEAGUE',
       shortName: 'KHANDESTINE LEAGUE',
-      seasonBadge: '2027 SEASON // POINTS',
-      subtitle: 'POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
-      sectionRightTitle: 'LEAGUE PRIZE POOL',
-      trackSectionTitle: 'CIRCUITS // MULTI-MAP POOL',
+      heroTitleHtml: 'KHANDESTINE <span class="accent">//</span> LEAGUE',
+      seasonBadge: 'ANNUAL POINTS • SEASON',
+      subtitle: 'Registration & Historic - Season 1',
+      sectionRightTitle: 'WINNER REWARDS',
+      trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_league2027.svg',
       trackSpecs: [
-        { title: '40 RACES TOTAL', sub: 'FULL SEASON SCHEDULE', accent: 'cash' },
-        { title: '4 RACES / MONTH', sub: 'MONTHLY CALENDAR', accent: 'red' },
-        { title: 'DEADFALL JUNCTION', sub: 'CANYONS & HAIRPINS', accent: 'white' },
-        { title: 'STREET X & MORE', sub: 'CIRCUITS, SPRINTS & TOUGE', accent: 'white' }
+        { title: 'ANNUAL SEASON', sub: 'POINTS RANKING', accent: 'cash' },
+        { title: 'MULTI-MAP', sub: 'SEASON SCHEDULE', accent: 'red' },
+        { title: 'FIXED PAINT', sub: 'NO REPAINTS ALL YEAR', accent: 'white' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
-      trackNote: '40 corridas totais (4 por mês) em múltiplos mapas e circuitos: Deadfall Junction, Canyons, Street X e mais.',
-      briefingBadge: 'KHAN BRIEFING',
-      briefingText: 'Enter KHANDESTINE LEAGUE — outlast every Clan from clandestine streets to destiny; only 1 driver carries the solo KHAN tag per season.',
+      trackNote: 'Annual points league. Register 2 cars and keep their exact paint, decals, and look unchanged all season.',
+      rulesPreview: 'Annual points championship (Jan-Dec 2027). No cheats or dyno bugs, Safety Car active, and both registered cars must keep their original visual identity all year.',
+      fullRulesHtml: `
+        <div class="rules-doc">
+          <div class="rules-doc-hero">
+            <h3>KHANDESTINE LEAGUE</h3>
+            <p class="rules-doc-sub">OFFICIAL REGULATIONS • 2027 SEASON • NEED FOR SPEED UNDERGROUND 2</p>
+          </div>
+          <section class="rules-doc-sec">
+            <h4>1. CHAMPIONSHIP OVERVIEW</h4>
+            <p>The KHANDESTINE LEAGUE is an annual underground racing championship running throughout the entire year of 2027.</p>
+            <p>Unlike the seasonal GOAT CUP competitions, the KHANDESTINE LEAGUE is determined by cumulative points earned throughout the season.</p>
+            <ul class="rules-doc-list">
+              <li><strong>Competition Period:</strong> January – December 2027.</li>
+              <li><strong>Format:</strong> Annual points-based championship.</li>
+              <li><strong>Ranking System:</strong> Official cumulative leaderboard.</li>
+            </ul>
+            <p>The champion will be determined by the final standings at the end of the season, according to the scoring system established by the organization.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>2. CHAMPION'S PRIZE PACKAGE</h4>
+            <p>The winner of the KHANDESTINE LEAGUE will receive:</p>
+            <ul class="rules-doc-list">
+              <li><strong>US$100 Cash Prize</strong></li>
+              <li><strong>10,000,000 Coins</strong></li>
+              <li><strong>1 DVD</strong></li>
+              <li><strong>1 Magazine Edition</strong></li>
+              <li><strong>KHAN Crew Tag</strong></li>
+            </ul>
+            <p>The KHAN title is the highest annual distinction awarded by the league, recognizing the competitor who demonstrates the greatest consistency and competitive performance throughout the season.</p>
+            <p>The KHAN title is independent of all GOAT CUP achievements.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>3. COMPETITIVE INTEGRITY AND PROHIBITIONS</h4>
+            <p>The integrity of the championship is essential to ensuring fair competition. The following practices are strictly prohibited:</p>
+            <ol class="rules-doc-numlist">
+              <li>Using cheats, hacks, or external tools that provide an unfair competitive advantage.</li>
+              <li>Exploiting Dyno bugs or configuration flaws to gain an advantage.</li>
+              <li>Manipulating race results, rankings, or competitive conditions.</li>
+              <li>Using any method that compromises fair competition.</li>
+            </ol>
+            <h5>3.1. Community Investigation and Jury</h5>
+            <p>The community will play an active role in monitoring and overseeing the championship.</p>
+            <p>Any participant may submit recordings, screenshots, or other evidence indicating potential violations.</p>
+            <p>The organization may appoint community members to serve as judges in cases involving suspected cheats, hacks, or bug exploitation.</p>
+            <p>All reports must be reviewed based on evidence, and the accused participant must be given an opportunity to present their defense.</p>
+            <h5>3.2. Penalties</h5>
+            <ul class="rules-doc-list">
+              <li>Immediate disqualification.</li>
+              <li>Cancellation of results obtained through prohibited methods.</li>
+              <li>Removal from the championship standings.</li>
+              <li>Forfeiture of associated prizes.</li>
+            </ul>
+            <h5>3.3. Title Revocation</h5>
+            <p>Any player who has previously won a GOAT or KHAN title and is subsequently proven to have used cheats, hacks, or prohibited methods will automatically lose the respective title.</p>
+            <p>This rule also applies to titles won in previous seasons if prohibited conduct during the competition is subsequently proven.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>4. SAFETY CAR AND OPERATIONAL SUPPORT</h4>
+            <p>At least one Safety Car must be present during all championship events. Its responsibilities include:</p>
+            <ul class="rules-doc-list">
+              <li>Monitoring the progress of races.</li>
+              <li>Providing assistance in exceptional situations.</li>
+              <li>Supporting race organization and track control.</li>
+              <li>Helping maintain order during events.</li>
+            </ul>
+            <p>The Safety Car must not interfere with sporting results or provide competitive advantages to any participant.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>5. VEHICLE REGISTRATION AND IDENTIFICATION</h4>
+            <p>All competitors must officially register two vehicles before participating in the championship:</p>
+            <ul class="rules-doc-list">
+              <li>One primary vehicle.</li>
+              <li>One secondary vehicle.</li>
+            </ul>
+            <p>Both vehicles must have their respective colors and visual configurations properly documented.</p>
+            <p>During the official lineup presentation, competitors must be driving one of their two registered vehicles. The vehicle presented must match the visual identification provided during registration, including its registered color. Unregistered vehicles or visual configurations that differ from the official registration are not permitted.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>6. VEHICLE VISUAL IDENTITY AND PRESERVATION</h4>
+            <p><strong>Mandatory throughout the entire 2027 season.</strong> The KHANDESTINE LEAGUE requires all registered vehicles to maintain their original visual identity throughout the championship. Since all laps and races will be broadcast and audiovisually recorded, visual consistency is an essential part of the league's identity.</p>
+            <ol class="rules-doc-numlist">
+              <li>Repainting or changing the paint jobs of registered competition vehicles is strictly prohibited throughout the season.</li>
+              <li>Originally registered colors must remain unchanged.</li>
+              <li>Vinyls, decals, and sponsors must remain exactly as documented in the official registration.</li>
+              <li>Replacing or modifying a vehicle's visual identity between races is not permitted.</li>
+              <li>Sponsorship agreements and their respective visual identifications must be respected throughout the entire season.</li>
+            </ol>
+            <h5>6.1. Visual Identity Commitment</h5>
+            <p>By entering the KHANDESTINE LEAGUE, each participant agrees to preserve the appearance of their registered vehicles throughout the entire championship. This requirement ensures:</p>
+            <ul class="rules-doc-list">
+              <li>Visual consistency across broadcasts.</li>
+              <li>Accuracy and continuity in official recordings.</li>
+              <li>Immediate recognition of competitors throughout the season.</li>
+              <li>Preservation of each driver's established racing identity.</li>
+            </ul>
+            <p>The organization may use the original registration records as a reference when verifying potential vehicle modifications.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>7. GENERAL PROVISIONS</h4>
+            <ul class="rules-doc-list">
+              <li>Registration implies full acceptance of these regulations.</li>
+              <li>The organization reserves the right to review exceptional situations not explicitly covered by this document.</li>
+              <li>All disciplinary decisions must be supported by evidence.</li>
+              <li>Participants must respect the rules, fellow competitors, and the organization.</li>
+              <li>Official results must be recorded and preserved for community reference.</li>
+              <li>The organization may update or supplement these regulations whenever necessary, provided participants are notified in advance.</li>
+            </ul>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>8. RECOGNITION AND LEGACY</h4>
+            <p>The KHANDESTINE LEAGUE represents the highest annual competitive distinction within the underground racing community.</p>
+            <p>While the GOAT CUP recognizes monthly excellence in Bayview and Rockport, the KHANDESTINE LEAGUE rewards the driver who demonstrates consistency and competitive superiority throughout the entire 2027 season.</p>
+            <p>The GOAT CUP and KHANDESTINE LEAGUE are independent competitions, each with its own rankings, prizes, and titles.</p>
+            <p class="rules-doc-motto">GOAT is earned monthly. KHAN is earned through the season.</p>
+          </section>
+        </div>
+      `,
+      briefingBadge: 'REGISTRATION',
+      briefingText: 'Fill in all 6 fields to register.',
       rightTag: 'POINTS // KHAN >>>',
       formatLabel: 'POINTS',
       prizeHeadline: '$100 USD CASH + DVD + MAG',
       prizeCashText: '$100 USD CASH',
       prizeRestText: ' + DVD + MAG',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/12PCqj2W3snHRvSRpsGZJKQnHLfI5rQ4Q04AmBYdRens/edit?gid=0#gid=0',
-      logo: 'assets/logo_league2027.jpg',
+      logo: 'assets/logo_khan.svg',
       headerArt: 'assets/header_league2027.jpg',
       rewardsArt: 'assets/rewards_league2027.png',
       rewardsList: [
-        { title: '$100 USD CASH', sub: 'REAL PRIZE POOL', accent: 'cash' },
-        { title: 'WINNER OF CREW TAG', sub: 'KHAN • 1 PLAYER / SEASON', accent: 'red' },
-        { title: 'CLAN-DESTINED', sub: 'ONE CLAN • ONE KHAN', accent: 'white' }
+        { title: '$100 USD CASH', sub: 'CASH PRIZE', accent: 'cash' },
+        { title: '10,000,000', sub: 'COINS', accent: 'gold' },
+        { title: '1x DVD & MAG', sub: 'WINNER EDITION', accent: 'white' },
+        { title: 'CREW TAG', sub: 'KHAN • 1 WINNER / YEAR', accent: 'red' }
       ]
     }
   },
