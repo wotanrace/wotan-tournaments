@@ -1305,7 +1305,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206o';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206p';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1317,7 +1317,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206o';
+    s.src = root + 'js/magazines_studio.js?v=20261206p';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -1688,8 +1688,34 @@
         ${cupSubHtml}
 
         <main class="cockpit-grid">
+          <section class="hud-card" aria-label="Circuit and Track Intel">
+            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> ${escapeHtml(ev.trackSectionTitle || 'CIRCUIT & TRACK INTEL')}</div>
+            <div class="hud-card-body">
+              <div class="rewards-img-wrap" id="trackImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} circuit map">
+                <img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.trackSectionTitle || (ev.name + ' Track Map'))}">
+                <div class="rewards-zoom-hint" aria-hidden="true">
+                  <span class="rewards-zoom-pill">CLICK TO ZOOM</span>
+                </div>
+              </div>
+              <div class="rewards-chips">
+                ${(ev.trackSpecs || []).map(t => `
+                  <div class="reward-chip">
+                    <div class="reward-chip-title ${t.accent || 'white'}">${escapeHtml(t.title)}</div>
+                    <div class="reward-chip-sub">${escapeHtml(t.sub)}</div>
+                  </div>
+                `).join('')}
+              </div>
+              ${ev.trackNote ? `
+                <div class="rewards-note" title="${escapeHtml(ev.trackNote)}">
+                  <span class="rewards-note-q" aria-label="Track details">i</span>
+                  <span class="rewards-note-text">${escapeHtml(ev.trackNote)}</span>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+
           <section class="hud-card" aria-label="Driver Registration Form">
-            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> DRIVER &amp; MACHINE SPEC</div>
+            <div class="hud-card-header"><span class="hud-header-accent">02 //</span> DRIVER &amp; MACHINE SPEC</div>
             <form id="entryForm" class="hud-card-body" novalidate>
               <div id="regGoogleBar" class="reg-google-bar"></div>
               <div class="form-row">
@@ -1760,7 +1786,7 @@
           </section>
 
           <aside class="hud-card" aria-label="Championship Rewards">
-            <div class="hud-card-header"><span class="hud-header-accent">02 //</span> ${escapeHtml(ev.sectionRightTitle)}</div>
+            <div class="hud-card-header"><span class="hud-header-accent">03 //</span> ${escapeHtml(ev.sectionRightTitle)}</div>
             <div class="hud-card-body">
               <div class="rewards-img-wrap" id="rewardsImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} rewards">
                 <img src="${root}${ev.rewardsArt}" alt="${escapeHtml(ev.name)} Rewards">
@@ -1798,7 +1824,7 @@
 
         <section class="hud-card roster-section" aria-label="Live Registered Entries">
           <div class="hud-card-header roster-card-header">
-            <div class="roster-header-title"><span class="hud-header-accent">03 //</span> LIVE REGISTERED DRIVERS — ${escapeHtml(ev.name)}</div>
+            <div class="roster-header-title"><span class="hud-header-accent">04 //</span> LIVE REGISTERED DRIVERS — ${escapeHtml(ev.name)}</div>
             <div class="roster-header-stats">
               <div class="roster-header-stat">
                 <span class="stat-label">REGISTERED DRIVERS</span>
@@ -1906,6 +1932,18 @@
         document.querySelectorAll('.custom-dropdown.open').forEach(el => el.classList.remove('open'));
       }
     });
+
+    const trackTrigger = document.getElementById('trackImgTrigger');
+    if (trackTrigger && ev.trackArt) {
+      const triggerTrackZoom = () => openImageLightbox(root + ev.trackArt, ev.name + ' // ' + (ev.trackSectionTitle || 'CIRCUIT INTEL'), ev.name + ' Circuit Map');
+      trackTrigger.addEventListener('click', triggerTrackZoom);
+      trackTrigger.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerTrackZoom();
+        }
+      });
+    }
 
     const rewardsTrigger = document.getElementById('rewardsImgTrigger');
     if (rewardsTrigger) {
@@ -2638,7 +2676,7 @@
     if (invoke()) return;
     const root = getRootPrefix();
     const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206o';
+    s.src = root + 'js/app_vault.js?v=20261206p';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;
