@@ -484,7 +484,8 @@ window.WOTAN_CONFIG = {
       trackSpecs: [
         { title: 'OUTER RING', sub: 'BAYVIEW MAP', accent: 'red' },
         { title: '3.92 KM / 3.92 MI', sub: 'LENGTH', accent: 'white' },
-        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' }
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       rulesPreview: 'Monthly event in Bayview. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
@@ -577,7 +578,8 @@ window.WOTAN_CONFIG = {
       trackSpecs: [
         { title: 'ROSEWOOD LOOP', sub: 'HIGHWAY 99', accent: 'red' },
         { title: '7.00 KM / 4.35 MI', sub: 'LENGTH', accent: 'white' },
-        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' }
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
       trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       rulesPreview: 'Monthly event in Rockport. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
@@ -671,7 +673,8 @@ window.WOTAN_CONFIG = {
       trackSpecs: [
         { title: 'POINTS RANKING', sub: 'ANNUAL SEASON', accent: 'cash' },
         { title: 'MULTI-MAP', sub: 'SEASON SCHEDULE', accent: 'red' },
-        { title: '2 CARS REQUIRED', sub: 'FIXED PAINT', accent: 'white' }
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' },
+        { title: 'FIXED PAINT', sub: 'NO REPAINTS ALL YEAR', accent: 'white' }
       ],
       trackNote: 'Annual points league. Register 2 cars and keep their exact paint, decals, and look unchanged all season.',
       rulesPreview: '',
