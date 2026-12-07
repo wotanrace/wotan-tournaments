@@ -4461,9 +4461,10 @@ input {
   display: flex;
   min-height: 230px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-end;
   gap: 12px;
+  text-align: center;
   padding: 22px;
   overflow: hidden;
   border: 1px solid var(--red);
@@ -4492,6 +4493,7 @@ input {
 }
 
 .goat-cup-banner-mark {
+  width: 100%;
   font-size: clamp(1rem, 2vw, 1.35rem);
 }
 
