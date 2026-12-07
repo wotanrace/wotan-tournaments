@@ -1781,23 +1781,23 @@
             <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
-                <img src="${root}assets/logo_league2027.jpg" alt="BVTV Live">
+                <img src="${root}assets/logo_league2027.jpg" alt="Broadcast Signal">
               </div>
               <div class="hero-copy">
-                <div class="hero-badge"><span class="dot"></span><span>BAYVIEW TELEVISION // TWITCH @wotan_race</span></div>
+                <div class="hero-badge"><span class="dot"></span><span>BROADCAST SIGNAL // TWITCH @wotan_race</span></div>
                 <div class="hero-bvtv-stack">
-                  <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
-                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE TV SIGNAL">
-                    <span>CLANDESTINE</span><span>TV</span><span>SIGNAL</span>
+                  <h1 class="hero-title">BROADCAST <span class="accent">SIGNAL</span></h1>
+                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINETVSIGNAL">
+                    <span>CLANDESTINETVSIGNAL</span>
                   </div>
                 </div>
-                <p class="hero-sub">Watch live highway heats, bracket eliminations, and street duels straight inside BVTV.</p>
+                <p class="hero-sub">whiskey oscar tango alfa november</p>
               </div>
             </div>
           </header>
           <div class="checkered-strip" aria-hidden="true"></div>
           <section class="hud-card">
-            <div class="hud-card-header">BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
+            <div class="hud-card-header">BROADCAST SIGNAL FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
             <div class="hud-card-body">
               <div class="bvtv-toolbar">
                 <span style="font-size:0.86rem;color:var(--silver);font-weight:600;">Live Channel: <strong style="color:var(--red-glow);">@${escapeHtml(cfg.TWITCH_CHANNEL)}</strong></span>
@@ -1808,10 +1808,10 @@
               </div>
               <div id="bvtvGrid" class="bvtv-grid">
                 <div class="bvtv-player-frame">
-                  <iframe src="${playerSrc}" allowfullscreen scrolling="no" title="BVTV Twitch Player"></iframe>
+                  <iframe src="${playerSrc}" allowfullscreen scrolling="no" title="Broadcast Signal Twitch Player"></iframe>
                 </div>
                 <div id="bvtvChatWrap" class="bvtv-chat-frame">
-                  <iframe src="${chatSrc}" scrolling="no" title="BVTV Twitch Chat"></iframe>
+                  <iframe src="${chatSrc}" scrolling="no" title="Broadcast Signal Twitch Chat"></iframe>
                 </div>
               </div>
             </div>
@@ -1855,7 +1855,7 @@
                   <a class="social-btn-secondary" href="${root}register/race/bayview/">BAYVIEW REGISTER</a>
                   <a class="social-btn-secondary" href="${root}register/race/rockport/">ROCKPORT REGISTER</a>
                   <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHANDESTINE LEAGUE</a>
-                  <a class="social-btn-secondary" href="${root}live/">BVTV / LIVE</a>
+                  <a class="social-btn-secondary" href="${root}live/">BROADCAST SIGNAL / LIVE</a>
                 </div>
               </div>
             </div>
