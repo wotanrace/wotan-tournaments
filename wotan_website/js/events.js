@@ -549,6 +549,15 @@ window.WOTAN_CONFIG = {
       seasonBadge: 'SEASON 2026 // ELIMINATION',
       subtitle: 'NFSU2 OFFICIAL DRIVER REGISTRATION • ELIMINATION FORMAT',
       sectionRightTitle: 'CHAMPIONSHIP REWARDS',
+      trackSectionTitle: 'CIRCUIT // OUTER RING',
+      trackArt: 'assets/track_bayview.svg',
+      trackSpecs: [
+        { title: 'OUTER RING', sub: 'NFSU2 BAYVIEW LOOP', accent: 'red' },
+        { title: '3.92 KM / 3.92 MI', sub: 'CIRCUIT DISTANCE', accent: 'gold' },
+        { title: 'HIGHWAY 27', sub: 'AROUND CITY CORE', accent: 'white' },
+        { title: 'HIGH-SPEED LOOP', sub: 'RAMPS & TUNNELS', accent: 'white' }
+      ],
+      trackNote: 'Outer Ring follows Highway 27 encircling Bayview City Core with long expressway bends & sweeping ramps.',
       briefingBadge: 'RACE BRIEFING',
       briefingText: 'Complete all 6 fields above and submit your entry to the GOAT CUP - BAYVIEW organizers.',
       rightTag: 'ELIMINATION // 250K >>>',
@@ -576,6 +585,15 @@ window.WOTAN_CONFIG = {
       seasonBadge: 'SEASON 2026 // ELIMINATION',
       subtitle: 'ROCKPORT OFFICIAL DRIVER REGISTRATION • ELIMINATION FORMAT',
       sectionRightTitle: 'CHAMPIONSHIP REWARDS',
+      trackSectionTitle: 'CIRCUIT // ROSEWOOD LOOP',
+      trackArt: 'assets/track_mw.svg',
+      trackSpecs: [
+        { title: 'GRANDE CÍRCULO', sub: 'ROSEWOOD OUTER LOOP', accent: 'red' },
+        { title: 'HIGHWAY 99', sub: 'ENTIRE PERIMETER RING', accent: 'gold' },
+        { title: '~7.00 KM / 4.35 MI', sub: 'BELTWAY CIRCUIT', accent: 'white' },
+        { title: 'STADIUM & RAMPS', sub: 'ROSEWOOD INTERCHANGES', accent: 'white' }
+      ],
+      trackNote: 'O elo externo de toda rodovia Rosewood (Highway 99), formando o Grande Círculo de alta velocidade.',
       briefingBadge: 'RACE BRIEFING',
       briefingText: 'Complete all 6 fields above and submit your entry to the GOAT CUP - ROCKPORT organizers.',
       rightTag: 'ELIMINATION // 250K >>>',
@@ -603,6 +621,15 @@ window.WOTAN_CONFIG = {
       seasonBadge: '2027 SEASON // POINTS',
       subtitle: 'POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       sectionRightTitle: 'LEAGUE PRIZE POOL',
+      trackSectionTitle: 'CIRCUITS // MULTI-MAP POOL',
+      trackArt: 'assets/track_league2027.svg',
+      trackSpecs: [
+        { title: '40 RACES TOTAL', sub: 'FULL SEASON SCHEDULE', accent: 'cash' },
+        { title: '4 RACES / MONTH', sub: 'MONTHLY CALENDAR', accent: 'red' },
+        { title: 'DEADFALL JUNCTION', sub: 'CANYONS & HAIRPINS', accent: 'white' },
+        { title: 'STREET X & MORE', sub: 'CIRCUITS, SPRINTS & TOUGE', accent: 'white' }
+      ],
+      trackNote: '40 corridas totais (4 por mês) em múltiplos mapas e circuitos: Deadfall Junction, Canyons, Street X e mais.',
       briefingBadge: 'KHAN BRIEFING',
       briefingText: 'Enter KHANDESTINE LEAGUE — outlast every Clan from clandestine streets to destiny; only 1 driver carries the solo KHAN tag per season.',
       rightTag: 'POINTS // KHAN >>>',
