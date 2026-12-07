@@ -137,6 +137,4 @@
 <div align="center">
 
 
-<sub>All website source files live inside <a href="./wotan_website"><code>wotan_website/</code></a>.</sub>
 
-</div>
