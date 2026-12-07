@@ -651,6 +651,17 @@
     if (navDropdownBound) return;
     navDropdownBound = true;
     document.addEventListener('click', ev => {
+      const mobileOpen = ev.target.closest('#navMobileToggle');
+      const mobileClose = ev.target.closest('#navMobileClose');
+      const mobileLink = ev.target.closest('#navMobileMenu a');
+      if (mobileOpen || mobileClose || mobileLink) {
+        if (mobileOpen) ev.preventDefault();
+        const open = mobileOpen ? true : false;
+        document.body.classList.toggle('mobile-nav-open', open);
+        const toggle = document.getElementById('navMobileToggle');
+        if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (mobileOpen || mobileClose) return;
+      }
       const trigger = ev.target.closest('#navGoatCupBtn');
       if (trigger) {
         ev.preventDefault();
@@ -672,6 +683,9 @@
     });
     document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') {
+        document.body.classList.remove('mobile-nav-open');
+        const toggle = document.getElementById('navMobileToggle');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
         document.querySelectorAll('.nav-cup-dropdown.open').forEach(el => {
           el.classList.remove('open');
           const btn = el.querySelector('#navGoatCupBtn');
@@ -726,7 +740,9 @@
         <a class="nav-brand" href="${homeHref}">
           <span style="display:inline-flex;align-items:center;gap:8px;"><span class="nav-dot"></span><span>wotanrace.org</span></span>
         </a>
-        <div class="nav-links">
+        <button type="button" id="navMobileToggle" class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+        <div class="nav-links" id="navMobileMenu">
+          <button type="button" id="navMobileClose" class="nav-mobile-close" aria-label="Close menu">×</button>
           ${renderItemHtml({ key: 'home', label: 'PORTAL', href: homeHref })}
           ${goatCupDropdownHtml}
           ${itemsAfterCup.map(renderItemHtml).join('')}
@@ -979,7 +995,7 @@
     }).join('');
     return `
       <footer class="site-footer">
-        <div class="footer-brand"><span>WOTAN RACE</span> // CLANDESTINE STREET SERIES 2027</div>
+        <div class="footer-brand"><span>WOTAN RACE</span> // CLANDESTINE STREETS 2027</div>
         <div class="footer-socials">${socialLinks}</div>
       </footer>
     `;
@@ -1068,8 +1084,8 @@
 
   function renderHome(appEl) {
     const root = getRootPrefix();
-    const cards = Object.values(cfg.EVENTS).map(ev => `
-      <a class="portal-card" href="${root}${ev.route || (ev.slug + '/')}">
+    const cards = Object.entries(cfg.EVENTS).map(([eventKey, ev]) => `
+      <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
         <div class="portal-card-art" style="background-image:url('${root}${ev.headerArt}')">
           <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>
           <div class="portal-card-logo">
@@ -1131,13 +1147,6 @@
             </span>
             <span class="hub-tile-title">SOCIALS</span>
             <span class="hub-tile-sub">Official channels and Discord</span>
-          </a>
-          <a class="hub-tile" href="${root}inventory/">
-            <span class="hub-tile-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.2 8.2L12 13l8.8-4.8"/><path d="M12 22V13"/></svg>
-            </span>
-            <span class="hub-tile-title">INVENTORY</span>
-            <span class="hub-tile-sub">Driver vault and drops</span>
           </a>
         </section>
         ${renderFooter(root)}
@@ -1253,11 +1262,23 @@
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
-        <section class="media-grid">${cards}</section>
+        <div class="media-carousel">
+          <button type="button" class="media-carousel-arrow" data-media-scroll="prev" aria-label="Previous editions">‹</button>
+          <section class="media-grid media-carousel-track" aria-label="${escapeHtml(opts.kindLabel)} editions">${cards}</section>
+          <button type="button" class="media-carousel-arrow" data-media-scroll="next" aria-label="Next editions">›</button>
+        </div>
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
+
+    const mediaTrack = appEl.querySelector('.media-carousel-track');
+    appEl.querySelectorAll('[data-media-scroll]').forEach(btn => btn.addEventListener('click', () => {
+      if (!mediaTrack) return;
+      const card = mediaTrack.querySelector('.media-card');
+      const step = card ? card.getBoundingClientRect().width + 16 : mediaTrack.clientWidth * 0.8;
+      mediaTrack.scrollBy({ left: (btn.dataset.mediaScroll === 'next' ? 1 : -1) * step, behavior: 'smooth' });
+    }));
 
     function applyCardStats(editionId, stats) {
       const el = document.querySelector('[data-stats-for="' + editionId + '"]');
@@ -1338,7 +1359,7 @@
     renderMediaShowcasePage(appEl, {
       navKey: 'dvds',
       kindLabel: 'VOLUME',
-      items: (cfg.DVDS || []).slice(0, 3),
+      items: (cfg.DVDS || []),
       headerArt: 'assets/header_bayview.jpg',
       logo: 'assets/logo_bayview.jpg',
       logoAlt: 'Wotan Race DVDs',
@@ -1350,7 +1371,7 @@
 
   async function fetchDvdsConfig() {
     const apiUrl = getApiUrl();
-    const fallback = (cfg.DVDS || []).slice(0, 3);
+    const fallback = (cfg.DVDS || []);
     if (!apiUrl) return { ok: true, dvds: fallback };
     try {
       const res = await fetch(apiUrl + '?action=dvdsConfig');
@@ -1367,7 +1388,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261207c';
+      lnk.href = root + 'css/magazines_studio.css?v=20261207g';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1668,8 +1689,8 @@
     const linkBase = isHttp ? '/' : root;
     const initialSeason = getClientCurrentSeason(ev);
     const standingsButtonHtml = `
-      <div class="hud-card-actions">
-        <a class="rules-open-btn standings-open-btn" href="${linkBase}standings/">STANDINGS &gt;&gt;&gt;</a>
+      <div class="card-action-row">
+        <a class="submit-btn reg-submit-inside card-action-link" href="${linkBase}standings/">STANDINGS &gt;&gt;&gt;</a>
       </div>
     `;
 
@@ -1704,7 +1725,7 @@
                   <span class="rewards-zoom-pill">CLICK TO ZOOM</span>
                 </div>
               </div>
-              <div class="rewards-chips">
+              <div class="rewards-chips track-specs-chips">
                 ${(ev.trackSpecs || []).map(t => `
                   <div class="reward-chip">
                     <div class="reward-chip-title ${t.accent || 'white'}">${escapeHtml(t.title)}</div>
@@ -1712,9 +1733,9 @@
                   </div>
                 `).join('')}
               </div>
-              <div class="rules-preview-box">
-                ${ev.rulesPreview ? `<p class="rules-preview-text">${escapeHtml(ev.rulesPreview)}</p>` : ''}
-                <button type="button" id="openRulesModalBtn" class="rules-open-btn">READ RULES &gt;&gt;&gt;</button>
+              ${ev.rulesPreview ? `<div class="rules-preview-box"><p class="rules-preview-text">${escapeHtml(ev.rulesPreview)}</p></div>` : ''}
+              <div class="card-action-row">
+                <button type="button" id="openRulesModalBtn" class="submit-btn reg-submit-inside">READ RULES &gt;&gt;&gt;</button>
               </div>
             </div>
           </section>
@@ -1795,7 +1816,7 @@
 
                     <div id="regSlide1Banner" class="reg-inline-status" role="status" aria-live="polite"></div>
 
-                    <div class="reg-form-actions">
+                    <div class="reg-form-actions card-action-row">
                       <button id="submitBtn" class="submit-btn reg-submit-inside" type="submit">REGISTER &gt;&gt;&gt;</button>
                     </div>
                   </form>
