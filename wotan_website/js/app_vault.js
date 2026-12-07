@@ -5,7 +5,7 @@
       getRootPrefix, escapeHtml, renderNav, renderFooter, renderHeaderAuthSlot,
       onAuthChange, clearSession, openAuthModal, openNicknameModal,
       startGoogleSignInFlow, startGitHubSignInFlow, apiPostAction,
-      fetchLeagueData, fetchInfamousBook, fetchEventRosterList,
+      fetchLeagueData, fetchInfamousBook, fetchDvdsConfig, fetchEventRosterList, extractYouTubeId,
       isOwnerAdmin, getDisplayNick, saveStoredSession, requireAuthenticatedUser,
       getEloMeta, renderEloBadge, formatRelativeTime,
       getHomeHref, renderCommunitySection, mountCommunityWidget
@@ -74,9 +74,12 @@
           ? 'books'
           : (window.location.hash.indexOf('#parallax') === 0
             ? 'parallax'
-            : (window.location.hash.indexOf('#magazines') === 0 ? 'magazines' : 'rounds')),
+            : (window.location.hash.indexOf('#magazines') === 0
+              ? 'magazines'
+              : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : 'rounds'))),
         league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
         books: { entries: [], legacyBackend: false },
+        dvds: (cfg.DVDS || []).slice(0, 3),
         roster: [],
         selectedRoundId: '',
         scoreRows: [],
@@ -118,13 +121,15 @@
       async function refreshAdminData() {
         if (adminState.loading) return;
         adminState.loading = true;
-        const [lData, bData, rData] = await Promise.all([
+        const [lData, bData, rData, dData] = await Promise.all([
           fetchLeagueData(),
           fetchInfamousBook('all'),
-          fetchEventRosterList('league2027')
+          fetchEventRosterList('league2027'),
+          typeof fetchDvdsConfig === 'function' ? fetchDvdsConfig() : Promise.resolve({ ok: true, dvds: (cfg.DVDS || []).slice(0, 3) })
         ]);
         adminState.league = lData;
         adminState.books = bData;
+        if (dData && Array.isArray(dData.dvds) && dData.dvds.length) adminState.dvds = dData.dvds;
         adminState.roster = (rData && Array.isArray(rData.entries)) ? rData.entries : [];
         if (!adminState.selectedRoundId && lData.rounds && lData.rounds.length) {
           adminState.selectedRoundId = lData.rounds[lData.rounds.length - 1].roundId;
@@ -148,7 +153,7 @@
               <div class="hud-card-body">
                 <div class="vault-identity-box">
                   <div class="vault-nick-heading">AUTHENTICATE AS SITE OWNER (OAUTH)</div>
-                  <p class="auth-modal-desc">Only the verified site owner authenticated via <strong>Google or GitHub OAuth</strong> can create race rounds, assign Khan locations &amp; participant totals, post League scores, and edit the Infamous Books.</p>
+                  <p class="auth-modal-desc">Only the verified site owner authenticated via <strong>Google or GitHub OAuth</strong> can create race rounds, assign Khan locations &amp; participant totals, post League scores, and edit Past Winners.</p>
                   <div class="auth-provider-stack">
                     <button type="button" id="admGoogleBtn" class="auth-provider-btn google-drive-btn">SIGN IN WITH GOOGLE (OWNER)</button>
                     <button type="button" id="admGithubBtn" class="auth-provider-btn">SIGN IN WITH GITHUB (OWNER)</button>
@@ -195,7 +200,7 @@
 
         const backendWarning = (lData.legacyBackend || adminState.books.legacyBackend)
           ? `<div class="status-banner show error" style="margin-top:16px;">
-               <strong>Apps Script v3 Update Required:</strong> Your deployed Google Apps Script Web App returned the previous v2 schema. Open your Apps Script project, paste the updated <code>apps-script/Code.gs</code>, and deploy a <strong>New version</strong> so League Rounds, Scores, and Infamous Books save to Google Sheets.
+               <strong>Apps Script v3 Update Required:</strong> Your deployed Google Apps Script Web App returned the previous v2 schema. Open your Apps Script project, paste the updated <code>apps-script/Code.gs</code>, and deploy a <strong>New version</strong> so League Rounds, Scores, and Past Winners save to Google Sheets.
              </div>`
           : '';
 
@@ -213,9 +218,10 @@
           <div class="admin-tabs" role="tablist">
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'rounds' ? 'active' : ''}" data-adm-tab="rounds">01 // RODADAS &amp; KHAN</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'scores' ? 'active' : ''}" data-adm-tab="scores">02 // LANÇAR PONTUAÇÕES</button>
-            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'books' ? 'active' : ''}" data-adm-tab="books">03 // INFAMOUS BOOKS CMS</button>
+            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'books' ? 'active' : ''}" data-adm-tab="books">03 // PAST WINNERS CMS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'parallax' ? 'active' : ''}" data-adm-tab="parallax">04 // PARALLAX RIG (WEB / MOBILE)</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'magazines' ? 'active' : ''}" data-adm-tab="magazines">05 // MAGAZINES STUDIO CMS</button>
+            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'dvds' ? 'active' : ''}" data-adm-tab="dvds">06 // DVDS YOUTUBE</button>
             <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}standings/">VER TABELA PÚBLICA &gt;&gt;&gt;</a>
           </div>
 
@@ -226,6 +232,7 @@
           ${adminState.activeTab === 'books' ? renderAdminBooksTab() : ''}
           ${adminState.activeTab === 'parallax' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminParallaxStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'magazines' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminMagazinesStudioRoot"></div></div></section>' : ''}
+          ${adminState.activeTab === 'dvds' ? renderAdminDvdsTab() : ''}
         `;
 
         wireAdminTabEvents(rounds, selectedRound, pointSystems);
@@ -487,83 +494,83 @@
         return `
           <div class="admin-grid-2">
             <section class="hud-card">
-              <div class="hud-card-header"><span class="hud-header-accent">INFAMOUS BOOK //</span> ADD OR EDIT CHAPTER</div>
+              <div class="hud-card-header"><span class="hud-header-accent">PAST WINNERS //</span> ADD OR EDIT SEASON WINNER</div>
               <div class="hud-card-body">
                 <form id="admBookForm" class="admin-form-stack">
                   <input type="hidden" id="admBookEntryId" value="">
                   <div class="admin-field-row">
                     <div>
-                      <label class="admin-label" for="admBookSelect">LIVRO</label>
+                      <label class="admin-label" for="admBookSelect">COMPETITION</label>
                       <select class="admin-select" id="admBookSelect">
-                        <option value="bayview" ${bookKey === 'bayview' ? 'selected' : ''}>THE INFAMOUS BOOK OF BAYVIEW</option>
-                        <option value="rockport" ${bookKey === 'rockport' ? 'selected' : ''}>THE INFAMOUS BOOK OF ROCKPORT</option>
+                        <option value="bayview" ${bookKey === 'bayview' ? 'selected' : ''}>GOAT CUP - BAYVIEW // PAST WINNERS</option>
+                        <option value="rockport" ${bookKey === 'rockport' ? 'selected' : ''}>GOAT CUP - ROCKPORT // PAST WINNERS</option>
+                        <option value="khandestine" ${bookKey === 'khandestine' ? 'selected' : ''}>KHANDESTINE LEAGUE // PAST WINNERS</option>
                       </select>
                     </div>
                     <div>
-                      <label class="admin-label" for="admBookChapterNum">CAPÍTULO (#)</label>
+                      <label class="admin-label" for="admBookChapterNum">SEASON (#)</label>
                       <input class="admin-input" id="admBookChapterNum" type="number" min="1" max="999" value="${nextCh}" required>
                     </div>
                   </div>
                   <div>
-                    <label class="admin-label" for="admBookTitle">TÍTULO DO CAPÍTULO *</label>
-                    <input class="admin-input" id="admBookTitle" type="text" maxlength="140" required placeholder="Ex: IV. UNDISPUTED BRIDGE KING">
+                    <label class="admin-label" for="admBookTitle">TITLE / EDITION *</label>
+                    <input class="admin-input" id="admBookTitle" type="text" maxlength="140" required placeholder="Ex: Season 1 Champion">
                   </div>
                   <div class="admin-field-row">
                     <div>
-                      <label class="admin-label" for="admBookDriver">PILOTO / PROTAGONISTA</label>
-                      <input class="admin-input" id="admBookDriver" type="text" maxlength="60" placeholder="Driver nickname">
+                      <label class="admin-label" for="admBookDriver">WINNER NICKNAME *</label>
+                      <input class="admin-input" id="admBookDriver" type="text" maxlength="60" placeholder="Winner nickname">
                     </div>
                     <div>
-                      <label class="admin-label" for="admBookVehicle">VEÍCULO / CHASSI</label>
-                      <input class="admin-input" id="admBookVehicle" list="adminCarsList" type="text" maxlength="80" placeholder="Mitsubishi Lancer Evo VIII">
+                      <label class="admin-label" for="admBookVehicle">WINNING CAR</label>
+                      <input class="admin-input" id="admBookVehicle" list="adminCarsList" type="text" maxlength="80" placeholder="Nissan Skyline GT-R R34">
                     </div>
                   </div>
                   <div class="admin-field-row">
                     <div>
-                      <label class="admin-label" for="admBookRecord">RECORDE / BOUNTY</label>
-                      <input class="admin-input" id="admBookRecord" type="text" maxlength="100" placeholder="250,000 COIN // 8-0 STREAK">
+                      <label class="admin-label" for="admBookRecord">PRIZE / RESULT</label>
+                      <input class="admin-input" id="admBookRecord" type="text" maxlength="100" placeholder="250,000 COIN + 1x DVD">
                     </div>
                     <div>
-                      <label class="admin-label" for="admBookSeason">TEMPORADA / TAG</label>
-                      <input class="admin-input" id="admBookSeason" type="text" maxlength="40" value="SEASON 2027">
+                      <label class="admin-label" for="admBookSeason">SEASON LABEL</label>
+                      <input class="admin-input" id="admBookSeason" type="text" maxlength="40" value="Season ${nextCh}">
                     </div>
                   </div>
                   <div>
-                    <label class="admin-label" for="admBookStory">HISTÓRIA / CRÔNICA *</label>
-                    <textarea class="admin-textarea" id="admBookStory" required placeholder="Write the official street chronicle or race lore..."></textarea>
+                    <label class="admin-label" for="admBookStory">NOTES (OPTIONAL)</label>
+                    <textarea class="admin-textarea" id="admBookStory" placeholder="Optional short note about the final match or season..."></textarea>
                   </div>
                   <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    <button type="submit" id="admSaveBookBtn" class="submit-btn" style="flex:1;">SALVAR NO LIVRO &gt;&gt;&gt;</button>
-                    <button type="button" id="admResetBookBtn" class="admin-btn-sm">LIMPAR</button>
+                    <button type="submit" id="admSaveBookBtn" class="submit-btn" style="flex:1;">SAVE WINNER &gt;&gt;&gt;</button>
+                    <button type="button" id="admResetBookBtn" class="admin-btn-sm">CLEAR</button>
                   </div>
                 </form>
               </div>
             </section>
 
             <section class="hud-card">
-              <div class="hud-card-header"><span class="hud-header-accent">LOGBOOK //</span> LIVE SHEET CHAPTERS (${entries.length})</div>
+              <div class="hud-card-header"><span class="hud-header-accent">SAVED //</span> PAST WINNERS (${entries.length})</div>
               <div class="hud-card-body">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-                  <a class="nav-pill" href="${linkBase}infamous-${bookKey}/">ABRIR PÁGINA DO LIVRO &gt;&gt;&gt;</a>
-                  <button type="button" id="admSeedBookBtn" class="admin-btn-sm green">IMPORTAR CAPÍTULOS INICIAIS DO CODEX</button>
+                  <a class="nav-pill" href="${linkBase}past-winners/${bookKey}/">OPEN PAST WINNERS &gt;&gt;&gt;</a>
                 </div>
-                ${!entries.length ? '<div class="roster-empty">No live entries saved in Sheets yet for this book. Default Codex chapters remain visible publicly until you add or import custom entries here.</div>' : `
+                ${!entries.length ? '<div class="roster-empty">No past winners saved yet for this competition.</div>' : `
                   <div style="display:flex;flex-direction:column;gap:10px;">
                     ${entries.map(en => `
                       <article class="book-chapter-card is-live-entry" style="padding:14px;">
                         <div class="book-chapter-top">
-                          <span class="book-chapter-num">CH. ${Number(en.chapterNum || 1)}</span>
+                          <span class="book-chapter-num">${escapeHtml(en.season || ('Season ' + Number(en.chapterNum || 1)))}</span>
                           <div style="display:flex;gap:6px;">
-                            <button type="button" class="admin-btn-sm" data-edit-book="${escapeHtml(en.entryId)}">EDITAR</button>
-                            <button type="button" class="admin-btn-sm danger" data-del-book="${escapeHtml(en.entryId)}">EXCLUIR</button>
+                            <button type="button" class="admin-btn-sm" data-edit-book="${escapeHtml(en.entryId)}">EDIT</button>
+                            <button type="button" class="admin-btn-sm danger" data-del-book="${escapeHtml(en.entryId)}">DELETE</button>
                           </div>
                         </div>
-                        <h3 class="book-chapter-title" style="font-size:0.94rem;">${escapeHtml(en.title)}</h3>
+                        <h3 class="book-chapter-title" style="font-size:0.94rem;">${escapeHtml(en.driverNick || en.title)}</h3>
                         <div class="book-meta-pills">
-                          ${en.driverNick ? `<span class="book-meta-pill">${escapeHtml(en.driverNick)}</span>` : ''}
+                          ${en.vehicle ? `<span class="book-meta-pill">${escapeHtml(en.vehicle)}</span>` : ''}
                           ${en.recordStat ? `<span class="book-meta-pill record">${escapeHtml(en.recordStat)}</span>` : ''}
                         </div>
-                        <p class="book-chapter-story" style="font-size:0.82rem;">${escapeHtml(en.story)}</p>
+                        ${en.story ? `<p class="book-chapter-story" style="font-size:0.82rem;">${escapeHtml(en.story)}</p>` : ''}
                       </article>
                     `).join('')}
                   </div>
@@ -571,6 +578,48 @@
               </div>
             </section>
           </div>
+        `;
+      }
+
+      function renderAdminDvdsTab() {
+        const list = (adminState.dvds && adminState.dvds.length ? adminState.dvds : (cfg.DVDS || [])).slice(0, 3);
+        return `
+          <section class="hud-card">
+            <div class="hud-card-header"><span class="hud-header-accent">DVDS //</span> EDIT YOUTUBE EMBED LINKS</div>
+            <div class="hud-card-body">
+              <form id="admDvdsForm" class="admin-form-stack">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+                  ${list.map((d, idx) => {
+                    const yId = typeof extractYouTubeId === 'function' ? extractYouTubeId(d.youtubeUrl || '') : '';
+                    return `
+                      <div class="book-chapter-card is-live-entry" style="padding:14px;gap:8px;">
+                        <div class="book-chapter-top">
+                          <span class="book-chapter-num">VOLUME ${escapeHtml(d.edition || ('#00' + (idx + 1)))}</span>
+                          <span class="book-chapter-season">${yId ? ('YT ID: ' + escapeHtml(yId)) : 'NO VIDEO ID'}</span>
+                        </div>
+                        <div>
+                          <label class="admin-label" for="admDvdTitle_${idx}">TITLE</label>
+                          <input class="admin-input" id="admDvdTitle_${idx}" type="text" maxlength="80" value="${escapeHtml(d.title || ('DVD VOLUME ' + (d.edition || ('#00' + (idx + 1)))))}">
+                        </div>
+                        <div>
+                          <label class="admin-label" for="admDvdStatus_${idx}">STATUS BADGE</label>
+                          <input class="admin-input" id="admDvdStatus_${idx}" type="text" maxlength="40" value="${escapeHtml(d.status || 'WATCH NOW')}">
+                        </div>
+                        <div>
+                          <label class="admin-label" for="admDvdUrl_${idx}">YOUTUBE LINK</label>
+                          <input class="admin-input" id="admDvdUrl_${idx}" type="url" maxlength="300" placeholder="https://www.youtube.com/watch?v=..." value="${escapeHtml(d.youtubeUrl || '')}" required>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+                  <button type="submit" id="admSaveDvdsBtn" class="submit-btn">SAVE DVD LINKS &gt;&gt;&gt;</button>
+                  <a class="nav-pill" href="${linkBase}dvds/">OPEN DVDS PAGE &gt;&gt;&gt;</a>
+                </div>
+              </form>
+            </div>
+          </section>
         `;
       }
 
@@ -944,52 +993,14 @@
                 }
                 adminState.books = res;
                 renderAdminView();
-                setAdminStatus('success', 'Chapter saved to Infamous Books in Google Sheets.');
+                setAdminStatus('success', 'Winner saved to Past Winners in Google Sheets.');
               } catch (err) {
-                setAdminStatus('error', 'Network error saving book chapter.');
+                setAdminStatus('error', 'Network error saving winner.');
               } finally {
                 if (document.body.contains(btn)) {
                   btn.disabled = false;
-                  btn.textContent = 'SALVAR NO LIVRO >>>';
+                  btn.textContent = 'SAVE WINNER >>>';
                 }
-              }
-            });
-          }
-
-          const seedBtn = document.getElementById('admSeedBookBtn');
-          if (seedBtn) {
-            seedBtn.addEventListener('click', async () => {
-              const book = cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS[adminState.selectedBookKey];
-              if (!book || !Array.isArray(book.defaultChapters)) return;
-              seedBtn.disabled = true;
-              seedBtn.textContent = 'IMPORTING...';
-              try {
-                let latest = adminState.books;
-                for (const ch of book.defaultChapters) {
-                  const res = await apiPostAction({
-                    action: 'saveInfamousEntry',
-                    sessionToken: vaultState.sessionToken,
-                    returnAll: true,
-                    bookKey: adminState.selectedBookKey,
-                    chapterNum: ch.chapterNum,
-                    title: ch.title,
-                    driverNick: ch.driverNick,
-                    vehicle: ch.vehicle,
-                    recordStat: ch.recordStat,
-                    season: ch.season,
-                    story: ch.story
-                  });
-                  if (res && res.ok) latest = res;
-                  else if (res && !res.ok) {
-                    setAdminStatus('error', res.error || 'Import failed.');
-                    break;
-                  }
-                }
-                adminState.books = latest;
-                renderAdminView();
-                setAdminStatus('success', 'Starter codex chapters imported to Google Sheets for custom editing.');
-              } catch (err) {
-                setAdminStatus('error', 'Network error importing chapters.');
               }
             });
           }
@@ -1005,16 +1016,16 @@
               document.getElementById('admBookDriver').value = en.driverNick;
               document.getElementById('admBookVehicle').value = en.vehicle;
               document.getElementById('admBookRecord').value = en.recordStat;
-              document.getElementById('admBookSeason').value = en.season || 'SEASON 2027';
+              document.getElementById('admBookSeason').value = en.season || 'Season 1';
               document.getElementById('admBookStory').value = en.story;
-              document.getElementById('admSaveBookBtn').textContent = 'ATUALIZAR CAPÍTULO >>>';
+              document.getElementById('admSaveBookBtn').textContent = 'UPDATE WINNER >>>';
               window.scrollTo({ top: 320, behavior: 'smooth' });
             });
           });
 
           wsRoot.querySelectorAll('[data-del-book]').forEach(btn => {
             btn.addEventListener('click', async () => {
-              if (!window.confirm('Excluir este capítulo do Infamous Book?')) return;
+              if (!window.confirm('Delete this winner entry?')) return;
               try {
                 const res = await apiPostAction({
                   action: 'deleteInfamousEntry',
@@ -1023,14 +1034,14 @@
                   returnAll: true
                 });
                 if (!res || !res.ok) {
-                  setAdminStatus('error', (res && res.error) || 'Failed to delete chapter.');
+                  setAdminStatus('error', (res && res.error) || 'Failed to delete winner.');
                   return;
                 }
                 adminState.books = res;
                 renderAdminView();
-                setAdminStatus('success', 'Chapter removed from Infamous Books sheet.');
+                setAdminStatus('success', 'Winner removed from Past Winners sheet.');
               } catch (err) {
-                setAdminStatus('error', 'Network error deleting chapter.');
+                setAdminStatus('error', 'Network error deleting winner.');
               }
             });
           });
@@ -1073,7 +1084,7 @@
               const lnk = document.createElement('link');
               lnk.id = cssId;
               lnk.rel = 'stylesheet';
-              lnk.href = root + 'css/magazines_studio.css?v=20261207a';
+              lnk.href = root + 'css/magazines_studio.css?v=20261207c';
               document.head.appendChild(lnk);
             }
             const mountMag = () => {
@@ -1085,10 +1096,56 @@
             };
             if (!mountMag()) {
               const s = document.createElement('script');
-              s.src = root + 'js/magazines_studio.js?v=20261207a';
+              s.src = root + 'js/magazines_studio.js?v=20261207c';
               s.onload = mountMag;
               document.head.appendChild(s);
             }
+          }
+        }
+
+        if (adminState.activeTab === 'dvds') {
+          const dvdsForm = document.getElementById('admDvdsForm');
+          if (dvdsForm) {
+            dvdsForm.addEventListener('submit', async ev => {
+              ev.preventDefault();
+              const btn = document.getElementById('admSaveDvdsBtn');
+              const baseList = (adminState.dvds && adminState.dvds.length ? adminState.dvds : (cfg.DVDS || [])).slice(0, 3);
+              const payloadDvds = baseList.map((d, idx) => ({
+                id: d.id,
+                edition: d.edition,
+                title: String((document.getElementById('admDvdTitle_' + idx) || {}).value || d.title || '').trim(),
+                status: String((document.getElementById('admDvdStatus_' + idx) || {}).value || d.status || 'WATCH NOW').trim(),
+                youtubeUrl: String((document.getElementById('admDvdUrl_' + idx) || {}).value || '').trim()
+              }));
+              for (let i = 0; i < payloadDvds.length; i++) {
+                if (typeof extractYouTubeId === 'function' && !extractYouTubeId(payloadDvds[i].youtubeUrl)) {
+                  setAdminStatus('error', 'DVD #' + (i + 1) + ': invalid YouTube URL.');
+                  return;
+                }
+              }
+              if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+              try {
+                const res = await apiPostAction({
+                  action: 'saveDvdsConfig',
+                  sessionToken: vaultState.sessionToken,
+                  dvds: payloadDvds
+                });
+                if (!res || !res.ok) {
+                  setAdminStatus('error', (res && res.error) || 'Failed to save DVD links.');
+                  return;
+                }
+                adminState.dvds = res.dvds || payloadDvds;
+                renderAdminView();
+                setAdminStatus('success', 'DVD YouTube embeds updated in Google Sheets!');
+              } catch (err) {
+                setAdminStatus('error', 'Network error saving DVD links.');
+              } finally {
+                if (btn && document.body.contains(btn)) {
+                  btn.disabled = false;
+                  btn.textContent = 'SAVE DVD LINKS >>>';
+                }
+              }
+            });
           }
         }
       }
@@ -1387,10 +1444,10 @@
                 <img src="${root}assets/logo_league2027.jpg" alt="Wotan Vault">
               </div>
               <div class="hero-copy">
-                <div class="hero-badge"><span class="dot"></span><span>PILOT VAULT // LOJA FANTASMA</span></div>
-                <h1 class="hero-title">INVENTORY &amp; <span class="accent">GHOST SHOP</span></h1>
+                <div class="hero-badge"><span class="dot"></span><span>PILOT VAULT // PROFILE &amp; GARAGE</span></div>
+                <h1 class="hero-title">PILOT <span class="accent">GARAGE</span></h1>
                 <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
-                <p class="hero-sub">Inspect your Pilot Vault inventory, track your live Elo standing, and claim unlisted Mystery Drops.</p>
+                <p class="hero-sub">Customize your Pilot Avatar, country flag shirt, and 2D garage cars.</p>
               </div>
             </div>
           </header>
@@ -1407,16 +1464,8 @@
             </section>
 
             <section class="hud-card" aria-label="Pilot Vault Profile">
-              <div class="hud-card-header"><span class="hud-header-accent">01 //</span> PILOT VAULT &amp; EQUIPPED INVENTORY</div>
+              <div class="hud-card-header"><span class="hud-header-accent">01 //</span> PILOT ACCOUNT &amp; ELO</div>
               <div id="vaultProfileBody" class="hud-card-body"></div>
-            </section>
-
-            <section class="hud-card" aria-label="Loja Fantasma Ghost Shop">
-              <div class="hud-card-header"><span class="hud-header-accent">02 //</span> LOJA FANTASMA — 3 MYSTERY ITEMS</div>
-              <div class="hud-card-body">
-                <div id="ghostShopGrid" class="mystery-shop-grid"></div>
-                <div id="shopFeedback" class="comment-feedback" aria-live="polite"></div>
-              </div>
             </section>
           </main>
 
@@ -1425,23 +1474,16 @@
       `;
 
       const vaultBody = document.getElementById('vaultProfileBody');
-      const shopGrid = document.getElementById('ghostShopGrid');
-      const shopFeedback = document.getElementById('shopFeedback');
 
       function renderVaultView() {
         const user = vaultState.user;
-        const catalog = vaultState.shopItems || [];
-        const ownedMap = {};
-        if (user && Array.isArray(user.inventory)) {
-          user.inventory.forEach(it => { ownedMap[it.itemId] = it; });
-        }
 
         if (!user) {
           vaultBody.innerHTML = `
             <div class="vault-profile-grid">
               <div class="vault-identity-box">
-                <div class="vault-nick-heading">GUEST ACCESS // UNVERIFIED DRIVER</div>
-                <p class="auth-modal-desc">Register or log in with any email (stored in our Sheet DB), Google Drive, or GitHub to access your Pilot Inventory, custom callsign, Elo progression, and Loja Fantasma drops.</p>
+                <div class="vault-nick-heading">GUEST ACCESS</div>
+                <p class="auth-modal-desc">Sign in with your email, Google, or GitHub account to customize your Pilot Avatar and garage.</p>
                 <div class="auth-provider-stack">
                   <button type="button" id="invEmailBtn" class="auth-provider-btn google-drive-btn">REGISTER / SIGN IN WITH ANY EMAIL</button>
                   <button type="button" id="invGoogleBtn" class="auth-provider-btn">LOGIN WITH GOOGLE DRIVE</button>
@@ -1471,16 +1513,6 @@
           const pts = Number(user.eloPoints || 0);
           const elo = getEloMeta(pts);
           const pct = elo.rank === '#GOAT' ? 100 : Math.min(100, Math.round((pts / Math.max(1, elo.next)) * 100));
-          const invList = Array.isArray(user.inventory) ? user.inventory : [];
-          const ownedHtml = invList.length
-            ? `<div class="owned-items-grid">${invList.map(it => `
-                <div class="owned-item-pill">
-                  <span class="mystery-slot-tag">${escapeHtml(it.tag || it.itemId)} // ${escapeHtml(it.status || 'EQUIPPED')}</span>
-                  <strong style="font-family:var(--font-display);font-size:0.86rem;color:#fff;">${escapeHtml(it.name)}</strong>
-                  <span class="comment-time">${escapeHtml(formatRelativeTime(it.acquiredAt))}</span>
-                </div>
-              `).join('')}</div>`
-            : '<div class="roster-empty">Your Pilot Inventory is empty. Claim a Mystery Drop in Loja Fantasma below.</div>';
 
           vaultBody.innerHTML = `
             <div class="vault-profile-grid">
@@ -1497,80 +1529,11 @@
                   <button type="button" id="editNickBtn" class="nav-pill">EDIT NICKNAME</button>
                 </div>
               </div>
-              <div class="vault-identity-box">
-                <div class="reg-google-title">OWNED GARAGE INVENTORY (${invList.length}/${catalog.length || 3})</div>
-                ${ownedHtml}
-              </div>
             </div>
           `;
           const editNickBtn = document.getElementById('editNickBtn');
           if (editNickBtn) editNickBtn.addEventListener('click', () => openNicknameModal());
         }
-
-        shopGrid.innerHTML = catalog.map(item => {
-          const owned = ownedMap[item.id];
-          const isOwned = Boolean(owned);
-          const btnLabel = isOwned
-            ? (owned.status === 'EQUIPPED' ? 'EQUIPPED // CLICK TO STORE' : 'IN VAULT // CLICK TO EQUIP')
-            : 'CLAIM MYSTERY DROP >>>';
-          return `
-            <article class="mystery-card ${isOwned ? 'owned' : ''}">
-              <div class="mystery-sigil">
-                <span class="mystery-qmark">${isOwned ? '✦' : '?'}</span>
-                <span class="mystery-slot-tag">${escapeHtml(item.slot || 'MYSTERY DROP')}</span>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <span class="item-mini-tag">${escapeHtml(item.tag || 'UNKNOWN')}</span>
-                <span class="comment-provider-tag">${escapeHtml(item.rarity || 'SECRET')}</span>
-              </div>
-              <h3 class="mystery-name">${escapeHtml(isOwned ? item.name : (item.code || '??? // CLASSIFIED'))}</h3>
-              <p class="mystery-desc">${escapeHtml(item.desc || '')}</p>
-              <button type="button" class="mystery-action-btn ${isOwned ? 'owned-btn' : ''}" data-item-id="${escapeHtml(item.id)}">${btnLabel}</button>
-            </article>
-          `;
-        }).join('');
-
-        shopGrid.querySelectorAll('.mystery-action-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const itemId = btn.dataset.itemId;
-            const doClaim = async () => {
-              btn.disabled = true;
-              shopFeedback.className = 'comment-feedback ok';
-              shopFeedback.textContent = 'Syncing Loja Fantasma drop with Pilot Vault...';
-              try {
-                const res = await apiPostAction({
-                  action: 'claimItem',
-                  itemId: itemId,
-                  sessionToken: vaultState.sessionToken
-                });
-                if (res && res.authRequired) {
-                  openAuthModal(doClaim, 'Sign in with Google Drive or GitHub to claim items from Loja Fantasma.');
-                  return;
-                }
-                if (res && res.nicknameRequired) {
-                  openNicknameModal(doClaim);
-                  return;
-                }
-                if (!res || !res.ok) {
-                  shopFeedback.className = 'comment-feedback';
-                  shopFeedback.textContent = (res && res.error) || 'Could not update Loja Fantasma item.';
-                  return;
-                }
-                if (res.user) saveStoredSession(vaultState.sessionToken, res.user);
-                shopFeedback.className = 'comment-feedback ok';
-                shopFeedback.textContent = 'Inventory updated in Google Drive Vault.';
-                renderVaultView();
-              } catch (err) {
-                shopFeedback.className = 'comment-feedback';
-                shopFeedback.textContent = 'Network error syncing Mystery Drop.';
-              } finally {
-                btn.disabled = false;
-              }
-            };
-            if (!requireAuthenticatedUser(doClaim, 'Sign in with Google Drive or GitHub to unlock and equip Loja Fantasma items.')) return;
-            doClaim();
-          });
-        });
       }
 
       onAuthChange(renderVaultView);
@@ -1654,8 +1617,9 @@
     function renderRegAuthSlide(containerEl, opts = {}) {
       if (!containerEl) return;
       const entry = opts.pendingEntry || {};
-      let authMode = 'register';
       let busy = false;
+      const googleIconSvg = '<svg class="oauth-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.41-.19-2.08H12z"/><path fill="#4285F4" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.3-2.56c-.91.61-2.08.98-3.32.98-2.55 0-4.72-1.72-5.49-4.04l-3.41 2.63C4.74 19.81 8.11 22 12 22z"/><path fill="#FBBC05" d="M6.51 13.96A5.99 5.99 0 0 1 6.2 12c0-.68.12-1.34.31-1.96L3.1 7.41A9.96 9.96 0 0 0 2 12c0 1.61.39 3.14 1.1 4.59l3.41-2.63z"/><path fill="#34A853" d="M12 6c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 2.99 14.69 2 12 2 8.11 2 4.74 4.19 3.1 7.41l3.41 2.63C7.28 7.72 9.45 6 12 6z"/></svg>';
+      const githubIconSvg = '<svg class="oauth-btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>';
 
       containerEl.innerHTML = `
         <div class="reg-s2-shell">
@@ -1669,30 +1633,26 @@
 
           <div class="reg-s2-intro">
             <div class="reg-s2-title">FINISH REGISTRATION</div>
-            <p class="reg-s2-desc">Choose how to save your account (Email, Gmail, or GitHub):</p>
+            <p class="reg-s2-desc">Choose how to save your account:</p>
           </div>
 
           <div class="reg-s2-email-box">
             <div class="reg-s2-method-head">
-              <span class="reg-s2-method-label">1. EMAIL &amp; PASSWORD</span>
-              <div class="reg-s2-mode-tabs">
-                <button type="button" id="regS2TabRegister" class="reg-s2-tab active">CREATE ACCOUNT</button>
-                <button type="button" id="regS2TabLogin" class="reg-s2-tab">SIGN IN</button>
-              </div>
+              <span class="reg-s2-method-label">EMAIL &amp; PASSWORD</span>
             </div>
             <form id="regS2EmailForm" class="reg-s2-email-form" novalidate>
               <input id="regS2NickInput" class="pill-input" type="text" maxlength="40" placeholder="@nickname" value="${escapeHtml(entry.nickname || '')}" required>
               <input id="regS2EmailInput" class="pill-input" type="email" maxlength="100" placeholder="you@example.com" required>
               <input id="regS2PassInput" class="pill-input" type="password" minlength="6" maxlength="80" placeholder="Password (min 6 characters)" required>
-              <button type="submit" id="regS2EmailBtn" class="submit-btn reg-submit-inside">CREATE ACCOUNT &amp; FINISH &gt;&gt;&gt;</button>
+              <button type="submit" id="regS2EmailBtn" class="submit-btn reg-submit-inside">FINISH &gt;&gt;&gt;</button>
             </form>
           </div>
 
           <div class="reg-s2-divider"><span>OR CONTINUE WITH</span></div>
 
           <div class="reg-s2-oauth-grid">
-            <button type="button" id="regS2GoogleBtn" class="auth-provider-btn google-drive-btn">CONTINUE WITH GMAIL / GOOGLE</button>
-            <button type="button" id="regS2GithubBtn" class="auth-provider-btn">CONTINUE WITH GITHUB</button>
+            <button type="button" id="regS2GoogleBtn" class="auth-provider-btn google-drive-btn">${googleIconSvg}<span>GOOGLE</span></button>
+            <button type="button" id="regS2GithubBtn" class="auth-provider-btn">${githubIconSvg}<span>GITHUB</span></button>
           </div>
 
           <div id="regSlide2Status" class="reg-inline-status" role="status" aria-live="polite"></div>
@@ -1705,8 +1665,6 @@
 
       const statusEl = document.getElementById('regSlide2Status');
       const backBtn = document.getElementById('regBackSlide1Btn');
-      const tabReg = document.getElementById('regS2TabRegister');
-      const tabLogin = document.getElementById('regS2TabLogin');
       const emailForm = document.getElementById('regS2EmailForm');
       const nickInput = document.getElementById('regS2NickInput');
       const emailInput = document.getElementById('regS2EmailInput');
@@ -1724,32 +1682,16 @@
 
       function setBusy(state, labelOverride) {
         busy = Boolean(state);
-        [backBtn, tabReg, tabLogin, emailBtn, googleBtn, githubBtn, guestBtn].forEach(b => {
+        [backBtn, emailBtn, googleBtn, githubBtn, guestBtn].forEach(b => {
           if (b) b.disabled = busy;
         });
         if (emailBtn && !busy) {
-          emailBtn.textContent = authMode === 'register'
-            ? 'CREATE ACCOUNT & FINISH >>>'
-            : 'SIGN IN & FINISH >>>';
+          emailBtn.textContent = 'FINISH >>>';
         } else if (emailBtn && labelOverride) {
           emailBtn.textContent = labelOverride;
         }
       }
 
-      function setEmailMode(mode) {
-        authMode = mode;
-        const isReg = mode === 'register';
-        tabReg.classList.toggle('active', isReg);
-        tabLogin.classList.toggle('active', !isReg);
-        nickInput.style.display = isReg ? '' : 'none';
-        emailBtn.textContent = isReg
-          ? 'CREATE ACCOUNT & FINISH >>>'
-          : 'SIGN IN & FINISH >>>';
-        setStatus('', '');
-      }
-
-      tabReg.addEventListener('click', () => setEmailMode('register'));
-      tabLogin.addEventListener('click', () => setEmailMode('login'));
       backBtn.addEventListener('click', () => {
         if (busy) return;
         if (typeof opts.onBack === 'function') opts.onBack();
@@ -1770,28 +1712,26 @@
           setStatus('error', 'Password must be at least 6 characters.');
           return;
         }
-        if (authMode === 'register') {
-          if (nick.length < 2) {
-            setStatus('error', 'Nickname must be at least 2 characters.');
-            return;
-          }
-          if (nick.indexOf('@') !== -1 || nick.toLowerCase() === email) {
-            setStatus('error', 'Nickname must be different from your email (no @).');
-            return;
-          }
+        if (nick.length < 2) {
+          setStatus('error', 'Nickname must be at least 2 characters.');
+          return;
+        }
+        if (nick.indexOf('@') !== -1 || nick.toLowerCase() === email) {
+          setStatus('error', 'Nickname must be different from your email (no @).');
+          return;
         }
 
-        setBusy(true, authMode === 'register' ? 'CREATING ACCOUNT...' : 'SIGNING IN...');
-        setStatus('info', 'Signing in and saving your registration...');
+        setBusy(true, 'SAVING...');
+        setStatus('info', 'Saving your account and registration...');
         try {
           const authRes = await apiPostAction({
-            action: authMode === 'register' ? 'emailRegister' : 'emailLogin',
+            action: 'emailRegister',
             email: email,
             nickname: nick,
             password: password
           });
           if (!authRes || !authRes.ok || !authRes.sessionToken || !authRes.user) {
-            setStatus('error', (authRes && authRes.error) || 'Could not sign in with email.');
+            setStatus('error', (authRes && authRes.error) || 'Could not save account.');
             setBusy(false);
             return;
           }
@@ -1933,9 +1873,10 @@
       `;
     }
 
-    function renderInfamousBookPage(appEl, bookKey) {
-      const book = (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS[bookKey]) || (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS.bayview);
-      if (!book) {
+    function renderPastWinnersPage(appEl, compKey) {
+      const pwMap = cfg.PAST_WINNERS_PAGES || {};
+      const pageData = pwMap[compKey] || pwMap.bayview;
+      if (!pageData) {
         render404Page(appEl);
         return;
       }
@@ -1945,56 +1886,40 @@
 
       appEl.innerHTML = `
         <div class="page-shell">
-          ${renderNav(book.navKey, root)}
+          ${renderNav(pageData.navKey, root)}
           <header class="hero-card">
-            <div class="hero-bg-art" style="background-image:url('${root}${book.headerArt}')"></div>
+            <div class="hero-bg-art" style="background-image:url('${root}${pageData.headerArt}')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
-                <img src="${root}${book.logo}" alt="${escapeHtml(book.title)} Logo">
+                <img src="${root}${pageData.logo}" alt="${escapeHtml(pageData.title)}">
               </div>
               <div class="hero-copy">
-                <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(book.badge)}</span></div>
-                <h1 class="hero-title">${escapeHtml(book.title)}</h1>
-                <div class="hero-kicker">${escapeHtml(book.kicker)}</div>
-                <p class="hero-sub">${escapeHtml(book.description)}</p>
+                <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(pageData.badge)}</span></div>
+                <h1 class="hero-title">${pageData.titleHtml || escapeHtml(pageData.title)}</h1>
+                ${pageData.kicker ? `<div class="hero-kicker">${escapeHtml(pageData.kicker)}</div>` : ''}
+                <p class="hero-sub">${escapeHtml(pageData.description)}</p>
               </div>
             </div>
           </header>
 
           <div class="checkered-strip" aria-hidden="true"></div>
 
-          <section class="stats-strip" aria-label="Book Metrics">
-            <div class="stat-pill">
-              <span class="stat-label">CHAPTERS</span>
-              <span class="stat-val" id="bookStatChapters">--</span>
-            </div>
-            <div class="stat-pill">
-              <span class="stat-label">LIVE LOGBOOK ENTRIES</span>
-              <span class="stat-val" id="bookStatLive">--</span>
-            </div>
-            <div class="stat-pill">
-              <span class="stat-label">CUP STAKES</span>
-              <span class="stat-val">${escapeHtml(book.prizeSummary)}</span>
-            </div>
-          </section>
-
-          <section class="hud-card" aria-label="Book Search and Actions">
-            <div class="hud-card-header"><span class="hud-header-accent">CODEX //</span> ${escapeHtml(book.title)}</div>
+          <section class="hud-card" aria-label="Past Winners By Season">
+            <div class="hud-card-header"><span class="hud-header-accent">PAST WINNERS //</span> SEASON HISTORY (${escapeHtml(pageData.eventName)})</div>
             <div class="hud-card-body">
               <div class="book-toolbar">
-                <input id="bookSearchInput" class="pill-input book-search-input" type="search" placeholder="Search chapter title, driver nick, chassis, or record...">
+                <input id="bookSearchInput" class="pill-input book-search-input" type="search" placeholder="Search season or winner nickname...">
                 <div class="standings-btn-group">
-                  <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}${book.eventRoute}">REGISTER FOR ${escapeHtml(book.eventName)} &gt;&gt;&gt;</a>
+                  <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}${pageData.eventRoute}">REGISTER &gt;&gt;&gt;</a>
                   <span id="bookAdminBtnWrap"></span>
                 </div>
               </div>
               <div id="bookChaptersGrid" class="book-chapters-grid">
-                <div class="roster-empty">Loading ${escapeHtml(book.title)} entries...</div>
+                <div class="roster-empty">Loading past winners...</div>
               </div>
             </div>
           </section>
 
-          ${renderCommunitySection('INFAMOUS BOOK WALL — ' + book.title)}
           ${renderFooter(root)}
         </div>
       `;
@@ -2002,8 +1927,6 @@
 
       const gridEl = document.getElementById('bookChaptersGrid');
       const searchEl = document.getElementById('bookSearchInput');
-      const statChaptersEl = document.getElementById('bookStatChapters');
-      const statLiveEl = document.getElementById('bookStatLive');
       const adminBtnWrap = document.getElementById('bookAdminBtnWrap');
 
       function updateAdminShortcut() {
@@ -2015,58 +1938,44 @@
       updateAdminShortcut();
       onAuthChange(updateAdminShortcut);
 
-      let combinedChapters = [];
-      function renderChapters() {
+      let winnersList = [];
+      function renderWinners() {
         if (!document.body.contains(gridEl)) return;
         const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
-        const filtered = !q ? combinedChapters : combinedChapters.filter(ch => {
-          const blob = [ch.title, ch.driverNick, ch.vehicle, ch.recordStat, ch.story, ch.season].join(' ').toLowerCase();
+        const filtered = !q ? winnersList : winnersList.filter(w => {
+          const blob = [w.season, w.driverNick, w.title, w.vehicle, w.recordStat, w.story].join(' ').toLowerCase();
           return blob.indexOf(q) !== -1;
         });
         if (!filtered.length) {
-          gridEl.innerHTML = '<div class="roster-empty">No matching chapters found in this book.</div>';
+          gridEl.innerHTML = `<div class="roster-empty">No past winners recorded for ${escapeHtml(pageData.eventName)} yet.</div>`;
           return;
         }
-        gridEl.innerHTML = filtered.map(ch => `
-          <article class="book-chapter-card ${ch.isLive ? 'is-live-entry' : ''}">
+        gridEl.innerHTML = filtered.map(w => `
+          <article class="book-chapter-card is-live-entry">
             <div class="book-chapter-top">
-              <span class="book-chapter-num">${ch.isLive ? 'LIVE LOGBOOK' : 'CODEX'} // CH. ${Number(ch.chapterNum || 1)}</span>
-              <span class="book-chapter-season">${escapeHtml(ch.season || 'SEASON 2027')}</span>
+              <span class="book-chapter-num">${escapeHtml(w.season || ('SEASON ' + Number(w.chapterNum || 1)))}</span>
+              <span class="book-chapter-season">${escapeHtml(pageData.eventName)}</span>
             </div>
-            <h2 class="book-chapter-title">${escapeHtml(ch.title)}</h2>
+            <h2 class="book-chapter-title">${escapeHtml(w.driverNick || w.title || 'Season Winner')}</h2>
             <div class="book-meta-pills">
-              ${ch.driverNick ? `<span class="book-meta-pill">${escapeHtml(ch.driverNick)}</span>` : ''}
-              ${ch.vehicle ? `<span class="book-meta-pill">${escapeHtml(ch.vehicle)}</span>` : ''}
-              ${ch.recordStat ? `<span class="book-meta-pill record">${escapeHtml(ch.recordStat)}</span>` : ''}
+              ${w.vehicle ? `<span class="book-meta-pill">${escapeHtml(w.vehicle)}</span>` : ''}
+              ${w.recordStat ? `<span class="book-meta-pill record">${escapeHtml(w.recordStat)}</span>` : ''}
             </div>
-            <p class="book-chapter-story">${escapeHtml(ch.story)}</p>
+            ${w.story ? `<p class="book-chapter-story">${escapeHtml(w.story)}</p>` : ''}
           </article>
         `).join('');
       }
 
-      if (searchEl) searchEl.addEventListener('input', renderChapters);
+      if (searchEl) searchEl.addEventListener('input', renderWinners);
 
       (async () => {
-        const liveData = await fetchInfamousBook(book.key);
+        const liveData = await fetchInfamousBook(pageData.key);
         const liveEntries = (liveData && Array.isArray(liveData.entries))
           ? liveData.entries.map(e => ({ ...e, isLive: true }))
           : [];
-        const liveTitles = new Set(liveEntries.map(e => String(e.title || '').trim().toLowerCase()));
-        const fallback = (book.defaultChapters || [])
-          .filter(d => !liveTitles.has(String(d.title || '').trim().toLowerCase()))
-          .map(d => ({ ...d, isLive: false }));
-
-        combinedChapters = [...liveEntries, ...fallback].sort((a, b) => {
-          if (Boolean(a.isLive) !== Boolean(b.isLive)) return a.isLive ? -1 : 1;
-          return Number(a.chapterNum || 999) - Number(b.chapterNum || 999);
-        });
-
-        if (statChaptersEl && document.body.contains(statChaptersEl)) statChaptersEl.textContent = String(combinedChapters.length);
-        if (statLiveEl && document.body.contains(statLiveEl)) statLiveEl.textContent = String(liveEntries.length);
-        renderChapters();
+        winnersList = liveEntries.sort((a, b) => Number(a.chapterNum || 999) - Number(b.chapterNum || 999));
+        renderWinners();
       })();
-
-      mountCommunityWidget(book.communityTarget);
     }
 
     return {
@@ -2076,7 +1985,8 @@
       renderRegAuthSlide: renderRegAuthSlide,
       renderBvtvPage: renderBvtvPage,
       render404Page: render404Page,
-      renderInfamousBookPage: renderInfamousBookPage
+      renderPastWinnersPage: renderPastWinnersPage,
+      renderInfamousBookPage: renderPastWinnersPage
     };
   }
 
@@ -2099,8 +2009,11 @@
     render404Page: function (appEl, ctx) {
       return makeVaultPages(ctx).render404Page(appEl);
     },
+    renderPastWinnersPage: function (appEl, ctx, compKey) {
+      return makeVaultPages(ctx).renderPastWinnersPage(appEl, compKey);
+    },
     renderInfamousBookPage: function (appEl, ctx, bookKey) {
-      return makeVaultPages(ctx).renderInfamousBookPage(appEl, bookKey);
+      return makeVaultPages(ctx).renderPastWinnersPage(appEl, bookKey);
     }
   };
 })();
