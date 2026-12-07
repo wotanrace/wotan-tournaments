@@ -1791,17 +1791,19 @@
                     <span class="signal-clandestine">CLANDESTINE</span><span class="signal-broadcast">BROADCAST</span><span class="signal-signal">SIGNAL</span>
                   </div>
                 </div>
-                <p class="hero-sub hero-sub-justified" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER"><span>WHISKEY</span><span>OSCAR</span><span class="hero-sub-tango">TANGO</span><span>ALFA</span><span>NOVEMBER</span></p>
+                <p class="hero-sub hero-sub-justified" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER" style="display:flex;align-items:center;justify-content:space-between;gap:.65em;width:100%;white-space:nowrap"><span style="padding-right:.55em">WHISKEY</span><span style="padding-right:.55em">OSCAR</span><span class="hero-sub-tango" style="padding-right:.55em">TANGO</span><span style="padding-right:.55em">ALFA</span><span>NOVEMBER</span></p>
               </div>
-            </div>
-            <div class="bvtv-header-actions">
-              <button id="toggleChatBtn" type="button" class="social-btn-secondary">TOGGLE CHAT</button>
-              <a class="submit-btn" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
             </div>
           </header>
           <div class="checkered-strip" aria-hidden="true"></div>
           <section class="hud-card">
-            <div class="hud-card-header">BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
+            <div class="hud-card-header bvtv-feed-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <span>BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</span>
+              <div class="bvtv-feed-actions" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                <button id="toggleChatBtn" type="button" class="social-btn-secondary" style="cursor:pointer;padding:9px 16px;font-size:.74rem;">TOGGLE CHAT</button>
+                <a class="submit-btn" style="padding:9px 16px;font-size:.74rem;" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
+              </div>
+            </div>
             <div class="hud-card-body">
 <div id="bvtvGrid" class="bvtv-grid">
                 <div class="bvtv-player-frame">
