@@ -1811,7 +1811,8 @@
   // =========================================================================
   async function mountUserStudio(containerEl, opts = {}) {
     if (!containerEl) return;
-    const isCustomizer = opts.mode === 'customizer';
+    const allowEdit = typeof opts.isEditable === 'function' ? Boolean(opts.isEditable()) : true;
+    const isCustomizer = opts.mode === 'customizer' && allowEdit;
     const initialFront = window.innerWidth <= 768 ? 'mobile' : 'web';
     const currentCfg = pickValidAvatarSelection(Object.assign({}, getDefaultAvatarConfig(), opts.avatarConfig || studio.userAvatar));
     studio.userAvatar = currentCfg;
@@ -2584,7 +2585,7 @@
       </div>
       <div class="px-popup-foot">
         <div class="px-popup-specs" data-px-popup-specs></div>
-        <a class="px-hud-btn active px-popup-edit-link" href="${root}profile/#avatar">CUSTOMIZAR AVATAR &gt;&gt;&gt;</a>
+        <span class="px-hud-btn px-popup-view-badge">VIEW ONLY</span>
       </div>
     `;
     document.body.appendChild(el);
