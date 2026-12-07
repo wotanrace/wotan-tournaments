@@ -1898,7 +1898,6 @@
               return `
                 <a class="goat-cup-banner goat-cup-banner-${key}" href="${root}${raceRoute || ('register/race/' + key + '/')}" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${(event && event.headerArt) || ('assets/header_' + (key === 'rockport' ? 'mw' : 'bayview') + '.jpg')}')">
                   <span class="goat-cup-banner-mark">${escapeHtml(label)}</span>
-                  <span class="goat-cup-banner-cta">OPEN CUP &gt;&gt;&gt;</span>
                 </a>
               `;
             }).join('')}
