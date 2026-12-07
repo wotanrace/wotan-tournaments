@@ -1305,7 +1305,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261206p';
+      lnk.href = root + 'css/magazines_studio.css?v=20261206q';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1317,7 +1317,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261206p';
+    s.src = root + 'js/magazines_studio.js?v=20261206q';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -1326,78 +1326,7 @@
   }
 
   function renderBvtvPage(appEl) {
-    const root = getRootPrefix();
-    const ch = encodeURIComponent(cfg.TWITCH_CHANNEL || 'wotan_race');
-    const host = window.location.hostname || '';
-    const parentHosts = Array.from(new Set([host, 'www.wotanrace.org', 'wotanrace.github.io', '127.0.0.1', 'localhost'].filter(Boolean)));
-    const parentQuery = parentHosts.map(p => 'parent=' + encodeURIComponent(p)).join('&');
-    const playerSrc = `https://player.twitch.tv/?channel=${ch}&${parentQuery}&muted=false`;
-    const chatSrc = `https://www.twitch.tv/embed/${ch}/chat?darkpopout&${parentQuery}`;
-
-    appEl.innerHTML = `
-      <div class="page-shell">
-        ${renderNav('bvtv', root)}
-        <header class="hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
-          <div class="hero-inner">
-            <div class="hero-logo-wrap">
-              <img src="${root}assets/logo_league2027.jpg" alt="BVTV Live">
-            </div>
-            <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span>BAYVIEW TELEVISION // TWITCH @wotan_race</span></div>
-              <div class="hero-bvtv-stack">
-                <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
-                <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE TV SIGNAL">
-                  <span>CLANDESTINE</span><span>TV</span><span>SIGNAL</span>
-                </div>
-              </div>
-              <p class="hero-sub">Watch live highway heats, bracket eliminations, and street duels straight inside BVTV.</p>
-            </div>
-          </div>
-        </header>
-        <div class="checkered-strip" aria-hidden="true"></div>
-        <section class="hud-card">
-          <div class="hud-card-header">BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
-          <div class="hud-card-body">
-            <div class="bvtv-toolbar">
-              <span style="font-size:0.86rem;color:var(--silver);font-weight:600;">Live Channel: <strong style="color:var(--red-glow);">@${escapeHtml(cfg.TWITCH_CHANNEL)}</strong></span>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="toggleChatBtn" type="button" class="social-btn-secondary" style="cursor:pointer;">TOGGLE CHAT</button>
-                <a class="submit-btn" style="padding:9px 16px;font-size:0.74rem;" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
-              </div>
-            </div>
-            <div id="bvtvGrid" class="bvtv-grid">
-              <div class="bvtv-player-frame">
-                <iframe
-                  src="${playerSrc}"
-                  allowfullscreen
-                  scrolling="no"
-                  title="BVTV Twitch Player">
-                </iframe>
-              </div>
-              <div id="bvtvChatWrap" class="bvtv-chat-frame">
-                <iframe
-                  src="${chatSrc}"
-                  scrolling="no"
-                  title="BVTV Twitch Chat">
-                </iframe>
-              </div>
-            </div>
-          </div>
-        </section>
-        ${renderFooter(root)}
-      </div>
-    `;
-    renderHeaderAuthSlot();
-
-    const toggleBtn = document.getElementById('toggleChatBtn');
-    const grid = document.getElementById('bvtvGrid');
-    const chatWrap = document.getElementById('bvtvChatWrap');
-    toggleBtn.addEventListener('click', () => {
-      const hidden = chatWrap.style.display === 'none';
-      chatWrap.style.display = hidden ? '' : 'none';
-      grid.classList.toggle('chat-hidden', !hidden);
-    });
+    mountVaultPage('renderBvtvPage', appEl);
   }
 
   function renderSocialsPage(appEl) {
@@ -1714,75 +1643,90 @@
             </div>
           </section>
 
-          <section class="hud-card" aria-label="Driver Registration Form">
-            <div class="hud-card-header"><span class="hud-header-accent">02 //</span> DRIVER &amp; MACHINE SPEC</div>
-            <form id="entryForm" class="hud-card-body" novalidate>
-              <div id="regGoogleBar" class="reg-google-bar"></div>
-              <div class="form-row">
-                <div class="field-label-pill">${ICONS.nickname}<span class="field-num">1</span><span class="field-name">NICKNAME</span></div>
-                <input id="fNickname" class="pill-input" type="text" maxlength="60" placeholder="Enter in-game nickname..." required>
-              </div>
+          <section id="regWizardCard" class="hud-card reg-wizard-card" aria-label="Driver Registration Form">
+            <div class="hud-card-header reg-card-header">
+              <span><span class="hud-header-accent">02 //</span> DRIVER &amp; MACHINE SPEC</span>
+              <span id="regStepBadge" class="reg-step-badge">STEP 1 / 2</span>
+            </div>
+            <div class="hud-card-body reg-card-body">
+              <div class="reg-slider-viewport">
+                <div id="regSlide1" class="reg-slide reg-slide-1 active">
+                  <form id="entryForm" class="reg-entry-form" novalidate>
+                    <div class="form-row">
+                      <div class="field-label-pill">${ICONS.nickname}<span class="field-num">1</span><span class="field-name">NICKNAME</span></div>
+                      <input id="fNickname" class="pill-input" type="text" maxlength="60" placeholder="Enter in-game nickname..." required>
+                    </div>
 
-              <div class="form-row">
-                <div class="field-label-pill">${ICONS.discord}<span class="field-num">2</span><span class="field-name">DISCORD USER</span></div>
-                <input id="fDiscord" class="pill-input" type="text" maxlength="60" placeholder="e.g. driver#0000 or @username" required>
-              </div>
+                    <div class="form-row">
+                      <div class="field-label-pill">${ICONS.discord}<span class="field-num">2</span><span class="field-name">DISCORD USER</span></div>
+                      <input id="fDiscord" class="pill-input" type="text" maxlength="60" placeholder="e.g. driver#0000 or @username" required>
+                    </div>
 
-              <div class="form-row">
-                <div class="field-label-pill">${ICONS.nationality}<span class="field-num">3</span><span class="field-name">NATIONALITY</span></div>
-                <div id="ddNationality" class="custom-dropdown">
-                  <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                    <span class="dropdown-trigger-text placeholder">Select nationality...</span>
-                    <span class="dropdown-arrow"></span>
-                  </button>
-                  <div class="dropdown-menu" role="listbox">
-                    <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search country..."></div>
-                    <div class="dropdown-list"></div>
-                  </div>
+                    <div class="form-row">
+                      <div class="field-label-pill">${ICONS.nationality}<span class="field-num">3</span><span class="field-name">NATIONALITY</span></div>
+                      <div id="ddNationality" class="custom-dropdown">
+                        <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                          <span class="dropdown-trigger-text placeholder">Select nationality...</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu" role="listbox">
+                          <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search country..."></div>
+                          <div class="dropdown-list"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-row">
+                      <div class="field-label-pill">${ICONS.primaryCar}<span class="field-num">4</span><span class="field-name">PRIMARY CAR</span></div>
+                      <div id="ddPrimaryCar" class="custom-dropdown">
+                        <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                          <span class="dropdown-trigger-text placeholder">Select primary car...</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu" role="listbox">
+                          <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search car..."></div>
+                          <div class="dropdown-list"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-row">
+                      <div class="field-label-pill">${ICONS.backupCar}<span class="field-num">5</span><span class="field-name">BACKUP CAR</span></div>
+                      <div id="ddBackupCar" class="custom-dropdown">
+                        <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                          <span class="dropdown-trigger-text placeholder">Select backup car...</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu" role="listbox">
+                          <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search backup car..."></div>
+                          <div class="dropdown-list"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-row">
+                      <div class="field-label-pill">${ICONS.bestUtc}<span class="field-num">6</span><span class="field-name">BEST UTC TIME</span></div>
+                      <div id="ddBestUtc" class="custom-dropdown">
+                        <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                          <span class="dropdown-trigger-text placeholder">Select UTC window...</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu" role="listbox">
+                          <div class="dropdown-list"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="regSlide1Banner" class="reg-inline-status" role="status" aria-live="polite"></div>
+
+                    <div class="reg-form-actions">
+                      <button id="submitBtn" class="submit-btn reg-submit-inside" type="submit">SUBMIT ENTRY &gt;&gt;&gt;</button>
+                    </div>
+                  </form>
                 </div>
+                <div id="regSlide2" class="reg-slide reg-slide-2" aria-live="polite"></div>
               </div>
-
-              <div class="form-row">
-                <div class="field-label-pill">${ICONS.primaryCar}<span class="field-num">4</span><span class="field-name">PRIMARY CAR</span></div>
-                <div id="ddPrimaryCar" class="custom-dropdown">
-                  <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                    <span class="dropdown-trigger-text placeholder">Select primary car...</span>
-                    <span class="dropdown-arrow"></span>
-                  </button>
-                  <div class="dropdown-menu" role="listbox">
-                    <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search car..."></div>
-                    <div class="dropdown-list"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="field-label-pill">${ICONS.backupCar}<span class="field-num">5</span><span class="field-name">BACKUP CAR</span></div>
-                <div id="ddBackupCar" class="custom-dropdown">
-                  <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                    <span class="dropdown-trigger-text placeholder">Select backup car...</span>
-                    <span class="dropdown-arrow"></span>
-                  </button>
-                  <div class="dropdown-menu" role="listbox">
-                    <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search backup car..."></div>
-                    <div class="dropdown-list"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="field-label-pill">${ICONS.bestUtc}<span class="field-num">6</span><span class="field-name">BEST UTC TIME</span></div>
-                <div id="ddBestUtc" class="custom-dropdown">
-                  <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                    <span class="dropdown-trigger-text placeholder">Select UTC window...</span>
-                    <span class="dropdown-arrow"></span>
-                  </button>
-                  <div class="dropdown-menu" role="listbox">
-                    <div class="dropdown-list"></div>
-                  </div>
-                </div>
-              </div>
-            </form>
+            </div>
           </section>
 
           <aside class="hud-card" aria-label="Championship Rewards">
@@ -1813,14 +1757,6 @@
         </main>
 
         <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
-
-        <div class="briefing-bar">
-          <div class="briefing-left">
-            <span class="briefing-badge">${escapeHtml(ev.briefingBadge)}</span>
-            <span class="briefing-text">${escapeHtml(ev.briefingText)}</span>
-          </div>
-          <button id="submitBtn" class="submit-btn" type="submit" form="entryForm">SUBMIT ENTRY &gt;&gt;&gt;</button>
-        </div>
 
         <section class="hud-card roster-section" aria-label="Live Registered Entries">
           <div class="hud-card-header roster-card-header">
@@ -1863,58 +1799,17 @@
       </div>
     `;
     renderHeaderAuthSlot();
+    ensureVaultModule().catch(() => {});
 
-    const regGoogleBar = document.getElementById('regGoogleBar');
-    function updateRegGoogleBar() {
-      if (!regGoogleBar) return;
+    function prefillNicknameFromSession() {
       const u = vaultState.user;
-      if (!u) {
-        regGoogleBar.innerHTML = `
-          <div class="reg-google-copy">
-            <span class="reg-google-title">OPTIONAL PILOT ACCOUNT LINK</span>
-            <span class="reg-google-sub">Submit freely as a guest, or link your registration with Google to display your Vault drops.</span>
-          </div>
-          <button type="button" id="btnRegGoogle" class="reg-google-btn">EFETUAR REGISTRO COM O GOOGLE</button>
-        `;
-        const gBtn = document.getElementById('btnRegGoogle');
-        if (gBtn) {
-          gBtn.addEventListener('click', () => {
-            openAuthModal(() => {
-              const nickEl = document.getElementById('fNickname');
-              if (nickEl && !nickEl.value.trim() && vaultState.user && !vaultState.user.needsNickname) {
-                nickEl.value = vaultState.user.nickname;
-              }
-            }, 'Sign in to optionally link this tournament entry to your Pilot Vault & Inventory.');
-            startGoogleSignInFlow();
-          });
-        }
-        return;
-      }
-
       const nickInput = document.getElementById('fNickname');
-      if (nickInput && !nickInput.value.trim() && !u.needsNickname) {
+      if (nickInput && !nickInput.value.trim() && u && !u.needsNickname) {
         nickInput.value = u.nickname;
       }
-      regGoogleBar.innerHTML = `
-        <div class="reg-google-copy">
-          <span class="reg-google-title">VAULT SESSION: ${escapeHtml(getDisplayNick(u))} (${escapeHtml((u.provider || 'VAULT').toUpperCase())})</span>
-          <label class="reg-link-toggle">
-            <input type="checkbox" id="fLinkAccount" checked>
-            <span>Link this tournament registration to my Vault account (optional)</span>
-          </label>
-        </div>
-        ${u.provider !== 'google' ? '<button type="button" id="btnRegGoogle" class="reg-google-btn">EFETUAR REGISTRO COM O GOOGLE</button>' : '<span class="elo-badge elo-street">GOOGLE LINK READY</span>'}
-      `;
-      const switchBtn = document.getElementById('btnRegGoogle');
-      if (switchBtn) {
-        switchBtn.addEventListener('click', () => {
-          openAuthModal(null, 'Connect your Google account for registration.');
-          startGoogleSignInFlow();
-        });
-      }
     }
-    updateRegGoogleBar();
-    onAuthChange(updateRegGoogleBar);
+    prefillNicknameFromSession();
+    onAuthChange(prefillNicknameFromSession);
 
     const state = { nationality: '', primaryCar: '', backupCar: '', bestUtc: '' };
     const countryOptions = (cfg.COUNTRIES || []).map(c => ({
@@ -2051,49 +1946,60 @@
       }
     }
 
-    document.getElementById('entryForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const nickname = document.getElementById('fNickname').value.trim();
-      const discord = document.getElementById('fDiscord').value.trim();
-      const nationality = state.nationality;
+    const regWizardCard = document.getElementById('regWizardCard');
+    const regStepBadge = document.getElementById('regStepBadge');
+    const regSlide1 = document.getElementById('regSlide1');
+    const regSlide2 = document.getElementById('regSlide2');
+    const regSlide1Banner = document.getElementById('regSlide1Banner');
+    let pendingEntry = null;
 
-      if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.bestUtc) {
-        setStatus('error', 'Please complete all 6 required fields before submitting.');
-        return;
-      }
+    function setSlide1Banner(type, msg) {
+      if (!regSlide1Banner) return;
+      regSlide1Banner.className = 'reg-inline-status' + (msg ? (' show ' + (type || 'info')) : '');
+      regSlide1Banner.textContent = msg || '';
+    }
 
+    function showRegStep(stepNum, dir) {
+      if (!regWizardCard || !regSlide1 || !regSlide2) return;
+      const isStep2 = stepNum === 2;
+      regWizardCard.classList.toggle('is-step-2', isStep2);
+      regSlide1.classList.remove('active', 'anim-next', 'anim-prev');
+      regSlide2.classList.remove('active', 'anim-next', 'anim-prev');
+      const target = isStep2 ? regSlide2 : regSlide1;
+      target.classList.add('active', dir === 'prev' ? 'anim-prev' : 'anim-next');
+      if (regStepBadge) regStepBadge.textContent = isStep2 ? 'STEP 2 / 2' : 'STEP 1 / 2';
+    }
+
+    async function finalizeEntrySubmission(entryObj, opts) {
+      const cfgOpts = opts || {};
+      const reportStatus = typeof cfgOpts.setStatus === 'function' ? cfgOpts.setStatus : setStatus;
       const apiUrl = getApiUrl();
       if (!apiUrl) {
-        setStatus('error', 'Google Drive endpoint not configured yet (APPS_SCRIPT_URL is empty in js/events.js).');
-        return;
+        reportStatus('error', 'Google Drive endpoint not configured yet (APPS_SCRIPT_URL is empty in js/events.js).');
+        return false;
       }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'SUBMITTING...';
-      setStatus('info', 'Saving entry to Google Drive...');
-
+      const tokenToSend = cfgOpts.linkAccount ? (cfgOpts.sessionToken || vaultState.sessionToken || '') : '';
+      const useAccount = Boolean(cfgOpts.linkAccount && tokenToSend);
       try {
-        const linkCheckbox = document.getElementById('fLinkAccount');
-        const linkAccount = Boolean(vaultState.sessionToken && linkCheckbox && linkCheckbox.checked);
         const res = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            event: eventKey,
-            nickname: nickname,
-            discord: discord,
-            nationality: nationality,
-            primaryCar: state.primaryCar,
-            backupCar: state.backupCar,
-            bestUtc: state.bestUtc,
-            sessionToken: linkAccount ? vaultState.sessionToken : '',
-            linkAccount: linkAccount
+            event: entryObj.event,
+            nickname: entryObj.nickname,
+            discord: entryObj.discord,
+            nationality: entryObj.nationality,
+            primaryCar: entryObj.primaryCar,
+            backupCar: entryObj.backupCar,
+            bestUtc: entryObj.bestUtc,
+            sessionToken: tokenToSend,
+            linkAccount: useAccount
           })
         });
         const data = await res.json();
         if (!data || !data.ok) {
-          setStatus('error', (data && data.error) || 'Submission rejected by Google Sheets.');
-          return;
+          reportStatus('error', (data && data.error) || 'Submission rejected by Google Sheets.');
+          return false;
         }
         renderRoster(data);
         document.getElementById('entryForm').reset();
@@ -2105,9 +2011,101 @@
         ddPrimary.reset('Select primary car...');
         ddBackup.reset('Select backup car...');
         ddUtc.reset('Select UTC window...');
+        pendingEntry = null;
+        setSlide1Banner('', '');
+        showRegStep(1, 'prev');
         setStatus('success', 'Entry confirmed and saved to Google Drive (' + ev.name + ' — Row ' + data.insertedRow + ').');
+        return true;
       } catch (err) {
-        setStatus('error', 'Network error while saving to Google Drive. Check the Apps Script Web App deployment.');
+        reportStatus('error', 'Network error while saving to Google Drive. Check the Apps Script Web App deployment.');
+        return false;
+      }
+    }
+
+    document.getElementById('entryForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const nickname = document.getElementById('fNickname').value.trim();
+      const discord = document.getElementById('fDiscord').value.trim();
+      const nationality = state.nationality;
+
+      if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.bestUtc) {
+        setSlide1Banner('error', 'Please complete all 6 required fields before submitting.');
+        setStatus('error', 'Please complete all 6 required fields before submitting.');
+        return;
+      }
+
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        setSlide1Banner('error', 'Google Drive endpoint not configured yet (APPS_SCRIPT_URL is empty in js/events.js).');
+        return;
+      }
+
+      const entryObj = {
+        event: eventKey,
+        nickname: nickname,
+        discord: discord,
+        nationality: nationality,
+        primaryCar: state.primaryCar,
+        backupCar: state.backupCar,
+        bestUtc: state.bestUtc
+      };
+
+      const isSignedPilot = Boolean(vaultState.user && vaultState.sessionToken && !vaultState.user.needsNickname);
+      if (isSignedPilot) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'SUBMITTING...';
+        setSlide1Banner('info', 'Saving entry to Google Drive...');
+        try {
+          await finalizeEntrySubmission(entryObj, {
+            linkAccount: true,
+            sessionToken: vaultState.sessionToken,
+            setStatus: (t, m) => { setSlide1Banner(t, m); setStatus(t, m); }
+          });
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'SUBMIT ENTRY >>>';
+        }
+        return;
+      }
+
+      pendingEntry = entryObj;
+      setSlide1Banner('', '');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'CARREGANDO...';
+      try {
+        await ensureVaultModule();
+        window.WotanVaultPages.renderRegAuthSlide(regSlide2, {
+          pendingEntry: pendingEntry,
+          onBack: () => {
+            setSlide1Banner('', '');
+            showRegStep(1, 'prev');
+          },
+          onFinalize: async ({ linkAccount, sessionToken, setStatus: s2SetStatus }) => {
+            if (!pendingEntry) return false;
+            return finalizeEntrySubmission(pendingEntry, {
+              linkAccount: linkAccount,
+              sessionToken: sessionToken,
+              setStatus: s2SetStatus
+            });
+          },
+          onOAuth: (provider, s2SetStatus) => {
+            const afterOAuth = async () => {
+              if (!pendingEntry) return;
+              s2SetStatus('info', 'Conta conectada! Salvando sua inscrição no campeonato...');
+              await finalizeEntrySubmission(pendingEntry, {
+                linkAccount: true,
+                sessionToken: vaultState.sessionToken,
+                setStatus: s2SetStatus
+              });
+            };
+            openAuthModal(afterOAuth, 'Conclua o login para vincular sua conta e concretizar sua inscrição.');
+            if (provider === 'google') startGoogleSignInFlow();
+            else startGitHubSignInFlow();
+          }
+        }, getVaultPageCtx());
+        showRegStep(2, 'next');
+      } catch (err) {
+        setSlide1Banner('error', 'Erro ao abrir opções de conta. Tente novamente.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'SUBMIT ENTRY >>>';
@@ -2168,141 +2166,7 @@
   }
 
   function renderInfamousBookPage(appEl, bookKey) {
-    const book = (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS[bookKey]) || (cfg.INFAMOUS_BOOKS && cfg.INFAMOUS_BOOKS.bayview);
-    if (!book) {
-      render404Page(appEl);
-      return;
-    }
-    const root = getRootPrefix();
-    const isHttp = window.location.protocol.startsWith('http');
-    const linkBase = isHttp ? '/' : root;
-
-    appEl.innerHTML = `
-      <div class="page-shell">
-        ${renderNav(book.navKey, root)}
-        <header class="hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}${book.headerArt}')"></div>
-          <div class="hero-inner">
-            <div class="hero-logo-wrap">
-              <img src="${root}${book.logo}" alt="${escapeHtml(book.title)} Logo">
-            </div>
-            <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(book.badge)}</span></div>
-              <h1 class="hero-title">${escapeHtml(book.title)}</h1>
-              <div class="hero-kicker">${escapeHtml(book.kicker)}</div>
-              <p class="hero-sub">${escapeHtml(book.description)}</p>
-            </div>
-          </div>
-        </header>
-
-        <div class="checkered-strip" aria-hidden="true"></div>
-
-        <section class="stats-strip" aria-label="Book Metrics">
-          <div class="stat-pill">
-            <span class="stat-label">CHAPTERS</span>
-            <span class="stat-val" id="bookStatChapters">--</span>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">LIVE LOGBOOK ENTRIES</span>
-            <span class="stat-val" id="bookStatLive">--</span>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">CUP STAKES</span>
-            <span class="stat-val">${escapeHtml(book.prizeSummary)}</span>
-          </div>
-        </section>
-
-        <section class="hud-card" aria-label="Book Search and Actions">
-          <div class="hud-card-header"><span class="hud-header-accent">CODEX //</span> ${escapeHtml(book.title)}</div>
-          <div class="hud-card-body">
-            <div class="book-toolbar">
-              <input id="bookSearchInput" class="pill-input book-search-input" type="search" placeholder="Search chapter title, driver nick, chassis, or record...">
-              <div class="standings-btn-group">
-                <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}${book.eventRoute}">REGISTER FOR ${escapeHtml(book.eventName)} &gt;&gt;&gt;</a>
-                <span id="bookAdminBtnWrap"></span>
-              </div>
-            </div>
-            <div id="bookChaptersGrid" class="book-chapters-grid">
-              <div class="roster-empty">Loading ${escapeHtml(book.title)} entries...</div>
-            </div>
-          </div>
-        </section>
-
-        ${renderCommunitySection('INFAMOUS BOOK WALL — ' + book.title)}
-        ${renderFooter(root)}
-      </div>
-    `;
-    renderHeaderAuthSlot();
-
-    const gridEl = document.getElementById('bookChaptersGrid');
-    const searchEl = document.getElementById('bookSearchInput');
-    const statChaptersEl = document.getElementById('bookStatChapters');
-    const statLiveEl = document.getElementById('bookStatLive');
-    const adminBtnWrap = document.getElementById('bookAdminBtnWrap');
-
-    function updateAdminShortcut() {
-      if (!adminBtnWrap || !document.body.contains(adminBtnWrap)) return;
-      if (isOwnerAdmin(vaultState.user)) {
-        adminBtnWrap.innerHTML = `<a class="admin-action-btn" href="${linkBase}admin/">EDIT IN ADMIN &gt;&gt;&gt;</a>`;
-      } else {
-        adminBtnWrap.innerHTML = '';
-      }
-    }
-    updateAdminShortcut();
-    onAuthChange(updateAdminShortcut);
-
-    let combinedChapters = [];
-    function renderChapters() {
-      if (!document.body.contains(gridEl)) return;
-      const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
-      const filtered = !q ? combinedChapters : combinedChapters.filter(ch => {
-        const blob = [ch.title, ch.driverNick, ch.vehicle, ch.recordStat, ch.story, ch.season].join(' ').toLowerCase();
-        return blob.indexOf(q) !== -1;
-      });
-      if (!filtered.length) {
-        gridEl.innerHTML = '<div class="roster-empty">No matching chapters found in this book.</div>';
-        return;
-      }
-      gridEl.innerHTML = filtered.map(ch => `
-        <article class="book-chapter-card ${ch.isLive ? 'is-live-entry' : ''}">
-          <div class="book-chapter-top">
-            <span class="book-chapter-num">${ch.isLive ? 'LIVE LOGBOOK' : 'CODEX'} // CH. ${Number(ch.chapterNum || 1)}</span>
-            <span class="book-chapter-season">${escapeHtml(ch.season || 'SEASON 2027')}</span>
-          </div>
-          <h2 class="book-chapter-title">${escapeHtml(ch.title)}</h2>
-          <div class="book-meta-pills">
-            ${ch.driverNick ? `<span class="book-meta-pill">${escapeHtml(ch.driverNick)}</span>` : ''}
-            ${ch.vehicle ? `<span class="book-meta-pill">${escapeHtml(ch.vehicle)}</span>` : ''}
-            ${ch.recordStat ? `<span class="book-meta-pill record">${escapeHtml(ch.recordStat)}</span>` : ''}
-          </div>
-          <p class="book-chapter-story">${escapeHtml(ch.story)}</p>
-        </article>
-      `).join('');
-    }
-
-    if (searchEl) searchEl.addEventListener('input', renderChapters);
-
-    (async () => {
-      const liveData = await fetchInfamousBook(book.key);
-      const liveEntries = (liveData && Array.isArray(liveData.entries))
-        ? liveData.entries.map(e => ({ ...e, isLive: true }))
-        : [];
-      const liveTitles = new Set(liveEntries.map(e => String(e.title || '').trim().toLowerCase()));
-      const fallback = (book.defaultChapters || [])
-        .filter(d => !liveTitles.has(String(d.title || '').trim().toLowerCase()))
-        .map(d => ({ ...d, isLive: false }));
-
-      combinedChapters = [...liveEntries, ...fallback].sort((a, b) => {
-        if (Boolean(a.isLive) !== Boolean(b.isLive)) return a.isLive ? -1 : 1;
-        return Number(a.chapterNum || 999) - Number(b.chapterNum || 999);
-      });
-
-      if (statChaptersEl && document.body.contains(statChaptersEl)) statChaptersEl.textContent = String(combinedChapters.length);
-      if (statLiveEl && document.body.contains(statLiveEl)) statLiveEl.textContent = String(liveEntries.length);
-      renderChapters();
-    })();
-
-    mountCommunityWidget(book.communityTarget);
+    mountVaultPage('renderInfamousBookPage', appEl, bookKey);
   }
 
   function renderStandingsPage(appEl) {
@@ -2661,59 +2525,50 @@
       getEloMeta: getEloMeta,
       renderEloBadge: renderEloBadge,
       renderItemTags: renderItemTags,
-      formatRelativeTime: formatRelativeTime
+      formatRelativeTime: formatRelativeTime,
+      getHomeHref: getHomeHref,
+      renderCommunitySection: renderCommunitySection,
+      mountCommunityWidget: mountCommunityWidget
     };
   }
 
-  function mountVaultPage(fnName, appEl) {
+  let vaultScriptPromise = null;
+  function ensureVaultModule() {
+    if (window.WotanVaultPages && typeof window.WotanVaultPages.renderRegAuthSlide === 'function') {
+      return Promise.resolve(window.WotanVaultPages);
+    }
+    if (vaultScriptPromise) return vaultScriptPromise;
+    vaultScriptPromise = new Promise((resolve, reject) => {
+      const root = getRootPrefix();
+      const s = document.createElement('script');
+      s.src = root + 'js/app_vault.js?v=20261206q';
+      s.onload = () => resolve(window.WotanVaultPages);
+      s.onerror = () => {
+        vaultScriptPromise = null;
+        reject(new Error('Failed to load Pilot Vault module.'));
+      };
+      document.head.appendChild(s);
+    });
+    return vaultScriptPromise;
+  }
+
+  function mountVaultPage(fnName, appEl, extraArg) {
     const invoke = () => {
       if (window.WotanVaultPages && typeof window.WotanVaultPages[fnName] === 'function') {
-        window.WotanVaultPages[fnName](appEl, getVaultPageCtx());
+        window.WotanVaultPages[fnName](appEl, getVaultPageCtx(), extraArg);
         return true;
       }
       return false;
     };
     if (invoke()) return;
-    const root = getRootPrefix();
-    const s = document.createElement('script');
-    s.src = root + 'js/app_vault.js?v=20261206p';
-    s.onload = invoke;
-    s.onerror = () => {
+    ensureVaultModule().then(invoke).catch(() => {
+      const root = getRootPrefix();
       appEl.innerHTML = `<div class="page-shell">${renderNav('', root)}<div class="status-banner show error">Failed to load Pilot Vault module.</div>${renderFooter(root)}</div>`;
-    };
-    document.head.appendChild(s);
+    });
   }
 
   function render404Page(appEl) {
-    const root = getRootPrefix();
-    appEl.innerHTML = `
-      <div class="page-shell">
-        ${renderNav('', root)}
-        <section class="hud-card error-404-card" aria-label="Error 404">
-          <div class="hud-card-header"><span class="hud-header-accent">404 //</span> CHIMERA GLITCH — ROUTE NOT FOUND</div>
-          <div class="hud-card-body error-404-grid">
-            <div class="error-404-art-wrap">
-              <img src="${root}assets/art_404.jpg" alt="404 Glitched Car Motorcycle Bicycle Metamorphosis">
-              <div class="error-404-scanbadge">ERR_404 // SPEC MISMATCH</div>
-            </div>
-            <div class="error-404-copy">
-              <div class="error-404-code">404 <span class="accent">// GLITCH</span></div>
-              <h1 class="error-404-heading">CAR FRONT. MOTO CORE. BICYCLE REAR.</h1>
-              <p class="error-404-desc">Looks like our underground garage compiled a Silvia S15 nose onto a sportbike engine and a fixie pedal rear wheel. Whatever URL you requested rolled off the highway.</p>
-              <div class="error-404-meta">DETECTED CHASSIS: SILVIA + SUPERBIKE + PEDAL // CODE 404</div>
-              <div class="error-404-actions">
-                <a class="portal-card-btn" href="${getHomeHref(root)}">BACK TO PORTAL &gt;&gt;&gt;</a>
-                <a class="social-btn-secondary" href="${root}register/race/bayview/">BAYVIEW REGISTER</a>
-                <a class="social-btn-secondary" href="${root}register/race/rockport/">ROCKPORT REGISTER</a>
-                <a class="social-btn-secondary" href="${root}register/race/khandestine/">KHANDESTINE LEAGUE</a>
-                <a class="social-btn-secondary" href="${root}live/">BVTV / LIVE</a>
-              </div>
-            </div>
-          </div>
-        </section>
-        ${renderFooter(root)}
-      </div>
-    `;
+    mountVaultPage('render404Page', appEl);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
