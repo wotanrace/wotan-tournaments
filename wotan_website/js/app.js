@@ -723,33 +723,16 @@
     const linkBase = isHttp ? '/' : root;
     const homeHref = getHomeHref(root);
     const effectiveKey = activeKey === 'standings' || activeKey === 'past-winners-khandestine' ? 'league2027' : activeKey;
-    const isCupActive = ['bayview', 'mw', 'past-winners-bayview', 'past-winners-rockport', 'infamous-bayview', 'infamous-rockport'].includes(effectiveKey);
-    const activeCupSubKey = (effectiveKey === 'bayview' || effectiveKey === 'past-winners-bayview' || effectiveKey === 'infamous-bayview')
-      ? 'bayview'
-      : (effectiveKey === 'mw' || effectiveKey === 'past-winners-rockport' || effectiveKey === 'infamous-rockport')
-        ? 'mw'
-        : '';
     const renderItemHtml = i => `
       <a class="nav-pill ${i.live ? 'live-pill' : ''} ${effectiveKey === i.key ? 'active' : ''}" href="${i.href}">
         ${i.live ? '<span class="live-indicator"></span>' : ''}${i.label}
       </a>
     `;
-    const goatCupDropdownHtml = `
-      <div class="nav-cup-dropdown">
-        <button type="button" id="navGoatCupBtn" class="nav-pill nav-cup-btn ${isCupActive ? 'active' : ''}" aria-haspopup="true" aria-expanded="false">
-          <span>GOAT CUP</span>
-          <span class="nav-cup-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="nav-cup-menu" role="menu" aria-label="GOAT CUP">
-          <a class="nav-cup-option ${activeCupSubKey === 'mw' ? 'active' : ''}" href="${linkBase}register/race/rockport/" role="menuitem">
-            <span class="nav-cup-opt-title">ROCKPORT</span>
-          </a>
-          <a class="nav-cup-option ${activeCupSubKey === 'bayview' ? 'active' : ''}" href="${linkBase}register/race/bayview/" role="menuitem">
-            <span class="nav-cup-opt-title">BAYVIEW</span>
-          </a>
-        </div>
-      </div>
-    `;
+    const goatCupLinkHtml = renderItemHtml({
+      key: 'goat-cup',
+      label: 'GOAT CUP',
+      href: linkBase + 'goat_cup/'
+    });
     const itemsAfterCup = [
       { key: 'league2027', label: 'KHANDESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
       { key: 'dvds', label: 'DVD', href: linkBase + 'dvds/' },
@@ -766,7 +749,7 @@
         <div class="nav-links" id="navMobileMenu">
           <button type="button" id="navMobileClose" class="nav-mobile-close" aria-label="Close menu">×</button>
           ${renderItemHtml({ key: 'home', label: 'PORTAL', href: homeHref })}
-          ${goatCupDropdownHtml}
+          ${goatCupLinkHtml}
           ${itemsAfterCup.map(renderItemHtml).join('')}
         </div>
         <div id="navAuthSlot" class="nav-auth-slot"></div>
@@ -2703,7 +2686,7 @@
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261207c';
+      s.src = root + 'js/app_vault.js?v=20261207m';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
@@ -2754,6 +2737,7 @@
     if (!appEl) return;
     const pageType = document.body.dataset.page || 'event';
     if (pageType === 'home') renderHome(appEl);
+    else if (pageType === 'goat-cup') mountVaultPage('renderGoatCupPage', appEl);
     else if (pageType === 'past-winners-bayview' || pageType === 'infamous-bayview') renderPastWinnersPage(appEl, 'bayview');
     else if (pageType === 'past-winners-rockport' || pageType === 'infamous-rockport') renderPastWinnersPage(appEl, 'rockport');
     else if (pageType === 'past-winners-khandestine') renderPastWinnersPage(appEl, 'khandestine');
