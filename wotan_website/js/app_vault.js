@@ -1784,7 +1784,7 @@
                 <img src="${root}assets/logo_league2027.jpg" alt="BVTV Live">
               </div>
               <div class="hero-copy">
-                <div class="hero-badge"><span class="dot"></span><span>BROADCAST SIGNAL // TWITCH @wotan_race</span></div>
+                <div class="hero-badge"><span class="dot"></span><span>BAYVIEW TELEVISION // TWITCH @wotan_race</span></div>
                 <div class="hero-bvtv-stack hero-bvtv-stack-justified">
                   <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
                   <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE BROADCAST SIGNAL">
@@ -1801,7 +1801,7 @@
           </header>
           <div class="checkered-strip" aria-hidden="true"></div>
           <section class="hud-card">
-            <div class="hud-card-header">BROADCAST SIGNAL FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
+            <div class="hud-card-header">BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</div>
             <div class="hud-card-body">
 <div id="bvtvGrid" class="bvtv-grid">
                 <div class="bvtv-player-frame">
