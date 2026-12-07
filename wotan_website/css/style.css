@@ -4346,3 +4346,18 @@ input {
 .media-carousel-track::-webkit-scrollbar { display:none; }
 .media-carousel-track .media-card { flex:0 0 calc((100% - 32px) / 3); min-width:0; scroll-snap-align:start; }
 .media-carousel-arrow { width:42px; height:48px; border:1px solid var(--red); border-radius:10px; background:var(--bg-panel); color:var(--white); font-size:2rem; cursor:pointer; }
+
+@media (max-width: 640px) {
+  .nav-brand { order:0 !important; }
+  .nav-mobile-toggle { order:1 !important; }
+  .footer-socials { gap:3px; }
+  .footer-social-link { gap:2px; padding:5px 0; overflow:hidden; }
+  .footer-social-link svg { width:10px; height:10px; flex-basis:10px; }
+  .footer-social-link span { font-size:7px !important; line-height:1; }
+  .media-carousel-track .media-card,
+  .mag-gallery-track .mag-card-live { flex-basis:100% !important; width:100% !important; }
+}
+@media (min-width: 641px) {
+  .media-carousel-track .media-card,
+  .mag-gallery-track .mag-card-live { flex-basis:calc((100% - 32px) / 3) !important; }
+}
