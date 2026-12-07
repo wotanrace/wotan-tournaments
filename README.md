@@ -19,7 +19,7 @@
       <br /><br />
       <strong>GOAT CUP - BAYVIEW</strong><br />
       <sub>SEASON 2026 • ELIMINATION</sub><br /><br />
-      <code>250,000 COIN</code> + <code>#GOAT TAG</code><br />
+      <code>250,000 COIN</code> + <code>#GOAT TAG</code>
       <sub>1x DVD • 1x Magazine</sub><br /><br />
       <a href="https://www.wotanrace.org/register/race/bayview/">
         <img src="https://img.shields.io/badge/OPEN_REGISTRATION_%3E%3E%3E-E10600?style=for-the-badge" alt="Register Bayview" />
@@ -32,7 +32,7 @@
       <br /><br />
       <strong>GOAT CUP - ROCKPORT</strong><br />
       <sub>SEASON 2026 • ELIMINATION</sub><br /><br />
-      <code>250,000 COIN</code> + <code>#GOAT tag</code><br />
+      <code>250,000 COIN</code> + <code>#GOAT tag</code>
       <sub>1x DVD + 1x Magazine </sub><br /><br />
       <a href="https://www.wotanrace.org/register/race/rockport/">
         <img src="https://img.shields.io/badge/OPEN_REGISTRATION_%3E%3E%3E-E10600?style=for-the-badge" alt="Register Rockport" />
@@ -45,7 +45,7 @@
       <br /><br />
       <strong>KHANDESTINE LEAGUE</strong><br />
       <sub>2027 SEASON • POINTS</sub><br /><br />
-      <code>$100 USD CASH</code> + <code>#KHAN tag</code><br />
+      <code>$100 USD CASH</code> + <code>#KHAN tag</code>
       <sub>2027 1x DVD + 1x Magazine </sub><br /><br />
       <a href="https://www.wotanrace.org/register/race/khandestine/">
         <img src="https://img.shields.io/badge/OPEN_REGISTRATION_%3E%3E%3E-16a34a?style=for-the-badge" alt="Register Khandestine League" />
