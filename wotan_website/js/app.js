@@ -201,11 +201,19 @@
     if (!slot) return;
     const root = getRootPrefix();
     const user = vaultState.user;
+    const closeMobileMenu = () => {
+      document.body.classList.remove('mobile-nav-open');
+      const toggle = document.getElementById('navMobileToggle');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    };
     if (!user) {
       slot.innerHTML = `<button type="button" id="navLoginBtn" class="nav-login-btn">LOGIN</button>`;
       const loginBtn = document.getElementById('navLoginBtn');
       if (loginBtn) {
-        loginBtn.addEventListener('click', () => openAuthModal(null, 'Sign in with Google Drive or GitHub to unlock your Pilot Vault, comments, likes, and Ghost Shop.'));
+        loginBtn.addEventListener('click', () => {
+          closeMobileMenu();
+          openAuthModal(null, 'Sign in with Google Drive or GitHub to unlock your Pilot Vault, comments, likes, and Ghost Shop.');
+        });
       }
       return;
     }
@@ -229,6 +237,7 @@
     const outBtn = document.getElementById('navLogoutBtn');
     if (outBtn) {
       outBtn.addEventListener('click', () => {
+        closeMobileMenu();
         clearSession();
       });
     }
@@ -1688,9 +1697,11 @@
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
     const initialSeason = getClientCurrentSeason(ev);
-    const standingsButtonHtml = `
+    const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
+    const lastWinnersSlug = eventKey === 'bayview' ? 'bayview' : (eventKey === 'mw' || eventKey === 'rockport' ? 'rockport' : 'khandestine');
+    const resultsButtonHtml = `
       <div class="card-action-row">
-        <a class="submit-btn reg-submit-inside card-action-link" href="${linkBase}standings/">STANDINGS &gt;&gt;&gt;</a>
+        <a class="submit-btn reg-submit-inside card-action-link" href="${linkBase}${isLeagueEvent ? 'standings/' : 'past-winners/' + lastWinnersSlug + '/'}">${isLeagueEvent ? 'STANDINGS' : 'LAST WINNERS'} &gt;&gt;&gt;</a>
       </div>
     `;
 
@@ -1843,7 +1854,7 @@
                   </div>
                 `).join('')}
               </div>
-              ${standingsButtonHtml}
+              ${resultsButtonHtml}
             </div>
           </aside>
         </main>
