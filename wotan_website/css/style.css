@@ -4657,3 +4657,30 @@ input {
     row-gap: 4px;
   }
 }
+
+
+.bvtv-header-actions {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.bvtv-header-actions .submit-btn {
+  padding: 9px 16px;
+  font-size: 0.74rem;
+}
+
+@media (max-width: 760px) {
+  .bvtv-header-actions {
+    position: relative;
+    inset: auto;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding: 0 14px 12px;
+  }
+}
