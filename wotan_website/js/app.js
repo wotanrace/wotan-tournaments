@@ -119,9 +119,21 @@
     return `<span class="elo-badge ${getEloClass(r)}">${escapeHtml(r + ptsText)}</span>`;
   }
 
-  function renderItemTags(tags) {
-    if (!Array.isArray(tags) || !tags.length) return '';
-    return tags.map(t => `<span class="item-mini-tag">${escapeHtml(t)}</span>`).join('');
+  function renderItemTags() {
+    return '';
+  }
+
+  function extractYouTubeId(rawUrl) {
+    const s = String(rawUrl || '').trim();
+    if (!s) return '';
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+    return m ? m[1] : '';
+  }
+
+  function buildYouTubeEmbedUrl(rawUrl) {
+    const id = extractYouTubeId(rawUrl);
+    return id ? ('https://www.youtube.com/embed/' + encodeURIComponent(id) + '?rel=0') : '';
   }
 
   async function apiPostAction(payload) {
@@ -674,11 +686,11 @@
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
     const homeHref = getHomeHref(root);
-    const effectiveKey = activeKey === 'standings' ? 'league2027' : activeKey;
-    const isCupActive = ['bayview', 'mw', 'infamous-bayview', 'infamous-rockport'].includes(effectiveKey);
-    const activeCupSubKey = (effectiveKey === 'bayview' || effectiveKey === 'infamous-bayview')
+    const effectiveKey = activeKey === 'standings' || activeKey === 'past-winners-khandestine' ? 'league2027' : activeKey;
+    const isCupActive = ['bayview', 'mw', 'past-winners-bayview', 'past-winners-rockport', 'infamous-bayview', 'infamous-rockport'].includes(effectiveKey);
+    const activeCupSubKey = (effectiveKey === 'bayview' || effectiveKey === 'past-winners-bayview' || effectiveKey === 'infamous-bayview')
       ? 'bayview'
-      : (effectiveKey === 'mw' || effectiveKey === 'infamous-rockport')
+      : (effectiveKey === 'mw' || effectiveKey === 'past-winners-rockport' || effectiveKey === 'infamous-rockport')
         ? 'mw'
         : '';
     const renderItemHtml = i => `
@@ -809,7 +821,6 @@
                 <span class="comment-author-name">${escapeHtml(c.nickname)}</span>
                 ${renderEloBadge(c.eloRank || 'ROOKIE', c.eloPoints)}
                 <span class="comment-provider-tag">${escapeHtml(c.provider || 'VAULT')}</span>
-                ${renderItemTags(c.itemTags)}
               </div>
               <span class="comment-time">${escapeHtml(formatRelativeTime(c.createdAt))}</span>
             </div>
@@ -1140,17 +1151,26 @@
     const existing = document.getElementById('wotanEditionModal');
     if (existing) existing.remove();
     const editionLabel = opts.kindLabel + ' ' + item.edition;
+    const embedUrl = buildYouTubeEmbedUrl(item.youtubeUrl || '');
+    const mediaHtml = embedUrl
+      ? `
+        <div class="dvd-video-wrap">
+          <iframe class="dvd-embed-iframe" src="${escapeHtml(embedUrl)}" title="${escapeHtml(item.title || editionLabel)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        ${item.youtubeUrl ? `<div class="dvd-video-foot"><a class="nav-pill" href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer">OPEN ON YOUTUBE &gt;&gt;&gt;</a></div>` : ''}
+      `
+      : `<img src="${root}${item.cover}" alt="${escapeHtml(item.alt || editionLabel)}">`;
     const html = `
       <div id="wotanEditionModal" class="wotan-modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="editionModalTitle">
-        <div class="wotan-modal wotan-edition-modal">
+        <div class="wotan-modal wotan-edition-modal ${embedUrl ? 'has-video' : ''}">
           <div class="wotan-modal-head">
-            <span id="editionModalTitle">// ${escapeHtml(editionLabel)} — ${escapeHtml(item.status || 'COMING SOON')}</span>
-            <button type="button" id="editionModalClose" class="wotan-modal-close" aria-label="Close">✕</button>
+            <span id="editionModalTitle">// ${escapeHtml(item.title || editionLabel)} — ${escapeHtml(item.status || 'WATCH NOW')}</span>
+            <button type="button" id="editionModalClose" class="wotan-modal-close" aria-label="Close">CLOSE ✕</button>
           </div>
           <div class="edition-modal-scroll">
-            <div class="edition-modal-grid">
-              <div class="edition-modal-cover">
-                <img src="${root}${item.cover}" alt="${escapeHtml(item.alt || editionLabel)}">
+            <div class="edition-modal-grid ${embedUrl ? 'has-video' : ''}">
+              <div class="edition-modal-cover ${embedUrl ? 'is-video' : ''}">
+                ${mediaHtml}
               </div>
               <div class="edition-modal-side">
                 ${renderCommunitySection(editionLabel + ' // LIKES & COMMENTS')}
@@ -1248,23 +1268,52 @@
     }
 
     const itemsById = {};
-    (opts.items || []).forEach(it => { itemsById[it.id] = it; });
+    (opts.items || []).forEach(it => { itemsById[it.id] = { ...it }; });
 
-    document.querySelectorAll('.media-card[data-edition-id]').forEach(cardEl => {
-      const openFn = () => {
-        const item = itemsById[cardEl.dataset.editionId];
-        if (item) openMediaEditionModal(item, opts, root, applyCardStats);
-      };
-      cardEl.addEventListener('click', openFn);
-      cardEl.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openFn();
-        }
+    function bindMediaCardClicks() {
+      document.querySelectorAll('.media-card[data-edition-id]').forEach(cardEl => {
+        const openFn = () => {
+          const item = itemsById[cardEl.dataset.editionId];
+          if (item) openMediaEditionModal(item, opts, root, applyCardStats);
+        };
+        cardEl.addEventListener('click', openFn);
+        cardEl.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openFn();
+          }
+        });
       });
-    });
+    }
+    bindMediaCardClicks();
 
     const apiUrl = getApiUrl();
+    if (opts.navKey === 'dvds' && apiUrl) {
+      fetch(apiUrl + '?action=dvdsConfig')
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.ok && Array.isArray(data.dvds)) {
+            data.dvds.forEach(remote => {
+              if (!remote || !remote.id) return;
+              const existingItem = itemsById[remote.id];
+              if (existingItem) {
+                if (remote.youtubeUrl) existingItem.youtubeUrl = remote.youtubeUrl;
+                if (remote.status) existingItem.status = remote.status;
+                if (remote.title) existingItem.title = remote.title;
+                const cardEl = document.querySelector('.media-card[data-edition-id="' + remote.id + '"]');
+                if (cardEl) {
+                  const stamp = cardEl.querySelector('.media-coming-stamp');
+                  const pill = cardEl.querySelector('.media-coming-pill');
+                  if (stamp && remote.status) stamp.textContent = remote.status;
+                  if (pill && remote.status) pill.textContent = remote.status;
+                }
+              }
+            });
+          }
+        })
+        .catch(() => {});
+    }
+
     const targetList = (opts.items || []).map(i => i.id).filter(Boolean);
     if (apiUrl && targetList.length) {
       fetch(apiUrl + '?action=communityStats&targets=' + encodeURIComponent(targetList.join(',')))
@@ -1285,7 +1334,7 @@
     } catch (e) {}
   }
 
-  function renderDvdsPage(appEl) {
+    function renderDvdsPage(appEl) {
     renderMediaShowcasePage(appEl, {
       navKey: 'dvds',
       kindLabel: 'VOLUME',
@@ -1295,8 +1344,20 @@
       logoAlt: 'Wotan Race DVDs',
       badge: 'CHAMPIONSHIP COLLECTION // @wotan_race',
       titleHtml: 'DVD <span class="accent">COVERS</span>',
-      subtitle: 'Official championship DVD cover editions awarded to elimination cup winners.'
+      subtitle: 'Official championship DVD video editions.'
     });
+  }
+
+  async function fetchDvdsConfig() {
+    const apiUrl = getApiUrl();
+    const fallback = (cfg.DVDS || []).slice(0, 3);
+    if (!apiUrl) return { ok: true, dvds: fallback };
+    try {
+      const res = await fetch(apiUrl + '?action=dvdsConfig');
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.dvds) && data.dvds.length) return data;
+    } catch (e) {}
+    return { ok: true, dvds: fallback };
   }
 
   function renderMagazinesPage(appEl) {
@@ -1306,7 +1367,7 @@
       const lnk = document.createElement('link');
       lnk.id = cssId;
       lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261207a';
+      lnk.href = root + 'css/magazines_studio.css?v=20261207c';
       document.head.appendChild(lnk);
     }
     const invoke = () => {
@@ -1318,7 +1379,7 @@
     };
     if (invoke()) return;
     const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261207a';
+    s.src = root + 'js/magazines_studio.js?v=20261207c';
     s.onload = invoke;
     s.onerror = () => {
       appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
@@ -1608,32 +1669,46 @@
     const initialSeason = getClientCurrentSeason(ev);
     const cupSubpageMap = {
       bayview: {
-        kicker: 'ARCHIVE',
-        title: 'THE INFAMOUS BOOK OF BAYVIEW',
-        sub: 'Past winners, stories and race records.',
-        cta: 'OPEN BAYVIEW BOOK >>>',
-        href: linkBase + 'infamous-bayview/',
+        kicker: 'HISTORY',
+        title: 'PAST WINNERS // BAYVIEW',
+        sub: 'See the winner of each season.',
+        cta: 'PAST WINNERS >>>',
+        href: linkBase + 'past-winners/bayview/',
         cash: false
       },
       mw: {
-        kicker: 'ARCHIVE',
-        title: 'THE INFAMOUS BOOK OF ROCKPORT',
-        sub: 'Past winners, stories and race records.',
-        cta: 'OPEN ROCKPORT BOOK >>>',
-        href: linkBase + 'infamous-rockport/',
+        kicker: 'HISTORY',
+        title: 'PAST WINNERS // ROCKPORT',
+        sub: 'See the winner of each season.',
+        cta: 'PAST WINNERS >>>',
+        href: linkBase + 'past-winners/rockport/',
         cash: false
       },
       league2027: {
-        kicker: 'STANDINGS',
-        title: 'KHANDESTINE LEAGUE STANDINGS',
-        sub: 'Points table, schedule and racers.',
-        cta: 'OPEN LEAGUE STANDINGS >>>',
-        href: linkBase + 'standings/',
+        kicker: 'HISTORY & TABLE',
+        title: 'PAST WINNERS // KHANDESTINE',
+        sub: 'See the winner of each season and league points.',
+        cta: 'PAST WINNERS >>>',
+        href: linkBase + 'past-winners/khandestine/',
+        secondaryCta: 'STANDINGS >>>',
+        secondaryHref: linkBase + 'standings/',
         cash: true
       }
     };
     const cupSub = cupSubpageMap[eventKey] || null;
-    const cupSubHtml = cupSub ? `
+    const cupSubHtml = cupSub ? (cupSub.secondaryHref ? `
+      <div class="cup-subpage-bar cup-subpage-bottom ${cupSub.cash ? 'is-cash' : ''}">
+        <div class="cup-subpage-copy">
+          <span class="codex-tile-kicker">${cupSub.kicker}</span>
+          <strong class="cup-subpage-title">${cupSub.title}</strong>
+          <span class="cup-subpage-sub">${cupSub.sub}</span>
+        </div>
+        <div class="cup-subpage-actions">
+          <a class="cup-subpage-cta" href="${cupSub.href}">${cupSub.cta}</a>
+          <a class="cup-subpage-cta secondary" href="${cupSub.secondaryHref}">${cupSub.secondaryCta}</a>
+        </div>
+      </div>
+    ` : `
       <a class="cup-subpage-bar cup-subpage-bottom ${cupSub.cash ? 'is-cash' : ''}" href="${cupSub.href}">
         <div class="cup-subpage-copy">
           <span class="codex-tile-kicker">${cupSub.kicker}</span>
@@ -1642,7 +1717,7 @@
         </div>
         <span class="cup-subpage-cta">${cupSub.cta}</span>
       </a>
-    ` : '';
+    `) : '';
 
     appEl.innerHTML = `
       <div class="page-shell">
@@ -1657,6 +1732,7 @@
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(ev.seasonBadge)} • SEASON ${initialSeason}</span></div>
               <h1 class="hero-title">${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
+              ${ev.heroKicker ? `<div class="hero-kicker">${escapeHtml(ev.heroKicker)}</div>` : ''}
               <p id="regHeroSeasonSub" class="hero-sub">Registration &amp; Historic - Season ${initialSeason}</p>
             </div>
           </div>
@@ -1684,14 +1760,14 @@
               </div>
               <div class="rules-preview-box">
                 <p class="rules-preview-text">${escapeHtml(ev.rulesPreview || ev.trackNote || '')}</p>
-                <button type="button" id="openRulesModalBtn" class="rules-open-btn">READ FULL RULES &gt;&gt;&gt;</button>
+                <button type="button" id="openRulesModalBtn" class="rules-open-btn">READ RULES &gt;&gt;&gt;</button>
               </div>
             </div>
           </section>
 
-          <section id="regWizardCard" class="hud-card reg-wizard-card" aria-label="Racer Registration Form">
+          <section id="regWizardCard" class="hud-card reg-wizard-card" aria-label="Registration Form">
             <div class="hud-card-header reg-card-header">
-              <span><span class="hud-header-accent">02 //</span> RACER REGISTRATION</span>
+              <span><span class="hud-header-accent">02 //</span> REGISTRATION</span>
               <span id="regStepBadge" class="reg-step-badge">STEP 1 / 2</span>
             </div>
             <div class="hud-card-body reg-card-body">
@@ -1709,10 +1785,10 @@
                     </div>
 
                     <div class="form-row">
-                      <div class="field-label-pill">${ICONS.nationality}<span class="field-num">3</span><span class="field-name">NATIONALITY</span></div>
+                      <div class="field-label-pill">${ICONS.nationality}<span class="field-num">3</span><span class="field-name">COUNTRY</span></div>
                       <div id="ddNationality" class="custom-dropdown">
                         <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                          <span class="dropdown-trigger-text placeholder">Select nationality...</span>
+                          <span class="dropdown-trigger-text placeholder">Select country...</span>
                           <span class="dropdown-arrow"></span>
                         </button>
                         <div class="dropdown-menu" role="listbox">
@@ -1786,18 +1862,12 @@
               </div>
               <div class="rewards-chips">
                 ${ev.rewardsList.map(r => `
-                  <div class="reward-chip">
-                    <div class="reward-chip-title ${r.accent}">${escapeHtml(r.title)}</div>
-                    <div class="reward-chip-sub">${escapeHtml(r.sub)}</div>
+                  <div class="reward-chip is-reward">
+                    <div class="reward-chip-kicker">${escapeHtml(r.kicker || 'WINNER OF')}</div>
+                    <div class="reward-chip-val ${r.accent === 'cash' ? 'cash' : ''}">${escapeHtml(r.value || r.title || '')}</div>
                   </div>
                 `).join('')}
               </div>
-              ${ev.rewardsNote ? `
-                <div class="rewards-note" title="${escapeHtml(ev.rewardsNote)}">
-                  <span class="rewards-note-q" aria-label="Prize details">?</span>
-                  <span class="rewards-note-text">* ${escapeHtml(ev.rewardsNote)} *</span>
-                </div>
-              ` : ''}
             </div>
           </aside>
         </main>
@@ -1816,7 +1886,7 @@
                 <span id="statDrivers" class="stat-value">0</span>
               </div>
               <div class="roster-header-stat">
-                <span class="stat-label">NATIONALITIES</span>
+                <span class="stat-label">COUNTRIES</span>
                 <span id="statNationalities" class="stat-value">0</span>
               </div>
             </div>
@@ -1829,7 +1899,7 @@
                     <th>NICKNAME</th>
                     <th>DISCORD</th>
                     <th class="flag-col">FLAG</th>
-                    <th>NATIONALITY</th>
+                    <th>COUNTRY</th>
                     <th>PRIMARY CAR</th>
                     <th>BACKUP CAR</th>
                     <th>BEST UTC</th>
@@ -1980,7 +2050,6 @@
             <div class="roster-nick-wrap">
               ${badgeFor(item, idx)}
               <strong>${escapeHtml(item.nickname)}</strong>
-              ${renderItemTags(item.itemTags)}
             </div>
           </td>
           <td>${escapeHtml(item.discord)}</td>
@@ -1995,7 +2064,7 @@
       rosterMobile.innerHTML = entries.map((item, idx) => `
         <div class="roster-mobile-card">
           <div class="roster-mobile-head">
-            <span class="roster-nick-wrap">${badgeFor(item, idx)}<span>${escapeHtml(item.nickname)}</span>${renderItemTags(item.itemTags)}</span>
+            <span class="roster-nick-wrap">${badgeFor(item, idx)}<span>${escapeHtml(item.nickname)}</span></span>
             <span class="roster-mobile-nat">${renderFlagDot(item.nationality)}<span>${escapeHtml(item.nationality)}</span></span>
           </div>
           <div class="roster-mobile-grid">
@@ -2095,7 +2164,7 @@
         state.primaryCar = '';
         state.backupCar = '';
         state.bestUtc = '';
-        ddNationality.reset('Select nationality...');
+        ddNationality.reset('Select country...');
         ddPrimary.reset('Select primary car...');
         ddBackup.reset('Select backup car...');
         ddUtc.reset('Select UTC...');
@@ -2254,8 +2323,12 @@
     }
   }
 
+  function renderPastWinnersPage(appEl, compKey) {
+    mountVaultPage('renderPastWinnersPage', appEl, compKey);
+  }
+
   function renderInfamousBookPage(appEl, bookKey) {
-    mountVaultPage('renderInfamousBookPage', appEl, bookKey);
+    renderPastWinnersPage(appEl, bookKey);
   }
 
   function renderStandingsPage(appEl) {
@@ -2606,7 +2679,9 @@
       apiPostAction: apiPostAction,
       fetchLeagueData: fetchLeagueData,
       fetchInfamousBook: fetchInfamousBook,
+      fetchDvdsConfig: fetchDvdsConfig,
       fetchEventRosterList: fetchEventRosterList,
+      extractYouTubeId: extractYouTubeId,
       isOwnerAdmin: isOwnerAdmin,
       getDisplayNick: getDisplayNick,
       saveStoredSession: saveStoredSession,
@@ -2630,7 +2705,7 @@
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261207a';
+      s.src = root + 'js/app_vault.js?v=20261207c';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
@@ -2681,8 +2756,9 @@
     if (!appEl) return;
     const pageType = document.body.dataset.page || 'event';
     if (pageType === 'home') renderHome(appEl);
-    else if (pageType === 'infamous-bayview') renderInfamousBookPage(appEl, 'bayview');
-    else if (pageType === 'infamous-rockport') renderInfamousBookPage(appEl, 'rockport');
+    else if (pageType === 'past-winners-bayview' || pageType === 'infamous-bayview') renderPastWinnersPage(appEl, 'bayview');
+    else if (pageType === 'past-winners-rockport' || pageType === 'infamous-rockport') renderPastWinnersPage(appEl, 'rockport');
+    else if (pageType === 'past-winners-khandestine') renderPastWinnersPage(appEl, 'khandestine');
     else if (pageType === 'standings') renderStandingsPage(appEl);
     else if (pageType === 'admin') mountVaultPage('renderAdminPage', appEl);
     else if (pageType === 'dvds') renderDvdsPage(appEl);
