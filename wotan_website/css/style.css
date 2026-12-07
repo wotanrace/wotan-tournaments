@@ -1601,6 +1601,9 @@ input {
 }
 
 .rules-open-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   align-self: flex-start;
   padding: 7px 14px;
   border-radius: 999px;
@@ -1613,6 +1616,10 @@ input {
   letter-spacing: 0.08em;
   cursor: pointer;
   transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.standings-open-btn {
+  margin-top: auto;
 }
 
 .rules-open-btn:hover {
