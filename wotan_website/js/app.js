@@ -1667,57 +1667,11 @@
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
     const initialSeason = getClientCurrentSeason(ev);
-    const cupSubpageMap = {
-      bayview: {
-        kicker: 'HISTORY',
-        title: 'PAST WINNERS // BAYVIEW',
-        sub: 'See the winner of each season.',
-        cta: 'PAST WINNERS >>>',
-        href: linkBase + 'past-winners/bayview/',
-        cash: false
-      },
-      mw: {
-        kicker: 'HISTORY',
-        title: 'PAST WINNERS // ROCKPORT',
-        sub: 'See the winner of each season.',
-        cta: 'PAST WINNERS >>>',
-        href: linkBase + 'past-winners/rockport/',
-        cash: false
-      },
-      league2027: {
-        kicker: 'HISTORY & TABLE',
-        title: 'PAST WINNERS // KHANDESTINE',
-        sub: 'See the winner of each season and league points.',
-        cta: 'PAST WINNERS >>>',
-        href: linkBase + 'past-winners/khandestine/',
-        secondaryCta: 'STANDINGS >>>',
-        secondaryHref: linkBase + 'standings/',
-        cash: true
-      }
-    };
-    const cupSub = cupSubpageMap[eventKey] || null;
-    const cupSubHtml = cupSub ? (cupSub.secondaryHref ? `
-      <div class="cup-subpage-bar cup-subpage-bottom ${cupSub.cash ? 'is-cash' : ''}">
-        <div class="cup-subpage-copy">
-          <span class="codex-tile-kicker">${cupSub.kicker}</span>
-          <strong class="cup-subpage-title">${cupSub.title}</strong>
-          <span class="cup-subpage-sub">${cupSub.sub}</span>
-        </div>
-        <div class="cup-subpage-actions">
-          <a class="cup-subpage-cta" href="${cupSub.href}">${cupSub.cta}</a>
-          <a class="cup-subpage-cta secondary" href="${cupSub.secondaryHref}">${cupSub.secondaryCta}</a>
-        </div>
+    const standingsButtonHtml = `
+      <div class="hud-card-actions">
+        <a class="frame-cta-btn" href="${linkBase}standings/">STANDINGS &gt;&gt;&gt;</a>
       </div>
-    ` : `
-      <a class="cup-subpage-bar cup-subpage-bottom ${cupSub.cash ? 'is-cash' : ''}" href="${cupSub.href}">
-        <div class="cup-subpage-copy">
-          <span class="codex-tile-kicker">${cupSub.kicker}</span>
-          <strong class="cup-subpage-title">${cupSub.title}</strong>
-          <span class="cup-subpage-sub">${cupSub.sub}</span>
-        </div>
-        <span class="cup-subpage-cta">${cupSub.cta}</span>
-      </a>
-    `) : '';
+    `;
 
     appEl.innerHTML = `
       <div class="page-shell">
@@ -1759,7 +1713,7 @@
                 `).join('')}
               </div>
               <div class="rules-preview-box">
-                <p class="rules-preview-text">${escapeHtml(ev.rulesPreview || ev.trackNote || '')}</p>
+                ${ev.rulesPreview ? `<p class="rules-preview-text">${escapeHtml(ev.rulesPreview)}</p>` : ''}
                 <button type="button" id="openRulesModalBtn" class="rules-open-btn">READ RULES &gt;&gt;&gt;</button>
               </div>
             </div>
@@ -1868,6 +1822,7 @@
                   </div>
                 `).join('')}
               </div>
+              ${standingsButtonHtml}
             </div>
           </aside>
         </main>
@@ -1913,8 +1868,6 @@
             <div id="rosterMobile" class="roster-cards-mobile"></div>
           </div>
         </section>
-
-        ${cupSubHtml}
 
         ${renderFooter(root)}
       </div>
