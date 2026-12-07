@@ -15,7 +15,7 @@
 
 ---
 
-## COMPETITIONS // REGISTRO
+## COMPETITIONS // REGISTER
 
 <table>
   <tr>
