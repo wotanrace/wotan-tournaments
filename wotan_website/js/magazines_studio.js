@@ -505,6 +505,7 @@
       zoom: 100,
       panX: 0,
       panY: 0,
+      handMode: true,
       isDragging: false,
       dragStartX: 0,
       dragStartY: 0,
@@ -1487,7 +1488,7 @@
                 ${renderMagazinePageHTML(iss, coverPage, 0, (iss.pages || []).length, false)}
               </div>
               <div class="mag-card-hover-zoom" aria-hidden="true">
-                <span class="mag-card-zoom-chip">🔍 DAR ZOOM &amp; LER ZINE</span>
+                <span class="mag-card-zoom-chip">OPEN EDITION</span>
               </div>
             </div>
             <div class="media-editorial-bar">
@@ -1568,42 +1569,31 @@
     function renderTopStudioBar(isReader) {
       const adminVisible = isAdminAllowed();
       return `
-        <div class="mag-studio-topbar">
+        <div class="mag-studio-topbar mag-studio-topbar-clean">
           <div class="mag-studio-topbar-inner">
             <div class="mag-brand-cluster">
               ${!state.embeddedAdmin ? `
                 <button type="button" id="magBackToGalleryBtn" class="mag-back-btn">
-                  <span>← VOLTAR ÀS MAGAZINES</span>
+                  <span>← BACK</span>
                 </button>` : ''}
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span class="pulse-dot" style="width:9px;height:9px;border-radius:9999px;background:#ff2438;"></span>
-                <div>
-                  <div class="font-orbitron" style="font-weight:900;font-size:13px;color:#fff;letter-spacing:0.06em;">
-                    wotanrace<span style="color:#ff2438;">.org</span>
-                  </div>
-                  <div class="font-rajdhani" style="font-weight:600;font-size:10px;letter-spacing:0.18em;color:#9ca3af;text-transform:uppercase;">
-                    PRINT // STREET ZINE
-                  </div>
-                </div>
-              </div>
             </div>
 
             ${adminVisible && !state.embeddedAdmin ? `
               <div class="mag-tab-switcher">
                 <button type="button" id="magSwitchReaderBtn" class="mag-tab-btn ${isReader ? 'active' : ''}">
-                  <span>📖 ABA FINAL (LEITOR)</span>
+                  <span>READER</span>
                 </button>
                 <button type="button" id="magSwitchAdminBtn" class="mag-tab-btn ${!isReader ? 'active' : ''}">
-                  <span>⚙ ABA ADMIN (STUDIO CMS)</span>
+                  <span>⚙ STUDIO CMS</span>
                 </button>
               </div>` : ''}
 
-            <div class="mag-status-badge" id="magSaveStatusBadge">
-              <span style="width:6px;height:6px;border-radius:9999px;background:${state.syncState.includes('ERRO') ? '#ff2438' : '#34d399'};"></span>
-              <span>${escapeHtml(adminVisible ? state.syncState : 'ONLINE SYNC')}</span>
-            </div>
+            ${!isReader && adminVisible ? `
+              <div class="mag-status-badge" id="magSaveStatusBadge">
+                <span style="width:6px;height:6px;border-radius:9999px;background:${state.syncState.includes('ERRO') ? '#ff2438' : '#34d399'};"></span>
+                <span>${escapeHtml(state.syncState)}</span>
+              </div>` : ''}
           </div>
-          <div class="checkered-strip" aria-hidden="true"></div>
         </div>
       `;
     }
@@ -1612,6 +1602,7 @@
       const iss = getCurrentIssue();
       const adminNav = state.embeddedAdmin ? '' : renderNav('magazines', root);
       const footer = state.embeddedAdmin ? '' : renderFooter(root);
+      const handSvg = '<svg class="mag-hand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M6 14v-1a2 2 0 0 0-4 0v3a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6v-5a2 2 0 0 0-4 0"/></svg>';
 
       return `
         <div class="${state.embeddedAdmin ? '' : 'page-shell'}" style="${state.embeddedAdmin ? '' : 'max-width:1680px;'}">
@@ -1619,60 +1610,30 @@
           <div class="mag-studio-root mag-reader-reveal">
             ${renderTopStudioBar(true)}
 
-            <!-- Issues Selector Bar -->
-            <div class="mag-issues-bar-wrap">
-              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                <span class="mag-pill-badge">ISSUES</span>
-                <span id="finalIssueCountLabel" class="font-rajdhani" style="font-weight:700;font-size:12px;color:#9ca3af;">${state.issues.length} ${state.issues.length === 1 ? 'EDIÇÃO' : 'EDIÇÕES'}</span>
-              </div>
-              <div id="finalIssuesBar" class="mag-issues-list no-scrollbar"></div>
-            </div>
-
             <!-- Main Reader Workspace: 3D Physical Book + Live Comments -->
             <div class="mag-reader-workspace">
               <section id="readerSection" class="mag-reader-section">
                 <div class="mag-reader-banner">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span style="width:8px;height:8px;border-radius:9999px;background:#ff2438;"></span>
-                    <span id="readerDigitalCounter" class="mag-reader-counter">CAPA • PÁG. 01</span>
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                    <span style="width:8px;height:8px;border-radius:9999px;background:#ff2438;flex-shrink:0;"></span>
+                    <span id="readerIssueHeading" class="mag-reader-counter">${escapeHtml(iss.title)} // EDITION ${escapeHtml(iss.num)}</span>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span id="readerNumberingPill" class="mag-pill-subtle" style="padding:3px 10px;border-radius:9999px;background:#14141c;border:1px solid #252530;font-size:10px;color:#d1d5db;">NUMERAÇÃO: INFERIOR</span>
-                    <span id="readerModePill" class="mag-pill-badge" style="font-size:9.5px;">2 PÁGINAS (WEB)</span>
+                  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                    <span id="readerDigitalCounter" class="mag-pill-badge">COVER</span>
                   </div>
                 </div>
 
-                <div id="deskViewport" class="desk-viewport">
+                <div id="deskViewport" class="desk-viewport is-hand">
                   <div class="desk-spotlight"></div>
                   <div id="zoomPanLayer" class="zoom-pan-layer">
                     <div id="bookMount" class="book-scene"></div>
                   </div>
-                  <div id="stageHint" class="mag-stage-hint">
-                    CLIQUE NAS PÁGINAS OU USE AS SETAS • DUPLO CLIQUE PARA ZOOM
-                  </div>
                 </div>
 
-                <div class="mag-desk-controls">
-                  <div class="mag-controls-row">
-                    <div class="mag-btn-group">
-                      <button type="button" id="btnFirst" class="mag-ctrl-btn">CAPA</button>
-                      <button type="button" id="btnPrev" class="mag-ctrl-btn" title="Anterior (←)">◀</button>
-                      <div id="pageStatusBadge" class="mag-page-badge">CAPA</div>
-                      <button type="button" id="btnNext" class="mag-ctrl-btn" title="Próxima (→)">▶</button>
-                      <button type="button" id="btnLast" class="mag-ctrl-btn">FUNDO</button>
-                    </div>
-
-                    <div class="mag-btn-group">
-                      <div class="mag-zoom-bar">
-                        <button type="button" id="btnZoomOut" class="mag-zoom-btn" title="Diminuir Zoom (-)">−</button>
-                        <span id="zoomLabel" class="font-orbitron" style="padding:0 6px;font-weight:700;font-size:11px;color:#ff2438;min-width:44px;text-align:center;">100%</span>
-                        <button type="button" id="btnZoomIn" class="mag-zoom-btn" title="Aumentar Zoom (+)">+</button>
-                        <button type="button" id="btnZoomReset" class="mag-ctrl-btn" style="border:0;padding:4px 8px;">RESET</button>
-                      </div>
-                      <button type="button" id="btnFullscreen" class="mag-ctrl-btn" title="Tela Cheia">⛶ TELA CHEIA</button>
-                    </div>
-                  </div>
-                  <div id="progressBarMount" class="mag-progress-chips no-scrollbar"></div>
+                <div class="mag-desk-controls mag-clean-controls">
+                  <button type="button" id="btnZoomOut" class="mag-clean-btn" title="Zoom out" aria-label="Zoom out">−</button>
+                  <button type="button" id="btnHandTool" class="mag-clean-btn active" title="Hand drag & flip" aria-label="Hand tool">${handSvg}</button>
+                  <button type="button" id="btnZoomIn" class="mag-clean-btn" title="Zoom in" aria-label="Zoom in">+</button>
                 </div>
               </section>
 
@@ -1682,9 +1643,9 @@
                   <div style="min-width:0;">
                     <div style="display:flex;align-items:center;gap:6px;">
                       <span style="width:8px;height:8px;border-radius:9999px;background:#ff2438;"></span>
-                      <h2 class="font-orbitron" style="font-weight:700;font-size:12px;letter-spacing:0.08em;color:#fff;margin:0;text-transform:uppercase;">COMENTÁRIOS</h2>
+                      <h2 class="font-orbitron" style="font-weight:700;font-size:12px;letter-spacing:0.08em;color:#fff;margin:0;text-transform:uppercase;">COMMENTS</h2>
                     </div>
-                    <p id="commentsIssueLabel" class="font-rajdhani" style="font-size:11px;font-weight:700;color:#9ca3af;margin:2px 0 0;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ISSUE ${escapeHtml(iss.num)} — ${escapeHtml(iss.title)}</p>
+                    <p id="commentsIssueLabel" class="font-rajdhani" style="font-size:11px;font-weight:700;color:#9ca3af;margin:2px 0 0;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(iss.title)} // EDITION ${escapeHtml(iss.num)}</p>
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <button type="button" id="magIssueLikeBtn" class="like-toggle-btn" style="padding:5px 10px;font-size:11px;">
@@ -1696,20 +1657,20 @@
                 </div>
 
                 <div class="mag-comments-filter-bar">
-                  <button type="button" id="tabAllComments" class="mag-filter-btn active">Toda a Edição</button>
-                  <button type="button" id="tabPageComments" class="mag-filter-btn">Página Atual</button>
+                  <button type="button" id="tabAllComments" class="mag-filter-btn active">All Edition</button>
+                  <button type="button" id="tabPageComments" class="mag-filter-btn">This Page</button>
                 </div>
 
                 <div id="commentsFeed" class="mag-comments-feed">
-                  <div class="roster-empty">Carregando comentários online...</div>
+                  <div class="roster-empty">Loading comments...</div>
                 </div>
 
                 <form id="magCommentForm" class="mag-comments-composer">
                   <div id="magPilotStatus" class="community-pilot-status" style="font-size:11px;"></div>
-                  <textarea id="inputCommentText" rows="2" maxlength="500" placeholder="Escreva seu comentário sobre esta edição ou página..." class="mag-comment-input"></textarea>
+                  <textarea id="inputCommentText" rows="2" maxlength="500" placeholder="Write a comment about this issue or page..." class="mag-comment-input"></textarea>
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                    <span id="autoPageTagPreview" class="font-orbitron" style="padding:3px 8px;border-radius:4px;background:#15151e;border:1px solid #252530;font-size:9.5px;color:#d1d5db;">TAG: CAPA</span>
-                    <button type="submit" id="magCommentSendBtn" class="mag-adm-btn red" style="border-radius:9999px;padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:10px;">POSTAR &gt;&gt;&gt;</button>
+                    <span id="autoPageTagPreview" class="font-orbitron" style="padding:3px 8px;border-radius:4px;background:#15151e;border:1px solid #252530;font-size:9.5px;color:#d1d5db;">COVER</span>
+                    <button type="submit" id="magCommentSendBtn" class="mag-adm-btn red" style="border-radius:9999px;padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:10px;">POST &gt;&gt;&gt;</button>
                   </div>
                   <div id="magCommentFeedback" class="comment-feedback" style="min-height:14px;font-size:11px;" aria-live="polite"></div>
                 </form>
@@ -1937,70 +1898,37 @@
 
     function getCurrentPageInfo() {
       const totalPages = getCurrentIssue().pages.length;
-      const tStr = String(totalPages).padStart(2, '0');
       const totalSheets = Math.ceil(totalPages / 2);
 
       if (state.isMobile) {
         const p = state.mobilePage + 1;
-        const f = String(p).padStart(2, '0');
-        if (p === 1) return { digital: `CAPA • PÁG. 01 / ${tStr}`, label: `CAPA (01/${tStr})`, shortTag: 'CAPA', nums: [1] };
-        if (p === totalPages) return { digital: `CONTRACAPA • PÁG. ${tStr} / ${tStr}`, label: `FUNDO (${tStr}/${tStr})`, shortTag: 'CONTRACAPA', nums: [totalPages] };
-        return { digital: `PÁG. ${f} / ${tStr}`, label: `PÁG. ${f} / ${tStr}`, shortTag: `PÁG ${f}`, nums: [p] };
+        if (p === 1) return { digital: 'COVER', label: 'COVER', shortTag: 'COVER', nums: [1] };
+        if (p === totalPages) return { digital: 'BACK COVER', label: 'BACK COVER', shortTag: 'BACK COVER', nums: [totalPages] };
+        const insideNum = p - 1;
+        return { digital: `PAGE ${insideNum}`, label: `PAGE ${insideNum}`, shortTag: `PAGE ${insideNum}`, nums: [p] };
       } else {
         const s = state.desktopSheet;
-        if (s === 0) return { digital: `CAPA • PÁG. 01 / ${tStr}`, label: `CAPA (01/${tStr})`, shortTag: 'CAPA', nums: [1] };
-        if (s === totalSheets) return { digital: `CONTRACAPA • PÁG. ${tStr} / ${tStr}`, label: `FUNDO (${tStr}/${tStr})`, shortTag: 'CONTRACAPA', nums: [totalPages] };
-        const left = s * 2, right = s * 2 + 1;
-        const fl = String(left).padStart(2, '0'), fr = String(right).padStart(2, '0');
+        if (s === 0) return { digital: 'COVER', label: 'COVER', shortTag: 'COVER', nums: [1] };
+        if (s === totalSheets) return { digital: 'BACK COVER', label: 'BACK COVER', shortTag: 'BACK COVER', nums: [totalPages] };
+        const left = s * 2 - 1, right = s * 2;
         return {
-          digital: `PÁGS. ${fl} – ${fr} / ${tStr} (LADO A & B)`,
-          label: `PÁGS. ${fl}–${fr} / ${tStr}`,
-          shortTag: `PÁG ${fl}-${fr}`,
-          nums: [left, right]
+          digital: `PAGE ${left}, ${right}`,
+          label: `PAGE ${left}, ${right}`,
+          shortTag: `PAGE ${left}-${right}`,
+          nums: [left + 1, right + 1]
         };
       }
     }
 
     function updateControlsAndProgress() {
       const issue = getCurrentIssue();
-      const totalPages = issue.pages.length;
-      const totalSheets = Math.ceil(totalPages / 2);
       const info = getCurrentPageInfo();
 
       const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt('readerIssueHeading', `${issue.title} // EDITION ${issue.num}`);
       setTxt('readerDigitalCounter', info.digital);
-      setTxt('pageStatusBadge', info.label);
-      setTxt('autoPageTagPreview', `TAG: ${info.shortTag}`);
-      setTxt('readerNumberingPill', `NUMERAÇÃO: ${(issue.numbering?.position === 'top') ? 'SUPERIOR' : 'INFERIOR'}`);
-      setTxt('readerModePill', state.isMobile ? '1 PÁGINA (MOBILE)' : '2 PÁGINAS (WEB)');
-
-      const atStart = state.isMobile ? state.mobilePage === 0 : state.desktopSheet === 0;
-      const atEnd = state.isMobile ? state.mobilePage === totalPages - 1 : state.desktopSheet === totalSheets;
-      const setDis = (id, v) => { const el = document.getElementById(id); if (el) el.disabled = v; };
-      setDis('btnFirst', atStart);
-      setDis('btnPrev', atStart);
-      setDis('btnNext', atEnd);
-      setDis('btnLast', atEnd);
-
-      const bar = document.getElementById('progressBarMount');
-      if (!bar) return;
-      if (state.isMobile) {
-        bar.innerHTML = Array.from({ length: totalPages }, (_, idx) => {
-          const lbl = String(idx + 1).padStart(2, '0');
-          return `<button type="button" data-go-mobile="${idx}" class="mag-chip-btn ${idx === state.mobilePage ? 'active' : ''}">${lbl}</button>`;
-        }).join('');
-        bar.querySelectorAll('[data-go-mobile]').forEach(btn => {
-          btn.addEventListener('click', () => goToMobilePage(Number(btn.dataset.goMobile)));
-        });
-      } else {
-        bar.innerHTML = Array.from({ length: totalSheets + 1 }, (_, s) => {
-          const lbl = s === 0 ? '01' : s === totalSheets ? String(totalPages).padStart(2, '0') : `${String(s * 2).padStart(2, '0')}–${String(s * 2 + 1).padStart(2, '0')}`;
-          return `<button type="button" data-go-sheet="${s}" class="mag-chip-btn ${s === state.desktopSheet ? 'active' : ''}">${lbl}</button>`;
-        }).join('');
-        bar.querySelectorAll('[data-go-sheet]').forEach(btn => {
-          btn.addEventListener('click', () => goToDesktopSheet(Number(btn.dataset.goSheet)));
-        });
-      }
+      setTxt('autoPageTagPreview', info.shortTag);
+      setTxt('commentsIssueLabel', `${issue.title} // EDITION ${issue.num}`);
     }
 
     /* ----------------------------------------------------------------------
@@ -2009,67 +1937,70 @@
     function applyZoom(instant = false) {
       const layer = document.getElementById('zoomPanLayer');
       const desk = document.getElementById('deskViewport');
-      const zoomLbl = document.getElementById('zoomLabel');
-      const hint = document.getElementById('stageHint');
       if (!layer || !desk) return;
       if (instant) layer.classList.add('no-transition');
       else layer.classList.remove('no-transition');
 
       layer.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom / 100})`;
-      if (zoomLbl) zoomLbl.textContent = `${state.zoom}%`;
-
-      if (state.zoom > 100) {
-        desk.classList.add('is-zoomed');
-        if (hint) hint.textContent = 'MODO ZOOM ATIVO • ARRASTE PARA LER • DUPLO CLIQUE PARA RESETAR';
-      } else {
-        desk.classList.remove('is-zoomed', 'is-dragging');
-        if (hint) hint.textContent = state.isMobile
-          ? 'DESLIZE PARA VIRAR A PÁGINA • DUPLO CLIQUE PARA ZOOM'
-          : 'CLIQUE NAS PÁGINAS OU USE AS SETAS • DUPLO CLIQUE PARA ZOOM';
+      desk.classList.toggle('is-zoomed', state.zoom > 100);
+      desk.classList.toggle('is-hand', Boolean(state.handMode));
+      if (state.zoom <= 100 && !state.handMode) {
+        desk.classList.remove('is-dragging');
       }
     }
 
     function adjustZoom(delta) {
-      state.zoom = Math.max(100, Math.min(260, state.zoom + delta));
-      if (state.zoom === 100) { state.panX = 0; state.panY = 0; }
+      state.zoom = Math.max(75, Math.min(250, state.zoom + delta));
+      if (state.zoom <= 100) { state.panX = 0; state.panY = 0; }
       applyZoom();
     }
     function resetZoom() { state.zoom = 100; state.panX = 0; state.panY = 0; applyZoom(); }
     function toggleDoubleClickZoom() { if (state.zoom > 100) resetZoom(); else { state.zoom = 175; applyZoom(); } }
 
-    function toggleFullscreen() {
-      const el = document.getElementById('readerSection');
-      if (!el) return;
-      if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => showToast('Tela cheia indisponível'));
-      else document.exitFullscreen?.();
-    }
-
     function bindReaderInteractions() {
       const desk = document.getElementById('deskViewport');
       if (desk) {
         let touchStartX = 0, touchStartY = 0;
+        let ptrStartX = 0, ptrStartY = 0, ptrDown = false;
         desk.addEventListener('pointerdown', (e) => {
-          if (state.zoom <= 100) return;
-          state.isDragging = true;
+          if (!state.handMode && state.zoom <= 100) return;
+          ptrDown = true;
+          ptrStartX = e.clientX;
+          ptrStartY = e.clientY;
+          state.isDragging = false;
           state.dragStartX = e.clientX - state.panX;
           state.dragStartY = e.clientY - state.panY;
           desk.classList.add('is-dragging');
           try { desk.setPointerCapture(e.pointerId); } catch (err) {}
         });
         desk.addEventListener('pointermove', (e) => {
-          if (!state.isDragging || state.zoom <= 100) return;
-          const limit = (state.zoom - 100) * 3.4;
-          state.panX = Math.max(-limit, Math.min(limit, e.clientX - state.dragStartX));
-          state.panY = Math.max(-limit, Math.min(limit, e.clientY - state.dragStartY));
-          applyZoom(true);
+          if (!ptrDown) return;
+          const dxRaw = e.clientX - ptrStartX;
+          const dyRaw = e.clientY - ptrStartY;
+          if (Math.hypot(dxRaw, dyRaw) > 5) state.isDragging = true;
+          if (state.handMode || state.zoom > 100) {
+            const limit = Math.max(180, (state.zoom - 100) * 3.4 + 120);
+            state.panX = Math.max(-limit, Math.min(limit, e.clientX - state.dragStartX));
+            state.panY = Math.max(-limit, Math.min(limit, e.clientY - state.dragStartY));
+            applyZoom(true);
+          }
         });
-        const stopDrag = () => {
-          if (!state.isDragging) return;
+        const stopDrag = (e) => {
+          if (!ptrDown) return;
+          ptrDown = false;
+          const dx = e ? (e.clientX - ptrStartX) : 0;
+          const dy = e ? (e.clientY - ptrStartY) : 0;
+          if (state.handMode && state.zoom <= 100 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0) nextStep(); else prevStep();
+            state.panX = 0;
+            state.panY = 0;
+            applyZoom();
+          }
           setTimeout(() => { state.isDragging = false; }, 30);
           desk.classList.remove('is-dragging');
         };
         desk.addEventListener('pointerup', stopDrag);
-        desk.addEventListener('pointercancel', stopDrag);
+        desk.addEventListener('pointercancel', () => stopDrag(null));
         desk.addEventListener('wheel', (e) => {
           if (e.ctrlKey) { e.preventDefault(); adjustZoom(e.deltaY < 0 ? 25 : -25); }
         }, { passive: false });
@@ -2088,15 +2019,22 @@
         }, { passive: true });
       }
 
+      const handBtn = document.getElementById('btnHandTool');
+      if (handBtn) {
+        handBtn.addEventListener('click', () => {
+          state.handMode = !state.handMode;
+          handBtn.classList.toggle('active', state.handMode);
+          if (!state.handMode && state.zoom <= 100) {
+            state.panX = 0;
+            state.panY = 0;
+          }
+          applyZoom();
+        });
+      }
+
       const bindClick = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
-      bindClick('btnFirst', goToStart);
-      bindClick('btnPrev', prevStep);
-      bindClick('btnNext', nextStep);
-      bindClick('btnLast', goToEnd);
       bindClick('btnZoomOut', () => adjustZoom(-25));
       bindClick('btnZoomIn', () => adjustZoom(25));
-      bindClick('btnZoomReset', resetZoom);
-      bindClick('btnFullscreen', toggleFullscreen);
       bindClick('tabAllComments', () => setCommentFilter('all'));
       bindClick('tabPageComments', () => setCommentFilter('page'));
 
@@ -2114,7 +2052,7 @@
       const el = document.getElementById('magPilotStatus');
       if (!el) return;
       if (!vaultState.user) {
-        el.innerHTML = '<span>Visitante • Clique em POSTAR ou ♥ para entrar</span>';
+        el.innerHTML = '<span>Guest view • Click POST or ♥ to sign in</span>';
       } else {
         el.innerHTML = `${renderEloBadge(vaultState.user.eloRank, vaultState.user.eloPoints)} <strong>${escapeHtml(getDisplayNick(vaultState.user))}</strong>`;
       }
@@ -2135,7 +2073,7 @@
       const apiUrl = getApiUrl();
       const feed = document.getElementById('commentsFeed');
       if (!apiUrl) {
-        if (feed) feed.innerHTML = '<div class="roster-empty">API não configurada.</div>';
+        if (feed) feed.innerHTML = '<div class="roster-empty">Comments service not configured.</div>';
         return;
       }
       try {
@@ -2152,7 +2090,7 @@
           renderComments();
         }
       } catch (e) {
-        if (feed) feed.innerHTML = '<div class="roster-empty">Não foi possível carregar comentários agora.</div>';
+        if (feed) feed.innerHTML = '<div class="roster-empty">Unable to load comments right now.</div>';
       }
     }
 
@@ -2178,7 +2116,7 @@
       const feed = document.getElementById('commentsFeed');
       if (!feed) return;
       if (!list.length) {
-        feed.innerHTML = `<div class="roster-empty" style="padding:28px 12px;">${state.commentFilter === 'page' ? 'Sem comentários nesta página ainda.' : 'Nenhum comentário nesta edição ainda. Seja o primeiro piloto a comentar!'}</div>`;
+        feed.innerHTML = `<div class="roster-empty" style="padding:28px 12px;">${state.commentFilter === 'page' ? 'No comments on this page yet.' : 'No comments on this issue yet.'}</div>`;
         return;
       }
 
@@ -2194,7 +2132,6 @@
                 <span class="comment-author-name">${escapeHtml(c.nickname)}</span>
                 ${renderEloBadge(c.eloRank || 'ROOKIE', c.eloPoints)}
                 <span class="comment-provider-tag">${escapeHtml(c.provider || 'VAULT')}</span>
-                ${renderItemTags(c.itemTags)}
               </div>
               <span class="comment-time">${escapeHtml(formatRelativeTime(c.createdAt))}</span>
             </div>
@@ -2227,7 +2164,7 @@
               }
             } catch (e) {}
           };
-          if (!requireAuthenticatedUser(performLike, 'Entre com Google Drive ou GitHub para curtir este comentário.')) return;
+          if (!requireAuthenticatedUser(performLike, 'Sign in with Google or GitHub to like this comment.')) return;
           performLike();
         });
       });
@@ -2243,7 +2180,7 @@
             sessionToken: vaultState.sessionToken
           });
           if (res && res.authRequired) {
-            openAuthModal(perform, 'Entre com Google Drive ou GitHub para curtir.');
+            openAuthModal(perform, 'Sign in with Google or GitHub to like.');
             return;
           }
           if (res && res.nicknameRequired) {
@@ -2257,10 +2194,10 @@
             renderComments();
           }
         } catch (e) {
-          showToast('Erro ao curtir edição.');
+          showToast('Error updating like.');
         }
       };
-      if (!requireAuthenticatedUser(perform, 'Entre com Google Drive ou GitHub para curtir esta magazine.')) return;
+      if (!requireAuthenticatedUser(perform, 'Sign in with Google or GitHub to like this magazine.')) return;
       perform();
     }
 
@@ -2276,11 +2213,11 @@
       const performSend = async () => {
         const msgText = String(textarea ? textarea.value : '').trim();
         if (!msgText) {
-          if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = 'Escreva um comentário antes de postar.'; }
+          if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = 'Write a comment before posting.'; }
           return;
         }
-        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'ENVIANDO...'; }
-        if (feedbackEl) { feedbackEl.className = 'comment-feedback ok'; feedbackEl.textContent = 'Salvando comentário online...'; }
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'POSTING...'; }
+        if (feedbackEl) { feedbackEl.className = 'comment-feedback ok'; feedbackEl.textContent = 'Saving comment...'; }
         try {
           const res = await apiPostAction({
             action: 'postComment',
@@ -2291,7 +2228,7 @@
             sessionToken: vaultState.sessionToken
           });
           if (res && res.authRequired) {
-            openAuthModal(performSend, 'Entre com Google Drive ou GitHub para comentar.');
+            openAuthModal(performSend, 'Sign in with Google or GitHub to comment.');
             return;
           }
           if (res && res.nicknameRequired) {
@@ -2299,32 +2236,32 @@
             return;
           }
           if (!res || !res.ok) {
-            if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = (res && res.error) || 'Falha ao postar comentário.'; }
+            if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = (res && res.error) || 'Failed to post comment.'; }
             return;
           }
           if (textarea) textarea.value = '';
-          if (feedbackEl) { feedbackEl.className = 'comment-feedback ok'; feedbackEl.textContent = 'Comentário publicado!'; }
+          if (feedbackEl) { feedbackEl.className = 'comment-feedback ok'; feedbackEl.textContent = 'Comment posted!'; }
           if (res.user) saveStoredSession(vaultState.sessionToken, res.user);
           state.communityByIssue[issueId] = res;
           state.cardStatsById[issueId] = { likes: Number(res.pageLikes || 0), comments: Number(res.commentsCount || 0) };
           renderComments();
-          showToast('Comentário publicado online!');
+          showToast('Comment posted!');
         } catch (err) {
-          if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = 'Erro de rede ao comentar.'; }
+          if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = 'Network error posting comment.'; }
         } finally {
-          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'POSTAR >>>'; }
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'POST >>>'; }
         }
       };
 
       if (!text) {
         if (!vaultState.user || !vaultState.sessionToken) {
-          openAuthModal(null, 'Entre com Google Drive ou GitHub para comentar.');
+          openAuthModal(null, 'Sign in with Google or GitHub to comment.');
           return;
         }
-        if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = 'Escreva um comentário antes de postar.'; }
+        if (feedbackEl) { feedbackEl.className = 'comment-feedback'; feedbackEl.textContent = 'Write a comment before clicking POST.'; }
         return;
       }
-      if (!requireAuthenticatedUser(performSend, 'Entre com Google Drive ou GitHub para comentar nesta magazine.')) return;
+      if (!requireAuthenticatedUser(performSend, 'Sign in with Google or GitHub to comment on this magazine.')) return;
       performSend();
     }
 
