@@ -4275,3 +4275,74 @@ input {
     justify-content: center;
   }
 }
+
+.cockpit-grid .rewards-chips.track-specs-chips {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.cockpit-grid .rewards-chips.track-specs-chips .reward-chip:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+.card-action-row {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+}
+
+.card-action-row .submit-btn {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-action-link {
+  text-decoration: none;
+}
+
+
+/* Wotan mobile compact navigation, cards, footer and galleries */
+.nav-mobile-toggle,.nav-mobile-close { display:none; }
+@media (max-width: 640px) {
+  .top-nav { min-height:48px; padding:8px 12px; }
+  .nav-brand { font-size:.78rem; }
+  .nav-brand .nav-dot, .nav-auth-slot { display:none !important; }
+  .nav-mobile-toggle { display:inline-flex; margin-left:auto; width:38px; height:36px; align-items:center; justify-content:center; border:1px solid var(--red); border-radius:9px; background:var(--bg-panel); color:var(--white); font-size:1.25rem; cursor:pointer; }
+  .nav-links { display:none; }
+  body.mobile-nav-open { overflow:hidden; }
+  body.mobile-nav-open .nav-links { position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:12px; padding:72px 24px 28px; background:rgba(7,7,10,.98); overflow-y:auto; }
+  body.mobile-nav-open .nav-links .nav-pill { display:flex; width:100%; min-height:50px; align-items:center; justify-content:center; font-size:.9rem; }
+  .nav-mobile-close { display:inline-flex; position:absolute; top:18px; right:20px; width:44px; height:44px; align-items:center; justify-content:center; border:1px solid var(--red); border-radius:50%; background:var(--bg-panel); color:var(--white); font-size:2rem; line-height:1; cursor:pointer; }
+  body.mobile-nav-open .nav-cup-dropdown { display:flex; flex-direction:column; width:100%; }
+  body.mobile-nav-open .nav-cup-btn { justify-content:center; }
+  body.mobile-nav-open .nav-cup-menu { position:static; width:100%; }
+  .portal-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .portal-card-league { grid-column:1 / -1; }
+  .portal-card-art { height:112px; }
+  .portal-card-body { padding:10px 7px; }
+  .portal-card-title,.portal-card-prize { width:100%; text-align:center; white-space:normal; font-size:.68rem; }
+  .portal-card-btn { font-size:.62rem; padding:8px 4px; }
+  .portal-hub-strip { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .hub-tile { min-width:0; padding:10px 6px; gap:5px; }
+  .hub-tile-sub { font-size:.65rem; }
+  .site-footer { padding:9px 6px; gap:7px; }
+  .footer-brand { font-size:.63rem; line-height:1.15; text-align:center; }
+  .footer-socials { display:flex; flex-wrap:nowrap; width:100%; gap:4px; }
+  .footer-social-link { flex:1 1 0; min-width:0; padding:6px 2px; gap:3px; font-size:.55rem; white-space:nowrap; }
+  .footer-social-link svg { width:12px; height:12px; flex:0 0 12px; }
+  .media-carousel { display:grid; grid-template-columns:34px minmax(0,1fr) 34px; align-items:center; gap:6px; width:100%; }
+  .media-carousel-track { display:flex !important; grid-template-columns:none !important; width:100%; max-width:100%; margin:0; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .media-carousel-track::-webkit-scrollbar { display:none; }
+  .media-carousel-track .media-card { flex:0 0 100%; min-width:0; scroll-snap-align:center; }
+  .media-carousel-arrow { width:34px; height:42px; border:1px solid var(--red); border-radius:9px; background:var(--bg-panel); color:var(--white); font-size:1.7rem; cursor:pointer; }
+}
+.media-carousel { display:grid; grid-template-columns:42px minmax(0,1fr) 42px; align-items:center; gap:10px; width:min(100%,1200px); margin:20px auto; }
+.media-carousel-track { display:flex !important; grid-template-columns:none !important; width:100%; max-width:100%; margin:0; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.media-carousel-track::-webkit-scrollbar { display:none; }
+.media-carousel-track .media-card { flex:0 0 calc((100% - 32px) / 3); min-width:0; scroll-snap-align:start; }
+.media-carousel-arrow { width:42px; height:48px; border:1px solid var(--red); border-radius:10px; background:var(--bg-panel); color:var(--white); font-size:2rem; cursor:pointer; }
