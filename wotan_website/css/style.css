@@ -4394,3 +4394,20 @@ input {
 .cockpit-grid .rewards-img-wrap { aspect-ratio:2.1 / 1; }
 .cockpit-grid .rewards-img-wrap img { object-fit:cover; }
 .cockpit-grid .rewards-chips .reward-chip { height:56px; min-height:56px; }
+
+/* Keep carousel arrows optically centered inside their frame */
+.media-carousel-arrow {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  align-self:center !important;
+  justify-self:center !important;
+  margin:0 !important;
+  padding:0 0 4px !important;
+  line-height:1 !important;
+  font-family:var(--font-body) !important;
+  box-sizing:border-box;
+  transform:none !important;
+}
+.auth-provider-btn .oauth-btn-icon { width:18px; height:18px; flex:0 0 18px; }
+.auth-modal-desc[hidden], .auth-email-form [hidden] { display:none !important; }
