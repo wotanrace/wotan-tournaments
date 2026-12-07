@@ -1234,3 +1234,11 @@
   opacity: 1;
   transform: translate(-50%, 0);
 }
+@media (max-width: 640px) {
+  .mag-gallery-carousel { grid-template-columns:34px minmax(0,1fr) 34px; gap:6px; }
+  .mag-gallery-track .mag-card-live { flex-basis:100%; }
+}
+.mag-gallery-carousel { width:100%; }
+.mag-gallery-track .mag-card-live { flex:0 0 calc((100% - 32px) / 3); min-width:0; scroll-snap-align:start; }
+.mag-gallery-track { display:flex !important; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.mag-gallery-track::-webkit-scrollbar { display:none; }
