@@ -476,9 +476,72 @@ input {
 /* Main 2-Column Cockpit Grid */
 .cockpit-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.95fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
   align-items: stretch;
+}
+
+.cockpit-grid .hud-card-header {
+  padding: 12px 14px;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.cockpit-grid .hud-card-body {
+  padding: 14px;
+  gap: 10px;
+}
+
+.cockpit-grid .form-row {
+  grid-template-columns: 146px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.cockpit-grid .field-label-pill {
+  padding: 7px 9px;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.cockpit-grid .field-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+.cockpit-grid .field-num {
+  font-size: 0.68rem;
+}
+
+.cockpit-grid .field-name {
+  font-size: 0.71rem;
+  letter-spacing: 0.04em;
+}
+
+.cockpit-grid .pill-input,
+.cockpit-grid .dropdown-trigger {
+  min-height: 40px;
+  padding: 8px 13px;
+  font-size: 0.84rem;
+}
+
+.cockpit-grid .reg-google-bar {
+  padding: 9px 10px;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cockpit-grid .rewards-chips {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.cockpit-grid .reward-chip {
+  padding: 8px 7px;
+}
+
+.cockpit-grid .reward-chip:last-child:nth-child(odd) {
+  grid-column: span 2;
 }
 
 .hud-card {
@@ -3411,8 +3474,26 @@ input {
   }
 }
 
+@media (max-width: 1140px) {
+  .cockpit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cockpit-grid .form-row {
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .cockpit-grid .rewards-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cockpit-grid .reward-chip:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
 @media (max-width: 980px) {
-  .cockpit-grid,
   .portal-grid,
   .media-grid,
   .bvtv-grid,
@@ -3514,9 +3595,18 @@ input {
     padding: 14px;
   }
 
-  .form-row {
+  .form-row,
+  .cockpit-grid .form-row {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+
+  .cockpit-grid .rewards-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cockpit-grid .reward-chip:last-child:nth-child(odd) {
+    grid-column: span 2;
   }
 
   .field-label-pill {
