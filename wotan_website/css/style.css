@@ -1321,23 +1321,23 @@ input {
 
 .portal-card-title {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 0.84rem;
   font-weight: 900;
   letter-spacing: 0.04em;
-  margin: 0;
-  width: 100%;
+  margin: 0 auto;
+  width: 80%;
   white-space: nowrap;
   display: block;
 }
 
 .portal-card-prize {
-  font-size: 0.9rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #e4e8f2;
   letter-spacing: 0.03em;
-  margin: 0 0 auto;
+  margin: 0 auto auto;
   padding-bottom: 10px;
-  width: 100%;
+  width: 80%;
   white-space: nowrap;
   display: block;
 }
@@ -1544,6 +1544,291 @@ input {
   border-color: rgba(57, 255, 20, 0.55);
   background: rgba(57, 255, 20, 0.12);
   color: #39ff14;
+}
+
+.cup-subpage-bar.cup-subpage-bottom {
+  margin-top: 22px;
+  margin-bottom: 0;
+}
+
+/* Rules Preview inside Frame 01 & Full Regulations Modal */
+.rules-preview-box {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(14, 15, 22, 0.92);
+  border: 1px dashed rgba(225, 6, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rules-preview-text {
+  font-size: 0.78rem;
+  color: #cdd2df;
+  line-height: 1.42;
+  margin: 0;
+}
+
+.rules-open-btn {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--red-glow);
+  background: rgba(225, 6, 0, 0.16);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.rules-open-btn:hover {
+  background: rgba(225, 6, 0, 0.3);
+  box-shadow: 0 0 14px rgba(225, 6, 0, 0.35);
+  transform: translateY(-1px);
+}
+
+.wotan-rules-modal {
+  max-width: 780px;
+  width: min(780px, 94vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.rules-modal-scroll {
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+  max-height: calc(86vh - 60px);
+}
+
+.rules-doc-hero {
+  border-bottom: 1.5px solid rgba(225, 6, 0, 0.45);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.rules-doc-hero h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: 0.05em;
+}
+
+.rules-doc-sub {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--red-glow);
+}
+
+.rules-doc-sec {
+  margin-bottom: 16px;
+}
+
+.rules-doc-sec h4 {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.rules-doc-sec h5 {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #f3f5fa;
+  margin: 10px 0 4px;
+}
+
+.rules-doc-sec p {
+  font-size: 0.84rem;
+  color: #d6dae6;
+  line-height: 1.52;
+  margin-bottom: 6px;
+}
+
+.rules-doc-list,
+.rules-doc-numlist {
+  margin: 4px 0 8px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rules-doc-list li,
+.rules-doc-numlist li {
+  font-size: 0.83rem;
+  color: #e4e8f2;
+  line-height: 1.48;
+}
+
+.rules-doc-motto {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--red-glow) !important;
+  letter-spacing: 0.05em;
+}
+
+.roster-season-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.season-tab-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(18, 19, 27, 0.9);
+  color: var(--silver);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.season-tab-btn.active,
+.season-tab-btn:hover {
+  border-color: var(--red-glow);
+  background: rgba(225, 6, 0, 0.22);
+  color: var(--white);
+}
+
+/* Desktop Single-Viewport Compact Mode (DVDs, Mags, Live, Links) */
+@media (min-width: 961px) {
+  .page-shell.compact-viewport {
+    padding: 9px 16px 12px;
+  }
+
+  .page-shell.compact-viewport .top-nav {
+    margin-bottom: 8px;
+    padding: 7px 12px;
+  }
+
+  .page-shell.compact-viewport .hero-inner {
+    min-height: 96px;
+    padding: 10px 20px;
+    gap: 16px;
+  }
+
+  .page-shell.compact-viewport .hero-logo-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .page-shell.compact-viewport .hero-badge {
+    margin-bottom: 4px;
+    padding: 3px 10px;
+    font-size: 0.64rem;
+  }
+
+  .page-shell.compact-viewport .hero-title {
+    font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+  }
+
+  .page-shell.compact-viewport .hero-kicker {
+    margin-top: 2px;
+    font-size: 0.72rem;
+  }
+
+  .page-shell.compact-viewport .hero-sub {
+    margin-top: 3px;
+    font-size: 0.8rem;
+  }
+
+  .page-shell.compact-viewport .checkered-strip {
+    height: 9px;
+    margin: 7px 0 9px;
+  }
+
+  .page-shell.compact-viewport .media-grid {
+    max-width: min(100%, calc((clamp(200px, calc(100vh - 415px), 340px) * 0.72) * 3 + 32px));
+    margin: 0 auto;
+    gap: 14px;
+  }
+
+  .page-shell.compact-viewport .media-editorial-bar {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+
+  .page-shell.compact-viewport .media-editorial-num {
+    font-size: 1.02rem;
+  }
+
+  .page-shell.compact-viewport .media-edition-footer {
+    padding: 7px 12px;
+    font-size: 0.62rem;
+  }
+
+  .page-shell.compact-viewport .hud-card-header {
+    padding: 9px 14px;
+    font-size: 0.8rem;
+  }
+
+  .page-shell.compact-viewport .hud-card-body {
+    padding: 10px 14px;
+  }
+
+  .page-shell.compact-viewport .bvtv-toolbar {
+    margin-bottom: 8px;
+  }
+
+  .page-shell.compact-viewport .bvtv-grid {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+
+  .page-shell.compact-viewport .bvtv-player-frame {
+    aspect-ratio: auto;
+    height: clamp(250px, calc(100vh - 385px), 440px);
+  }
+
+  .page-shell.compact-viewport .bvtv-chat-frame,
+  .page-shell.compact-viewport .bvtv-chat-frame iframe {
+    min-height: 0;
+    height: clamp(250px, calc(100vh - 385px), 440px);
+  }
+
+  .page-shell.compact-viewport .socials-grid {
+    gap: 10px;
+  }
+
+  .page-shell.compact-viewport .social-card {
+    padding: 12px 14px;
+    gap: 7px;
+  }
+
+  .page-shell.compact-viewport .social-icon-box {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+
+  .page-shell.compact-viewport .social-desc {
+    font-size: 0.79rem;
+    line-height: 1.35;
+  }
+
+  .page-shell.compact-viewport .site-footer {
+    margin-top: 10px;
+    padding: 9px 16px;
+  }
 }
 
 /* ---------- INFAMOUS BOOKS PAGES ---------- */
