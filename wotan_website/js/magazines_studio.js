@@ -1526,7 +1526,11 @@
 
           <div class="checkered-strip" aria-hidden="true"></div>
 
-          <section class="media-grid">${cardsHtml}</section>
+          <div class="media-carousel mag-gallery-carousel">
+            <button type="button" class="media-carousel-arrow" data-mag-scroll="prev" aria-label="Edições anteriores">‹</button>
+            <section class="media-grid media-carousel-track mag-gallery-track" aria-label="Edições da revista">${cardsHtml}</section>
+            <button type="button" class="media-carousel-arrow" data-mag-scroll="next" aria-label="Próximas edições">›</button>
+          </div>
 
           ${adminVisible ? `
             <div class="mag-studio-root" style="margin-top:12px;display:flex;justify-content:flex-end;">
@@ -1542,6 +1546,13 @@
 
     function wireGalleryEvents() {
       if (!hostEl) return;
+      const magTrack = hostEl.querySelector('.mag-gallery-track');
+      hostEl.querySelectorAll('[data-mag-scroll]').forEach(btn => btn.addEventListener('click', () => {
+        if (!magTrack) return;
+        const card = magTrack.querySelector('.mag-card-live');
+        const step = card ? card.getBoundingClientRect().width + 16 : magTrack.clientWidth * 0.8;
+        magTrack.scrollBy({ left: (btn.dataset.magScroll === 'next' ? 1 : -1) * step, behavior: 'smooth' });
+      }));
       hostEl.querySelectorAll('.mag-card-live[data-mag-idx]').forEach(cardEl => {
         const trigger = () => {
           const idx = Number(cardEl.dataset.magIdx);
