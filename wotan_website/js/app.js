@@ -1108,7 +1108,7 @@
     appEl.innerHTML = `
       <div class="page-shell">
         ${renderNav('home', root)}
-        <header class="hero-card">
+        <header class="hero-card home-hero-card">
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
@@ -1116,8 +1116,8 @@
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
-              <h1 class="hero-title" aria-label="WOTAN_RACE">WOTAN<span class="hero-title-checker" aria-hidden="true"></span><span class="accent">RACE</span></h1>
-              <div class="hero-kicker">CLANDESTINE STREET SERIES 2027</div>
+              <h1 class="hero-title home-brand-title" aria-label="WOTAN_RACE">WOTAN<span class="hero-title-checker" aria-hidden="true"></span><span class="accent">RACE</span></h1>
+              <div class="hero-kicker">CLANDESTINE STREET SERIES</div>
               <p class="hero-sub">Racing hearts. Roaring engines.</p>
             </div>
           </div>
