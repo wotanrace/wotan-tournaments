@@ -1599,6 +1599,17 @@ input {
   flex-direction: column;
 }
 
+.wotan-rules-modal .wotan-modal-close {
+  width: auto;
+  height: auto;
+  padding: 5px 12px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .rules-modal-scroll {
   padding: 18px 22px 24px;
   overflow-y: auto;
