@@ -1624,11 +1624,16 @@
       containerEl.innerHTML = `
         <div class="reg-s2-shell">
           <div class="reg-s2-top">
-            <div class="reg-s2-summary">
+            <div class="reg-s2-top-heading">
               <span class="reg-s2-badge">STEP 2</span>
-              <span class="reg-s2-meta">${escapeHtml(entry.nickname || '')} &bull; ${escapeHtml(entry.primaryCar || '')} / ${escapeHtml(entry.backupCar || '')} &bull; ${escapeHtml(entry.bestUtc || '')}</span>
+              <button type="button" id="regBackSlide1Btn" class="reg-back-btn">&larr; BACK</button>
             </div>
-            <button type="button" id="regBackSlide1Btn" class="reg-back-btn">&larr; BACK</button>
+            <div class="reg-s2-meta-grid">
+              <span class="reg-s2-meta-item"><strong>NICKNAME</strong>${escapeHtml(entry.nickname || '')}</span>
+              <span class="reg-s2-meta-item"><strong>CAR</strong>${escapeHtml(entry.primaryCar || '')}</span>
+              <span class="reg-s2-meta-item"><strong>NATIONALITY</strong>${escapeHtml(entry.nationality || '')}</span>
+              <span class="reg-s2-meta-item"><strong>UTC</strong>${escapeHtml(entry.bestUtc || '')}</span>
+            </div>
           </div>
 
           <div class="reg-s2-intro">
@@ -1641,9 +1646,9 @@
               <span class="reg-s2-method-label">EMAIL &amp; PASSWORD</span>
             </div>
             <form id="regS2EmailForm" class="reg-s2-email-form" novalidate>
-              <input id="regS2NickInput" class="pill-input" type="text" maxlength="40" placeholder="@nickname" value="${escapeHtml(entry.nickname || '')}" required>
               <input id="regS2EmailInput" class="pill-input" type="email" maxlength="100" placeholder="you@example.com" required>
               <input id="regS2PassInput" class="pill-input" type="password" minlength="6" maxlength="80" placeholder="Password (min 6 characters)" required>
+              <input id="regS2PassConfirmInput" class="pill-input" type="password" minlength="6" maxlength="80" placeholder="Confirm password" required>
               <button type="submit" id="regS2EmailBtn" class="submit-btn reg-submit-inside">FINISH &gt;&gt;&gt;</button>
             </form>
           </div>
@@ -1657,22 +1662,18 @@
 
           <div id="regSlide2Status" class="reg-inline-status" role="status" aria-live="polite"></div>
 
-          <div class="reg-s2-guest-row">
-            <button type="button" id="regS2GuestBtn" class="reg-s2-guest-btn">CONTINUE WITHOUT AN ACCOUNT</button>
-          </div>
         </div>
       `;
 
       const statusEl = document.getElementById('regSlide2Status');
       const backBtn = document.getElementById('regBackSlide1Btn');
       const emailForm = document.getElementById('regS2EmailForm');
-      const nickInput = document.getElementById('regS2NickInput');
       const emailInput = document.getElementById('regS2EmailInput');
       const passInput = document.getElementById('regS2PassInput');
+      const passConfirmInput = document.getElementById('regS2PassConfirmInput');
       const emailBtn = document.getElementById('regS2EmailBtn');
       const googleBtn = document.getElementById('regS2GoogleBtn');
       const githubBtn = document.getElementById('regS2GithubBtn');
-      const guestBtn = document.getElementById('regS2GuestBtn');
 
       function setStatus(type, msg) {
         if (!statusEl) return;
@@ -1682,7 +1683,7 @@
 
       function setBusy(state, labelOverride) {
         busy = Boolean(state);
-        [backBtn, emailBtn, googleBtn, githubBtn, guestBtn].forEach(b => {
+        [backBtn, emailBtn, googleBtn, githubBtn].forEach(b => {
           if (b) b.disabled = busy;
         });
         if (emailBtn && !busy) {
@@ -1701,8 +1702,9 @@
         ev.preventDefault();
         if (busy) return;
         const email = String(emailInput.value || '').trim().toLowerCase();
-        const nick = String(nickInput.value || '').trim();
+        const nick = String(entry.nickname || '').trim();
         const password = String(passInput.value || '');
+        const passwordConfirm = String(passConfirmInput.value || '');
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           setStatus('error', 'Please enter a valid email address.');
@@ -1712,12 +1714,12 @@
           setStatus('error', 'Password must be at least 6 characters.');
           return;
         }
-        if (nick.length < 2) {
-          setStatus('error', 'Nickname must be at least 2 characters.');
+        if (password !== passwordConfirm) {
+          setStatus('error', 'Passwords do not match.');
           return;
         }
-        if (nick.indexOf('@') !== -1 || nick.toLowerCase() === email) {
-          setStatus('error', 'Nickname must be different from your email (no @).');
+        if (nick.length < 2 || nick.indexOf('@') !== -1 || nick.toLowerCase() === email) {
+          setStatus('error', 'Return to Step 1 and enter a valid nickname.');
           return;
         }
 
@@ -1760,17 +1762,7 @@
         if (typeof opts.onOAuth === 'function') opts.onOAuth('github', setStatus);
       });
 
-      guestBtn.addEventListener('click', async () => {
-        if (busy) return;
-        setBusy(true);
-        setStatus('info', 'Saving registration without an account...');
-        if (typeof opts.onFinalize === 'function') {
-          const done = await opts.onFinalize({ linkAccount: false, sessionToken: '', setStatus });
-          if (!done) setBusy(false);
-        } else {
-          setBusy(false);
-        }
-      });
+
     }
 
     function renderBvtvPage(appEl) {
@@ -1871,6 +1863,105 @@
           ${renderFooter(root)}
         </div>
       `;
+    }
+
+    function renderGoatCupPage(appEl) {
+      const root = getRootPrefix();
+      const bayview = cfg.EVENTS && cfg.EVENTS.bayview;
+      const rockport = cfg.EVENTS && cfg.EVENTS.mw;
+      const cups = [
+        { key: 'bayview', event: bayview, label: 'GOAT CUP // BAYVIEW' },
+        { key: 'rockport', event: rockport, label: 'GOAT CUP // ROCKPORT' }
+      ];
+
+      appEl.innerHTML = `
+        <div class="page-shell">
+          ${renderNav('goat-cup', root)}
+          <header class="hero-card">
+            <div class="hero-bg-art" style="background-image:url('${root}${(bayview && bayview.headerArt) || 'assets/header_bayview.jpg'}')"></div>
+            <div class="hero-inner">
+              <div class="hero-logo-wrap">
+                <img src="${root}${(bayview && bayview.logo) || 'assets/logo_goat.jpg'}" alt="GOAT CUP">
+              </div>
+              <div class="hero-copy">
+                <div class="hero-badge"><span class="dot"></span><span>GOAT CUP // BAYVIEW & ROCKPORT</span></div>
+                <h1 class="hero-title">GOAT <span class="accent">CUP</span></h1>
+                <p class="hero-sub">Choose a cup. See every GOATED winner below.</p>
+              </div>
+            </div>
+          </header>
+          <div class="checkered-divider"></div>
+
+          <section class="goat-cup-choices" aria-label="Choose a GOAT CUP race">
+            ${cups.map(({ key, event, label }) => {
+              const raceRoute = event && (event.route || (event.slug + '/'));
+              return `
+                <a class="goat-cup-banner goat-cup-banner-${key}" href="${root}${raceRoute || ('register/race/' + key + '/')}" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${(event && event.headerArt) || ('assets/header_' + (key === 'rockport' ? 'mw' : 'bayview') + '.jpg')}')">
+                  <span class="goat-cup-banner-mark">${escapeHtml(label)}</span>
+                  <span class="goat-cup-banner-cta">OPEN CUP &gt;&gt;&gt;</span>
+                </a>
+              `;
+            }).join('')}
+          </section>
+
+          <section class="hud-card goat-winners-card">
+            <div class="hud-card-header"><span class="hud-header-accent">GOATED //</span> ALL GOAT CUP WINNERS</div>
+            <div class="hud-card-body">
+              <div class="goat-winners-table-wrap">
+                <table class="goat-winners-table">
+                  <thead><tr><th>CUP</th><th>GOATED</th><th>DATE</th><th>MONTH</th><th>SEASON</th></tr></thead>
+                  <tbody id="goatWinnersRows"><tr><td colspan="5" class="roster-empty">Loading GOATED winners...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          ${renderFooter(root)}
+        </div>
+      `;
+
+      const rowsEl = document.getElementById('goatWinnersRows');
+      const dateValue = value => {
+        const parsed = value ? new Date(value) : null;
+        return parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+      };
+      const formatDate = value => {
+        const date = dateValue(value);
+        return date ? date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }) : '—';
+      };
+      const formatMonth = value => {
+        const date = dateValue(value);
+        return date ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—';
+      };
+
+      Promise.all(cups.map(async cup => {
+        const response = await fetchInfamousBook(cup.key);
+        return (response && Array.isArray(response.entries) ? response.entries : []).map(entry => ({
+          ...entry,
+          cupLabel: cup.label.replace('GOAT CUP // ', ''),
+          winnerDate: entry.updatedAt || ''
+        }));
+      })).then(groups => {
+        if (!rowsEl || !document.body.contains(rowsEl)) return;
+        const winners = groups.flat().sort((a, b) => {
+          const dateDiff = (Date.parse(b.winnerDate) || 0) - (Date.parse(a.winnerDate) || 0);
+          return dateDiff || Number(b.chapterNum || 0) - Number(a.chapterNum || 0);
+        });
+        if (!winners.length) {
+          rowsEl.innerHTML = '<tr><td colspan="5" class="roster-empty">No GOATED winners recorded yet.</td></tr>';
+          return;
+        }
+        rowsEl.innerHTML = winners.map(winner => `
+          <tr>
+            <td><span class="goat-winner-cup">${escapeHtml(winner.cupLabel)}</span></td>
+            <td><strong>${escapeHtml(winner.driverNick || winner.title || '—')}</strong></td>
+            <td>${escapeHtml(formatDate(winner.winnerDate))}</td>
+            <td>${escapeHtml(formatMonth(winner.winnerDate))}</td>
+            <td>${escapeHtml(winner.season || ('Season ' + Number(winner.chapterNum || 1)))}</td>
+          </tr>
+        `).join('');
+      }).catch(() => {
+        if (rowsEl) rowsEl.innerHTML = '<tr><td colspan="5" class="roster-empty">Winner list unavailable.</td></tr>';
+      });
     }
 
     function renderPastWinnersPage(appEl, compKey) {
@@ -1985,6 +2076,7 @@
       renderRegAuthSlide: renderRegAuthSlide,
       renderBvtvPage: renderBvtvPage,
       render404Page: render404Page,
+      renderGoatCupPage: renderGoatCupPage,
       renderPastWinnersPage: renderPastWinnersPage,
       renderInfamousBookPage: renderPastWinnersPage
     };
@@ -2008,6 +2100,9 @@
     },
     render404Page: function (appEl, ctx) {
       return makeVaultPages(ctx).render404Page(appEl);
+    },
+    renderGoatCupPage: function (appEl, ctx) {
+      return makeVaultPages(ctx).renderGoatCupPage(appEl);
     },
     renderPastWinnersPage: function (appEl, ctx, compKey) {
       return makeVaultPages(ctx).renderPastWinnersPage(appEl, compKey);
