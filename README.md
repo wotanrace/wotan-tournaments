@@ -136,12 +136,6 @@
 
 <div align="center">
 
-### FAST ENTRY // LINKS
-
-[![REGISTER BAYVIEW](https://img.shields.io/badge/GOAT_CUP_BAYVIEW-REGISTER-E10600?style=flat-square&labelColor=0d0d13)](https://www.wotanrace.org/register/race/bayview/)
-[![REGISTER ROCKPORT](https://img.shields.io/badge/GOAT_CUP_ROCKPORT-REGISTER-E10600?style=flat-square&labelColor=0d0d13)](https://www.wotanrace.org/register/race/rockport/)
-[![REGISTER KHANDESTINE](https://img.shields.io/badge/KHANDESTINE_LEAGUE-REGISTER-16a34a?style=flat-square&labelColor=0d0d13)](https://www.wotanrace.org/register/race/khandestine/)
-[![WEB](https://img.shields.io/badge/WOTANRACE.ORG-OPEN_SITE-111116?style=flat-square)](https://www.wotanrace.org/)
 
 <sub>All website source files live inside <a href="./wotan_website"><code>wotan_website/</code></a>.</sub>
 
