@@ -1518,7 +1518,7 @@
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>PRINT // STREET ZINE // WOTANRACE.ORG</span></div>
                 <h1 class="hero-title">STREET <span class="accent">MAGAZINES</span></h1>
-                <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
+                <div class="hero-kicker">The Infamous Book of the Streets</div>
                 <p class="hero-sub">Official street magazine editions awarded to championship winners.</p>
               </div>
             </div>

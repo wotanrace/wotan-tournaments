@@ -1791,7 +1791,7 @@
                     <span class="signal-clandestine">CLANDESTINE</span><span class="signal-broadcast">BROADCAST</span><span class="signal-signal">SIGNAL</span>
                   </div>
                 </div>
-                <p class="hero-sub hero-sub-justified" aria-label="whiskey oscar tango alfa november"><span>whiskey</span><span>oscar</span><span class="hero-sub-tango">tango</span><span>alfa</span><span>november</span></p>
+                <p class="hero-sub hero-sub-justified" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER"><span>WHISKEY</span><span>OSCAR</span><span class="hero-sub-tango">TANGO</span><span>ALFA</span><span>NOVEMBER</span></p>
               </div>
             </div>
             <div class="bvtv-header-actions">
@@ -1882,8 +1882,8 @@
               </div>
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>GOAT CUP // BAYVIEW & ROCKPORT</span></div>
-                <h1 class="hero-title">GOAT <span class="accent">CUP</span></h1>
-                <p class="hero-sub">Choose a cup. See every GOATED winner below.</p>
+                <h1 class="hero-title">#GOAT <span class="accent">CUP</span></h1>
+                <p class="hero-sub">The streets crown the GOATED.<br>A new GOAT CUP edition every month.</p>
               </div>
             </div>
           </header>

@@ -1261,7 +1261,7 @@
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(opts.badge)}</span></div>
               <h1 class="hero-title">${opts.titleHtml}</h1>
-              <div class="hero-kicker">WOTAN RACE • CLANDESTINE STREET SERIES 2027</div>
+              <div class="hero-kicker">BAYVIEW STREET RECORDS</div>
               <p class="hero-sub">${escapeHtml(opts.subtitle)}</p>
             </div>
           </div>
@@ -1713,7 +1713,7 @@
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(ev.seasonBadge)} • SEASON ${initialSeason}</span></div>
-              <h1 class="hero-title">${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
+              <h1 class="hero-title" ${ev.key === 'league2027' ? 'style="white-space:nowrap;font-size:clamp(.88rem,2.8vw,2.2rem);letter-spacing:.01em"' : ''}>${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
               ${ev.heroKicker ? `<div class="hero-kicker">${escapeHtml(ev.heroKicker)}</div>` : ''}
               <p id="regHeroSeasonSub" class="hero-sub">Registration &amp; Historic - Season ${initialSeason}</p>
             </div>
@@ -2686,7 +2686,7 @@
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261207r';
+      s.src = root + 'js/app_vault.js?v=20261207s';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
