@@ -488,7 +488,7 @@ window.WOTAN_CONFIG = {
         { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
-      rulesPreview: 'Monthly event in Bayview. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
+      rulesPreview: '',
       fullRulesHtml: `
         <div class="rules-doc">
           <div class="rules-doc-hero">
@@ -582,7 +582,7 @@ window.WOTAN_CONFIG = {
         { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
       trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
-      rulesPreview: 'Monthly event in Rockport. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
+      rulesPreview: '',
       fullRulesHtml: `
         <div class="rules-doc">
           <div class="rules-doc-hero">
