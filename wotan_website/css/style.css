@@ -4701,3 +4701,50 @@ input {
 .admin-registration-count { margin-left:auto; color:var(--muted); font-size:.8rem; }
 .admin-registration-table { min-width:920px; }
 .admin-car-color { display:inline-block; width:12px; height:12px; margin-left:5px; vertical-align:middle; border:1px solid #fff; border-radius:50%; background:var(--admin-car-color); }
+
+/* Mobile-only collapsible registration panels */
+.mobile-collapse-toggle {
+  display: none;
+}
+@media (max-width: 640px) {
+  .cockpit-grid .mobile-collapsible-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .cockpit-grid .mobile-collapsible-card.mobile-collapsed > .hud-card-body {
+    display: none !important;
+  }
+  .cockpit-grid .mobile-collapse-toggle {
+    display: inline-flex;
+    flex: 0 0 30px;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--red);
+    border-radius: 50%;
+    color: var(--red-glow);
+    background: #08080b;
+    cursor: pointer;
+  }
+  .mobile-collapse-icon {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .18s ease;
+  }
+  .mobile-collapsible-card:not(.mobile-collapsed) .mobile-collapse-icon {
+    transform: rotate(180deg);
+  }
+  .reg-card-header .mobile-collapse-toggle {
+    margin-left: auto;
+  }
+}
