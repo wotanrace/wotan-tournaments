@@ -482,7 +482,7 @@ window.WOTAN_CONFIG = {
       trackArt: 'assets/track_bayview.svg',
       trackSpecs: [
         { title: 'LOCATION', sub: 'BV HIGHWAY', accent: 'muted' },
-        { title: 'DATE', sub: '20 DEC 2026 • 20 JAN 2027 • 20 FEB 2027', accent: 'muted' },
+        { title: 'DATE', sub: '20 DEC', accent: 'muted' },
         { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
         { title: 'LENGTH', sub: '3 LAPS • 3.92 KM', accent: 'muted' }
       ],
@@ -576,7 +576,7 @@ window.WOTAN_CONFIG = {
       trackArt: 'assets/track_mw.svg',
       trackSpecs: [
         { title: 'LOCATION', sub: 'ROSEWOOD LOOP • HIGHWAY 99', accent: 'muted' },
-        { title: 'DATE', sub: '20 DEC 2026 • 20 JAN 2027 • 20 FEB 2027', accent: 'muted' },
+        { title: 'DATE', sub: '20 DEC', accent: 'muted' },
         { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
         { title: 'LENGTH', sub: '3 LAPS • 7.00 KM', accent: 'muted' }
       ],
