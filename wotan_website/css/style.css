@@ -5133,3 +5133,32 @@ input {
 .roster-nick-wrap .px-pilot-avatar-photo {
   object-position: center 24%;
 }
+
+
+.roster-card-header { height:58px; min-height:58px; padding:0 18px; flex-wrap:nowrap; align-items:center; }
+.roster-header-title { flex-wrap:nowrap; white-space:nowrap; gap:12px; overflow:hidden; }
+.roster-driver-count-badge { margin-left:6px; }
+.roster-header-stats { justify-content:flex-start; margin-left:0; }
+.roster-desktop-label { display:inline; }
+.roster-mobile-label, .roster-mobile-details-row { display:none; }
+@media (max-width:640px) {
+  .roster-header-stats { justify-content:flex-start; margin-left:0; padding-left:0; }
+  .roster-header-stats .roster-header-stat:nth-child(2) { display:inline-flex !important; }
+  .roster-table { min-width:100%; table-layout:fixed; }
+  .roster-table th, .roster-table td { padding:8px 5px; font-size:.68rem; }
+  .roster-table th:nth-child(n+5), .roster-table tbody tr:not(.roster-mobile-details-row) td:nth-child(n+5) { display:none; }
+  .roster-table th:nth-child(1), .roster-table td:nth-child(1) { width:30%; }
+  .roster-table th:nth-child(2), .roster-table td:nth-child(2) { width:40px; }
+  .roster-table th:nth-child(3), .roster-table td:nth-child(3) { width:22%; }
+  .roster-table th:nth-child(4), .roster-table td:nth-child(4) { width:auto; overflow-wrap:anywhere; }
+  .roster-desktop-label { display:none !important; }
+  .roster-mobile-label { display:inline !important; }
+  .roster-mobile-details-row { display:table-row; }
+  .roster-mobile-details-row > td { padding:0 !important; border-bottom:1px solid var(--border-subtle); }
+  .roster-driver-details { margin:0 4px 8px; border:1px solid var(--border-subtle); border-radius:8px; background:var(--bg-panel); }
+  .roster-driver-details summary { padding:8px 10px; color:var(--silver); cursor:pointer; font:700 .66rem var(--font-display); list-style:none; }
+  .roster-driver-details summary::-webkit-details-marker { display:none; }
+  .roster-driver-details-content { display:grid; gap:6px; padding:0 10px 10px; color:var(--white); font-size:.72rem; }
+  .roster-driver-details-content span { display:grid; grid-template-columns:90px minmax(0,1fr); gap:8px; overflow-wrap:anywhere; }
+  .roster-driver-details-content strong { color:var(--muted); font:700 .62rem var(--font-display); }
+}

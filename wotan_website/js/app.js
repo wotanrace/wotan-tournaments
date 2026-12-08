@@ -1870,6 +1870,9 @@ function renderMediaComingSoonPage(appEl, opts) {
     const goatRoute = eventKey === 'bayview' ? 'register/goat/bayview/' : (eventKey === 'mw' || eventKey === 'rockport' ? 'register/goat/rockport/' : '');
     const competitionHref = linkBase + (goatRoute || ev.route || ('register/race/' + eventKey + '/'));
     const initialSeason = getClientCurrentSeason(ev);
+    const rosterLocationTag = (ev.trackSpecs || []).find(item => item.title === 'LOCATION')?.sub || '';
+    const rosterDateTag = (ev.trackSpecs || []).find(item => item.title === 'DATE')?.sub || '';
+    const isGoatCupEvent = eventKey === 'bayview' || eventKey === 'mw' || eventKey === 'rockport';
     const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
     const lastWinnersSlug = eventKey === 'bayview' ? 'bayview' : (eventKey === 'mw' || eventKey === 'rockport' ? 'rockport' : 'khandestine');
     const resultsButtonHtml = `
@@ -2056,6 +2059,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hud-card-body" id="rosterBodyContent">
             <div class="roster-header-stats">
               <div class="roster-header-stat roster-season-stat"><span id="rosterSeasonTag">SEASON ${initialSeason}</span></div>
+              ${rosterLocationTag ? `<div class="roster-header-stat"><span class="stat-label">LOCATION</span><span>${escapeHtml(rosterLocationTag)}</span></div>` : ''}
+              ${rosterDateTag ? `<div class="roster-header-stat"><span class="stat-label">DATE</span><span>${escapeHtml(rosterDateTag)}</span></div>` : ''}
               <div class="roster-header-stat">
                 <span class="stat-label">COUNTRIES</span>
                 <span id="statNationalities" class="stat-value">0</span>
@@ -2068,11 +2073,11 @@ function renderMediaComingSoonPage(appEl, opts) {
                 <thead>
                   <tr>
                     <th>NICKNAME</th>
-                    <th>DISCORD</th>
                     <th class="flag-col">FLAG</th>
                     <th>COUNTRY</th>
-                    <th>PRIMARY CAR</th>
-                    <th>BACKUP CAR</th>
+                    <th>CAR 1</th>
+                    <th>DISCORD</th>
+                    <th>BACKUP</th>
                     <th>BEST UTC</th>
                   </tr>
                 </thead>
@@ -2087,13 +2092,13 @@ function renderMediaComingSoonPage(appEl, opts) {
         <section class="hud-card event-past-winners-card mobile-collapsible-card" aria-label="Past Winners">
           <span class="event-past-winners-seal" aria-hidden="true"><img src="${root}${ev.logo}" alt=""></span>
           <div class="hud-card-header mobile-collapsible-header">
-            <span><span class="hud-header-accent">05 //</span> ${(eventKey === 'bayview' || eventKey === 'mw') ? 'GOAT HISTORIC // PAST WINNERS' : 'PAST WINNERS'}</span>
+            <span><span class="hud-header-accent">05 //</span> ${(eventKey === 'bayview' || eventKey === 'mw') ? 'GOAT HISTORIC' : 'PAST WINNERS'}</span>
             <button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Past Winners"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           </div>
           <div class="hud-card-body">
             <div class="roster-table-wrap">
               <table class="roster-table">
-                <thead><tr><th>SEASON</th><th>WINNER</th><th>DATE</th><th>CAR</th><th>REWARD</th></tr></thead>
+                <thead><tr><th>SEASON</th><th>WINNER</th><th>DATE</th><th>CAR</th>\${isGoatCupEvent ? '' : '<th>REWARD</th>'}</tr></thead>
                 <tbody id="eventPastWinnersRows"><tr><td colspan="5" class="roster-empty">Loading past winners...</td></tr></tbody>
               </table>
             </div>
@@ -2116,10 +2121,9 @@ function renderMediaComingSoonPage(appEl, opts) {
             <td>${escapeHtml(w.season || ('SEASON ' + Number(w.chapterNum || 1)))}</td>
             <td><strong>${escapeHtml(w.driverNick || w.title || 'Season Winner')}</strong></td>
             <td>${escapeHtml(w.raceDate || w.eventDate || w.date || '—')}</td>
-            <td>${escapeHtml(w.vehicle || '—')}</td>
-            <td>${escapeHtml(w.recordStat || '—')}</td>
+            <td>${escapeHtml(w.vehicle || '—')}</td>${isGoatCupEvent ? '' : `<td>${escapeHtml(w.recordStat || '—')}</td>`}
           </tr>
-        `).join('') : '<tr><td colspan="5" class="roster-empty">No past winners recorded yet.</td></tr>';
+        `).join('') : '<tr><td colspan="${isGoatCupEvent ? 4 : 5}" class="roster-empty">No past winners recorded yet.</td></tr>';
       });
     }
 
@@ -2314,22 +2318,30 @@ function renderMediaComingSoonPage(appEl, opts) {
         return px && px.buildPilotAvatarBadgeHtml ? px.buildPilotAvatarBadgeHtml(item, k) : '';
       };
 
-      rosterBody.innerHTML = entries.map((item, idx) => `
+      rosterBody.innerHTML = entries.map((item, idx) => {
+        const nickname = String(item.nickname || '');
+        const nationality = String(item.nationality || '');
+        const mobileNickname = Array.from(nickname).slice(0, 5).join('');
+        const mobileNationality = Array.from(nationality).slice(0, 5).join('');
+        return `
         <tr>
-          <td>
-            <div class="roster-nick-wrap">
-              ${badgeFor(item, idx)}
-              <strong>${escapeHtml(item.nickname)}</strong>
-            </div>
-          </td>
-          <td>${escapeHtml(item.discord)}</td>
-          <td class="flag-cell">${renderFlagDot(item.nationality)}</td>
-          <td>${escapeHtml(item.nationality)}</td>
+          <td><div class="roster-nick-wrap">${badgeFor(item, idx)}<strong class="roster-desktop-label">${escapeHtml(nickname)}</strong><strong class="roster-mobile-label" title="${escapeHtml(nickname)}">${escapeHtml(mobileNickname)}</strong></div></td>
+          <td class="flag-cell">${renderFlagDot(nationality)}</td>
+          <td><span class="roster-desktop-label">${escapeHtml(nationality)}</span><span class="roster-mobile-label" title="${escapeHtml(nationality)}">${escapeHtml(mobileNationality)}</span></td>
           <td>${escapeHtml(item.primaryCar)}</td>
+          <td>${escapeHtml(item.discord)}</td>
           <td>${escapeHtml(item.backupCar)}</td>
           <td>${escapeHtml(item.bestUtc)}</td>
         </tr>
-      `).join('');
+        <tr class="roster-mobile-details-row"><td colspan="7"><details class="roster-driver-details">
+          <summary>+ DETAILS</summary>
+          <div class="roster-driver-details-content">
+            <span><strong>DISCORD</strong>${escapeHtml(item.discord)}</span>
+            <span><strong>BACKUP</strong>${escapeHtml(item.backupCar)}</span>
+            <span><strong>BEST UTC</strong>${escapeHtml(item.bestUtc)}</span>
+          </div>
+        </details></td></tr>`;
+      }).join('');;
 
       rosterMobile.innerHTML = '';
 
