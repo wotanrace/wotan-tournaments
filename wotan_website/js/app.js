@@ -1131,7 +1131,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_khandestine_2027.webp')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
