@@ -1082,6 +1082,7 @@
     }));
     Object.keys(vars).forEach(key => hero.style.setProperty(key, vars[key]));
   }
+  window.WotanApplyHomeHeroEffects = applyHomeHeroEffects;
 
   function renderHome(appEl) {
     const root = getRootPrefix();
@@ -1114,7 +1115,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png?v=20261208heroconfig1')"></div>
+          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png?v=20261208heroeditor2')"></div>
           <div class="hero-inner">
             <div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div>
             <div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div>
@@ -1123,20 +1124,20 @@
               <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
             </div>
             <div class="home-hero-smoke" aria-hidden="true">
-              <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png?v=20261208heroconfig1" alt="">
-              <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png?v=20261208heroconfig1" alt="">
+              <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png?v=20261208heroeditor2" alt="">
+              <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="home-card-particles" aria-hidden="true">
-              <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroconfig1" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroconfig1" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroconfig1" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroconfig1" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroconfig1" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroconfig1" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroconfig1" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroconfig1" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroconfig1" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroconfig1" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroconfig1" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroconfig1" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroeditor2" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroeditor2" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroeditor2" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroeditor2" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroeditor2" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroeditor2" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroeditor2" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroeditor2" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroeditor2" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroeditor2" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroeditor2" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroeditor2" alt=""></span></span>
             </div>
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
@@ -1459,8 +1460,8 @@
           <div class="hero-bg-art" style="background-image:url('${root}${opts.headerArt}')"></div>
           <div class="hero-inner">
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}${opts.logo}" alt="${escapeHtml(opts.logoAlt)}">
@@ -1576,8 +1577,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hero-bg-art" style="background-image:url('${root}${opts.headerArt}')"></div>
           <div class="hero-inner">
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}${opts.logo}" alt="${escapeHtml(opts.logoAlt)}">
@@ -1686,8 +1687,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Socials">
@@ -1717,8 +1718,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap"><img src="${root}assets/logo_league2027.jpg" alt="Wotan Race"></div>
             <div class="hero-copy">
@@ -2165,8 +2166,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hero-bg-art" style="background-image:url('${root}${eventHeroArt}')"></div>
           <div class="hero-inner">
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)}">
@@ -3103,8 +3104,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hero-bg-art" style="background-image:url('${root}${(ev && ev.headerArt) || 'assets/header_league2027.jpg'}')"></div>
           <div class="hero-inner">
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}${(ev && ev.logo) || 'assets/logo_league2027.jpg'}" alt="Khandestine League Logo">
@@ -3436,8 +3437,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hero-bg-art" style="background-image:url('${root}${art}')"></div>
           <div class="hero-inner">
             <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroconfig1" alt="">
+              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
+              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroeditor2" alt="">
             </div>
             <div class="hero-logo-wrap"><img src="${root}${logo}" alt="Peak Squad"></div>
             <div class="hero-copy">
@@ -3593,7 +3594,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208heroconfig1';
+      s.src = root + 'js/app_vault.js?v=20261208heroeditor2';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

@@ -17,12 +17,17 @@
     };
     function normalizeHomeHeroConfig(raw) {
       const config = raw && typeof raw === 'object' ? raw : {};
+      const mergeNumbers = (defaults, incoming) => Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
+        const value = incoming && incoming[key];
+        const number = Number(value);
+        return [key, value !== '' && value !== null && value !== undefined && Number.isFinite(number) ? number : fallback];
+      }));
       return {
-        flags:Object.assign({},HOME_HERO_DEFAULTS.flags,config.flags||{}),
-        parallax:Object.assign({},HOME_HERO_DEFAULTS.parallax,config.parallax||{}),
+        flags:mergeNumbers(HOME_HERO_DEFAULTS.flags,config.flags),
+        parallax:mergeNumbers(HOME_HERO_DEFAULTS.parallax,config.parallax),
         neon:{
-          desktop:Object.assign({},HOME_HERO_DEFAULTS.neon.desktop,config.neon&&config.neon.desktop||{}),
-          mobile:Object.assign({},HOME_HERO_DEFAULTS.neon.mobile,config.neon&&config.neon.mobile||{})
+          desktop:mergeNumbers(HOME_HERO_DEFAULTS.neon.desktop,config.neon&&config.neon.desktop),
+          mobile:mergeNumbers(HOME_HERO_DEFAULTS.neon.mobile,config.neon&&config.neon.mobile)
         }
       };
     }
@@ -340,7 +345,10 @@
 
       function renderAdminHomeHeroTab() {
         const c = normalizeHomeHeroConfig(adminState.homeHero);
-        const field = (path, label, value, min, max, step) => `<label class="admin-home-hero-field"><span>${label}</span><input class="admin-input" type="number" min="${min}" max="${max}" step="${step}" data-home-hero-setting="${path}" value="${escapeHtml(value)}"></label>`;
+        const field = (path, label, value, min, max, step, unit = '') => {
+          const displayUnit = unit || (path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') ? '%' : '');
+          return `<label class="admin-home-hero-field"><span>${label}</span><div class="admin-home-hero-range"><input type="range" min="${min}" max="${max}" step="${step}" data-home-hero-setting="${path}" value="${escapeHtml(value)}"><output data-home-hero-value="${path}">${escapeHtml(value)}${displayUnit}</output></div></label>`;
+        };
         const flags = [
           ['flags.leftAngle','LEFT FLAG ANGLE',c.flags.leftAngle,-90,90,1],['flags.rightAngle','RIGHT FLAG ANGLE',c.flags.rightAngle,-90,90,1],
           ['flags.leftScale','LEFT FLAG SCALE',c.flags.leftScale,0.2,1.5,0.01],['flags.rightScale','RIGHT FLAG SCALE',c.flags.rightScale,0.2,1.5,0.01],
@@ -357,9 +365,10 @@
         ];
         const neonRows = device => {
           const n = c.neon[device];
-          return `<div class="admin-home-hero-neon-row"><strong>${device.toUpperCase()}</strong>${field(`neon.${device}.leftStart`,'LEFT NEON START (%)',n.leftStart,0,100,0.1)}${field(`neon.${device}.leftEnd`,'LEFT NEON END (%)',n.leftEnd,0,100,0.1)}${field(`neon.${device}.rightStart`,'RIGHT NEON START (%)',n.rightStart,0,100,0.1)}${field(`neon.${device}.rightEnd`,'RIGHT NEON END (%)',n.rightEnd,0,100,0.1)}</div>`;
+          return `<div class="admin-home-hero-neon-row"><strong>${device.toUpperCase()}</strong>${field(`neon.${device}.leftStart`,'LEFT NEON START',n.leftStart,0,100,0.1,'%')}${field(`neon.${device}.leftEnd`,'LEFT NEON END',n.leftEnd,0,100,0.1,'%')}${field(`neon.${device}.rightStart`,'RIGHT NEON START',n.rightStart,0,100,0.1,'%')}${field(`neon.${device}.rightEnd`,'RIGHT NEON END',n.rightEnd,0,100,0.1,'%')}</div>`;
         };
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
+          <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> MOVE POINTER OVER THE BANNER</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div><div class="hero-logo-wrap"><img src="${root}assets/wotan_race_logo.png" alt=""></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HOME HERO //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-grid">${flags.map(item => field(...item)).join('')}</div></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">PARALLAX //</span> MOUSE • GYROSCOPE • SCROLL</div><div class="hud-card-body"><div class="admin-home-hero-grid">${parallax.map(item => field(...item)).join('')}</div></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">NEON //</span> START &amp; END POSITIONS INSIDE THE FRAME</div><div class="hud-card-body admin-home-hero-neon">${neonRows('desktop')}${neonRows('mobile')}</div></section>
@@ -1261,8 +1270,8 @@
 
         if (adminState.activeTab === 'home-hero') {
           const form = document.getElementById('admHomeHeroForm');
-          if (form) form.addEventListener('submit', async event => {
-            event.preventDefault();
+          const preview = form && form.querySelector('.admin-home-hero-preview');
+          const readHomeHeroControls = () => {
             const next = normalizeHomeHeroConfig(adminState.homeHero);
             form.querySelectorAll('[data-home-hero-setting]').forEach(input => {
               const parts = input.dataset.homeHeroSetting.split('.');
@@ -1270,6 +1279,59 @@
               for (let i = 0; i < parts.length - 1; i++) target = target[parts[i]];
               target[parts[parts.length - 1]] = Number(input.value);
             });
+            return next;
+          };
+          let previewPointerX = 0;
+          let previewPointerY = 0;
+          const updatePreviewParallax = (x, y) => {
+            if (!preview) return;
+            const p = normalizeHomeHeroConfig(adminState.homeHero).parallax;
+            const layers = [
+              ['.home-hero-wallpaper',3,2,'wallpaper'],
+              ['.home-hero-hummer-left',-7,3,'hummers'],
+              ['.home-hero-hummer-right',7,3,'hummers'],
+              ['.home-hero-smoke',-10,-4,'smoke'],
+              ['.hero-logo-wrap',2,-2,'logo']
+            ];
+            layers.forEach(([selector,scaleX,scaleY,group]) => {
+              const el = preview.querySelector(selector);
+              if (!el) return;
+              const gainX = Number(p.mouseX) / 100 * Number(p[group]) / 100;
+              const gainY = Number(p.mouseY) / 100 * Number(p[group]) / 100;
+              el.style.setProperty('--parallax-x', `${(x * scaleX * gainX).toFixed(2)}px`);
+              el.style.setProperty('--parallax-y', `${(y * scaleY * gainY).toFixed(2)}px`);
+            });
+          };
+          if (form) {
+            form.querySelectorAll('[data-home-hero-setting]').forEach(input => {
+              input.addEventListener('input', () => {
+                const next = readHomeHeroControls();
+                adminState.homeHero = next;
+                window.WotanHomeHeroConfig = next;
+                if (preview && window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview, next);
+                updatePreviewParallax(previewPointerX, previewPointerY);
+                const output = input.closest('.admin-home-hero-field')?.querySelector('output');
+                const path = input.dataset.homeHeroSetting;
+                if (output) output.textContent = `${input.value}${path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') || path.startsWith('neon.') ? '%' : ''}`;
+              });
+            });
+          }
+          if (preview) {
+            preview.addEventListener('pointermove', event => {
+              const bounds = preview.getBoundingClientRect();
+              previewPointerX = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
+              previewPointerY = ((event.clientY - bounds.top) / bounds.height - .5) * 2;
+              updatePreviewParallax(previewPointerX, previewPointerY);
+            });
+            preview.addEventListener('pointerleave', () => {
+              previewPointerX = previewPointerY = 0;
+              updatePreviewParallax(0,0);
+            });
+            if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview, adminState.homeHero);
+          }
+          if (form) form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const next = readHomeHeroControls();
             for (const device of ['desktop','mobile']) {
               const n = next.neon[device];
               if (!(n.leftStart < n.leftEnd && n.rightStart < n.rightEnd)) {
