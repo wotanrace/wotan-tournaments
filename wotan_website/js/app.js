@@ -2098,7 +2098,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="hud-card-body">
             <div class="roster-table-wrap">
               <table class="roster-table">
-                <thead><tr><th>SEASON</th><th>WINNER</th><th>DATE</th><th>CAR</th>\${isGoatCupEvent ? '' : '<th>REWARD</th>'}</tr></thead>
+                <thead><tr><th>SEASON</th><th>WINNER</th><th>DATE</th><th>CAR</th>${isGoatCupEvent ? '' : '<th>REWARD</th>'}</tr></thead>
                 <tbody id="eventPastWinnersRows"><tr><td colspan="5" class="roster-empty">Loading past winners...</td></tr></tbody>
               </table>
             </div>
@@ -2123,7 +2123,7 @@ function renderMediaComingSoonPage(appEl, opts) {
             <td>${escapeHtml(w.raceDate || w.eventDate || w.date || '—')}</td>
             <td>${escapeHtml(w.vehicle || '—')}</td>${isGoatCupEvent ? '' : `<td>${escapeHtml(w.recordStat || '—')}</td>`}
           </tr>
-        `).join('') : '<tr><td colspan="${isGoatCupEvent ? 4 : 5}" class="roster-empty">No past winners recorded yet.</td></tr>';
+        `).join('') : isGoatCupEvent ? '<tr><td colspan="4" class="roster-empty">No past winners recorded yet.</td></tr>' : '<tr><td colspan="5" class="roster-empty">No past winners recorded yet.</td></tr>';
       });
     }
 

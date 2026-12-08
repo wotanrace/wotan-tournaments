@@ -5135,7 +5135,7 @@ input {
 }
 
 
-.roster-card-header { height:58px; min-height:58px; padding:0 18px; flex-wrap:nowrap; align-items:center; }
+.roster-card-header { height:46px; min-height:46px; padding:0 18px; flex-wrap:nowrap; align-items:center; }
 .roster-header-title { flex-wrap:nowrap; white-space:nowrap; gap:12px; overflow:hidden; }
 .roster-driver-count-badge { margin-left:6px; }
 .roster-header-stats { justify-content:flex-start; margin-left:0; }
