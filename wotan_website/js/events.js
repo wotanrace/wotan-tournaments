@@ -665,7 +665,7 @@ window.WOTAN_CONFIG = {
       heroTitleHtml: 'KHANDESTINE <span class="accent">//</span> LEAGUE',
       heroKicker: 'A CLANDESTINE RACER KHAN-DESTINED.',
       seasonBadge: 'ANNUAL POINTS',
-      subtitle: 'ONLY ONE KHAN, ABOVE ALL. ANNUAL SEASON.'
+      subtitle: 'ONLY ONE KHAN, ABOVE ALL. ANNUAL SEASON.',
       sectionRightTitle: 'WINNER REWARDS',
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_league2027.svg',
