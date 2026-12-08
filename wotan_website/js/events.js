@@ -151,7 +151,7 @@ window.WOTAN_CONFIG = {
       titleHtml: 'GOAT WINNERS <span class="accent">//</span> BAYVIEW',
       kicker: 'BAYVIEW SEASON CHAMPIONS',
       description: 'Official list of past winners by season in GOAT CUP - Bayview.',
-      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview4',
+      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview5',
       logo: 'assets/logo_goat.jpg',
       eventKey: 'bayview',
       eventRoute: 'register/goat/bayview/',
@@ -552,7 +552,7 @@ window.WOTAN_CONFIG = {
       prizeHeadline: '1,000,000 COINS + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/15eE0P9VyzdWFkNXcLu93N47LodClj5-sKzM55B83-2Y/edit?gid=0#gid=0',
       logo: 'assets/logo_goat.jpg',
-      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview4',
+      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview5',
       rewardsArt: 'assets/rewards_bayview.png',
       rewardsList: [
         { kicker: 'WINNER OF', value: '1,000,000 COINS', accent: 'white' },
