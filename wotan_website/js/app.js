@@ -1946,7 +1946,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       if(startedAt===null)startedAt=now;
       ctx.strokeStyle='rgba(150,155,175,.045)';ctx.lineWidth=1;for(let x=18;x<w;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=18;y<h;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
       ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(174,180,198,.13)';streetPaths.forEach((road,i)=>{trace(road,project,false);ctx.lineWidth=i%4===0?1.2:.75;ctx.stroke();});
-      trace(inner,project,true);ctx.strokeStyle='rgba(196,201,216,.18)';ctx.lineWidth=1.15;ctx.stroke();
+      trace(inner,project,true);ctx.strokeStyle='rgba(196,201,216,.33)';ctx.lineWidth=1.15;ctx.stroke();
       trace(main,project,true);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=12;ctx.strokeStyle='rgba(230,25,56,.62)';ctx.lineWidth=8;ctx.stroke();ctx.shadowBlur=0;trace(main,project,true);ctx.strokeStyle='#d5d5df';ctx.lineWidth=5;ctx.stroke();trace(main,project,true);ctx.strokeStyle='#181821';ctx.lineWidth=2.6;ctx.stroke();trace(main,project,true);ctx.setLineDash([3,5]);ctx.lineDashOffset=-(now*.014);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=.7;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
       const [sx,sy]=project(route[0]),heading=Math.atan2(route[1][1]-route[0][1],route[1][0]-route[0][0]),cell=4,cols=8;
       ctx.save();ctx.translate(sx,sy);ctx.rotate(heading+Math.PI/2);for(let c=0;c<cols;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#14141a':'#f3efe6';ctx.fillRect(-cols*cell/2+c*cell,-cell+r*cell,cell,cell);}ctx.restore();
@@ -3365,7 +3365,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208goattitles2';
+      s.src = root + 'js/app_vault.js?v=20261208rockportinner33';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
