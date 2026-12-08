@@ -755,6 +755,7 @@
     ];
     return `
       <nav class="top-nav" aria-label="Primary Navigation">
+        <span class="nav-language-control" aria-label="Language: English"><span class="nav-language-dot"></span><span role="img" aria-label="English">🇬🇧</span><span>EN</span></span>
         <a class="nav-brand" href="${homeHref}">
           <span style="display:inline-flex;align-items:center;gap:8px;"><span class="nav-dot"></span><span>wotanrace.org</span></span>
         </a>
@@ -2047,6 +2048,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               <button type="button" class="roster-collapse-toggle" id="rosterCollapseToggle" aria-expanded="true" aria-controls="rosterBodyContent">
                 <span class="hud-header-accent">04 //</span>
                 <span id="rosterSeasonHeading">REGISTERED DRIVERS</span>
+                <span id="rosterDriverCountBadge" class="roster-driver-count-badge" aria-label="Registered driver count">0</span>
                 <span class="roster-collapse-chevron" aria-hidden="true"></span>
               </button>
               <span id="rosterSeasonTabs" class="roster-season-tabs"></span>
@@ -2087,12 +2089,44 @@ function renderMediaComingSoonPage(appEl, opts) {
             <div id="rosterMobile" class="roster-cards-mobile"></div>
           </div>
         </section>
+        <section class="hud-card event-past-winners-card mobile-collapsible-card" aria-label="Past Winners">
+          <span class="event-past-winners-seal" aria-hidden="true"><img src="${root}${ev.logo}" alt=""></span>
+          <div class="hud-card-header mobile-collapsible-header">
+            <span><span class="hud-header-accent">05 //</span> PAST WINNERS</span>
+            <button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Past Winners"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
+          <div class="hud-card-body">
+            <div class="roster-table-wrap">
+              <table class="roster-table">
+                <thead><tr><th>SEASON</th><th>WINNER</th><th>DATE</th><th>CAR</th><th>REWARD</th></tr></thead>
+                <tbody id="eventPastWinnersRows"><tr><td colspan="5" class="roster-empty">Loading past winners...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
     ensureVaultModule().catch(() => {});
+    const eventPastWinnersRows = document.getElementById('eventPastWinnersRows');
+    if (eventPastWinnersRows) {
+      fetchInfamousBook(lastWinnersSlug).then(data => {
+        const winners = (data && Array.isArray(data.entries) ? data.entries : [])
+          .slice()
+          .sort((a, b) => Number(a.chapterNum || 999) - Number(b.chapterNum || 999));
+        eventPastWinnersRows.innerHTML = winners.length ? winners.map(w => `
+          <tr>
+            <td>${escapeHtml(w.season || ('SEASON ' + Number(w.chapterNum || 1)))}</td>
+            <td><strong>${escapeHtml(w.driverNick || w.title || 'Season Winner')}</strong></td>
+            <td>${escapeHtml(w.raceDate || w.eventDate || w.date || '—')}</td>
+            <td>${escapeHtml(w.vehicle || '—')}</td>
+            <td>${escapeHtml(w.recordStat || '—')}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="5" class="roster-empty">No past winners recorded yet.</td></tr>';
+      });
+    }
 
     const rulesModalBtn = document.getElementById('openRulesModalBtn');
     if (rulesModalBtn) {
@@ -2208,6 +2242,7 @@ function renderMediaComingSoonPage(appEl, opts) {
 
     const statusBanner = document.getElementById('statusBanner');
     const statDrivers = document.getElementById('statDrivers');
+    const rosterDriverCountBadge = document.getElementById('rosterDriverCountBadge');
     const statNationalities = document.getElementById('statNationalities');
     const rosterBody = document.getElementById('rosterBody');
     const rosterMobile = document.getElementById('rosterMobile');
@@ -2266,7 +2301,9 @@ function renderMediaComingSoonPage(appEl, opts) {
       }
 
       const entries = (payload && payload.entries) ? payload.entries : [];
-      statDrivers.textContent = String((payload && payload.totalDrivers != null) ? payload.totalDrivers : entries.length);
+      const driverCount = String((payload && payload.totalDrivers != null) ? payload.totalDrivers : entries.length);
+      statDrivers.textContent = driverCount;
+      if (rosterDriverCountBadge) rosterDriverCountBadge.textContent = driverCount;
       statNationalities.textContent = String((payload && payload.uniqueNationalities != null) ? payload.uniqueNationalities : 0);
 
       if (!entries.length) {
@@ -2325,6 +2362,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       const apiUrl = getApiUrl();
       if (!apiUrl) {
         statDrivers.textContent = '0';
+        if (rosterDriverCountBadge) rosterDriverCountBadge.textContent = '0';
         statNationalities.textContent = '0';
         rosterBody.innerHTML = '<tr><td colspan="7" class="roster-empty">Registration service is not configured yet.</td></tr>';
         rosterMobile.innerHTML = '<div class="roster-empty">Registration service is not configured yet.</div>';
