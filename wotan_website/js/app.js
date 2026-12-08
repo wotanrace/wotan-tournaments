@@ -738,7 +738,8 @@
       { key: 'dvds', label: 'DVD', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAG', href: linkBase + 'magazines/' },
       { key: 'bvtv', label: 'LIVE', href: linkBase + 'bvtv/', live: true },
-      { key: 'socials', label: 'LINKS', href: linkBase + 'socials/' }
+      { key: 'socials', label: 'LINKS', href: linkBase + 'socials/' },
+      { key: 'suggestions', label: 'SUGGESTIONS', href: linkBase + 'suggestions/' }
     ];
     return `
       <nav class="top-nav" aria-label="Primary Navigation">
@@ -1492,6 +1493,65 @@ function renderMediaComingSoonPage(appEl, opts) {
       </div>
     `;
   }
+
+  function renderSuggestionsPage(appEl) {
+    const root = getRootPrefix();
+    const signedIn = Boolean(vaultState.user && vaultState.sessionToken && !vaultState.user.needsNickname);
+    appEl.innerHTML = `
+      <div class="page-shell compact-viewport">
+        ${renderNav('suggestions', root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap"><img src="${root}assets/logo_league2027.jpg" alt="Wotan Race"></div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>COMMUNITY FEEDBACK // WOTAN RACE</span></div>
+              <h1 class="hero-title">RACE <span class="accent">SUGGESTIONS</span></h1>
+              <div class="hero-kicker">YOUR IDEA CAN SHAPE THE NEXT EDITION</div>
+              <p class="hero-sub">Send your suggestion to the Wotan Race team.</p>
+            </div>
+          </div>
+        </header>
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="hud-card suggestion-card">
+          <div class="hud-card-header"><span class="hud-header-accent">COMMUNITY //</span> SUGGESTION BOX</div>
+          <div class="hud-card-body">
+            ${signedIn ? `
+              <div class="suggestion-signed-as">SIGNED IN AS <strong>${escapeHtml(getDisplayNick(vaultState.user))}</strong></div>
+              <form id="suggestionForm" class="suggestion-form">
+                <label class="admin-label" for="suggestionText">YOUR SUGGESTION</label>
+                <textarea id="suggestionText" class="admin-input suggestion-textarea" maxlength="1200" minlength="5" placeholder="Share your idea for Wotan Race..." required></textarea>
+                <div class="suggestion-form-foot"><span id="suggestionStatus" role="status" aria-live="polite"></span><button id="suggestionSubmit" type="submit" class="submit-btn">SEND SUGGESTION &gt;&gt;&gt;</button></div>
+              </form>` : `
+              <p class="suggestion-login-copy">Sign in to send a suggestion. Your account nickname will be saved with it.</p>
+              <button id="suggestionLogin" type="button" class="submit-btn">SIGN IN TO CONTINUE &gt;&gt;&gt;</button>`}
+          </div>
+        </section>
+        ${renderFooter(root)}
+      </div>`;
+    renderHeaderAuthSlot();
+    const login = document.getElementById('suggestionLogin');
+    if (login) login.addEventListener('click', () => openAuthModal(null, 'Sign in to send your Wotan Race suggestion.'));
+    const form = document.getElementById('suggestionForm');
+    if (form) form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const field = document.getElementById('suggestionText');
+      const status = document.getElementById('suggestionStatus');
+      const btn = document.getElementById('suggestionSubmit');
+      const suggestion = String(field.value || '').trim();
+      if (suggestion.length < 5) { status.textContent = 'Please enter at least 5 characters.'; return; }
+      btn.disabled = true;
+      status.textContent = 'Sending...';
+      try {
+        const res = await apiPostAction({ action: 'submitSuggestion', sessionToken: vaultState.sessionToken, suggestion: suggestion });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Could not send suggestion.');
+        form.reset();
+        status.textContent = 'Suggestion sent. Thank you!';
+      } catch (err) { status.textContent = err.message || 'Network error. Try again.'; }
+      finally { btn.disabled = false; }
+    });
+  }
+
 
   const COUNTRY_CODE_MAP = (() => {
     const map = Object.create(null);
@@ -2911,6 +2971,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     else if (pageType === 'magazines') renderMagazinesPage(appEl);
     else if (pageType === 'bvtv') renderBvtvPage(appEl);
     else if (pageType === 'socials') renderSocialsPage(appEl);
+    else if (pageType === 'suggestions') renderSuggestionsPage(appEl);
     else if (pageType === 'profile') mountVaultPage('renderProfilePage', appEl);
     else if (pageType === 'inventory') mountVaultPage('renderInventoryPage', appEl);
     else if (pageType === '404') render404Page(appEl);

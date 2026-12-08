@@ -233,6 +233,7 @@ function getVaultSpreadsheet() {
   ensureSheetHeaders(ss, 'Magazines', ['IssueId', 'SortOrder', 'Num', 'Title', 'Status', 'PayloadJson', 'UpdatedAt', 'UpdatedBy']);
   ensureSheetHeaders(ss, 'MagazineMedia', ['MediaKey', 'MimeType', 'ChunkIndex', 'TotalChunks', 'ChunkData', 'UpdatedAt', 'UpdatedBy']);
   ensureSheetHeaders(ss, 'Settings', ['Key', 'Value', 'UpdatedAt', 'UpdatedBy']);
+  ensureSheetHeaders(ss, 'Suggestions', ['SuggestionId', 'Nickname', 'Email', 'Suggestion', 'CreatedAt']);
 
   seedTestOwnerAccount(ss);
   return ss;
@@ -1603,6 +1604,39 @@ function requireAdminUser(vault, sessionToken) {
   return { ok: true, user: user };
 }
 
+function handleSubmitSuggestion(data) {
+  var vault = getVaultSpreadsheet();
+  var user = resolveSession(vault, data.sessionToken || '');
+  if (!user) return jsonResponse({ ok: false, authRequired: true, error: 'Sign in to send a suggestion.' });
+  if (user.needsNickname || !String(user.nickname || '').trim()) {
+    return jsonResponse({ ok: false, nicknameRequired: true, error: 'Set your nickname before sending a suggestion.' });
+  }
+  var suggestion = String(data.suggestion || '').trim();
+  if (suggestion.length < 5 || suggestion.length > 1200) {
+    return jsonResponse({ ok: false, error: 'Suggestions must be between 5 and 1,200 characters.' });
+  }
+  if (!checkRateLimit_('suggestion_' + String(user.email || '').toLowerCase(), 3, 86400)) {
+    return jsonResponse({ ok: false, error: 'You can send up to 3 suggestions per day.' });
+  }
+  var sh = ensureSheetHeaders(vault, 'Suggestions', ['SuggestionId', 'Nickname', 'Email', 'Suggestion', 'CreatedAt']);
+  sh.appendRow([Utilities.getUuid(), safeText(user.nickname), String(user.email || '').toLowerCase(), safeText(suggestion), nowIso()]);
+  return jsonResponse({ ok: true });
+}
+
+function handleListSuggestions(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken || '');
+  if (!guard.ok) return guard.response;
+  var sh = ensureSheetHeaders(vault, 'Suggestions', ['SuggestionId', 'Nickname', 'Email', 'Suggestion', 'CreatedAt']);
+  var last = sh.getLastRow();
+  if (last < 2) return jsonResponse({ ok: true, suggestions: [] });
+  var rows = sh.getRange(2, 1, last - 1, 5).getDisplayValues();
+  var suggestions = rows.map(function (r) {
+    return { id: String(r[0] || ''), nickname: String(r[1] || ''), email: String(r[2] || ''), text: String(r[3] || ''), createdAt: String(r[4] || '') };
+  }).reverse();
+  return jsonResponse({ ok: true, suggestions: suggestions });
+}
+
 function getLeagueDataPayload(vault) {
   var rSh = vault.getSheetByName('LeagueRounds');
   var rLast = rSh ? rSh.getLastRow() : 1;
@@ -2669,6 +2703,8 @@ function doPost(e) {
     if (action === 'saveEventSeason') return handleSaveEventSeason(data);
     if (action === 'saveDvdsConfig') return handleSaveDvdsConfig(data);
     if (action === 'deleteRaceEntry') return handleDeleteRaceEntry(data);
+    if (action === 'submitSuggestion') return handleSubmitSuggestion(data);
+    if (action === 'listSuggestions') return handleListSuggestions(data);
 
     var eventKey = String(data.event || '').trim();
     var cfg = SHEETS_CONFIG[eventKey];

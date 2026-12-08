@@ -4703,9 +4703,7 @@ input {
 .admin-car-color { display:inline-block; width:12px; height:12px; margin-left:5px; vertical-align:middle; border:1px solid #fff; border-radius:50%; background:var(--admin-car-color); }
 
 /* Mobile-only collapsible registration panels */
-.mobile-collapse-toggle {
-  display: none;
-}
+.mobile-collapse-toggle { display: none !important; }
 @media (max-width: 640px) {
   .cockpit-grid .mobile-collapsible-header {
     display: flex;
@@ -4714,21 +4712,20 @@ input {
     gap: 8px;
     cursor: pointer;
   }
-  .cockpit-grid .mobile-collapsible-card.mobile-collapsed > .hud-card-body {
-    display: none !important;
-  }
+  .cockpit-grid .mobile-collapsible-card.mobile-collapsed > .hud-card-body { display: none !important; }
   .cockpit-grid .mobile-collapse-toggle {
-    display: inline-flex;
+    display: inline-flex !important;
     flex: 0 0 30px;
     align-items: center;
     justify-content: center;
     width: 30px;
     height: 30px;
+    margin-left: auto;
     padding: 0;
-    border: 1px solid var(--red);
+    border: 1px solid var(--red-glow);
     border-radius: 50%;
-    color: var(--red-glow);
-    background: #08080b;
+    background: var(--bg-panel);
+    color: var(--white);
     cursor: pointer;
   }
   .mobile-collapse-icon {
@@ -4741,10 +4738,21 @@ input {
     stroke-linejoin: round;
     transition: transform .18s ease;
   }
-  .mobile-collapsible-card:not(.mobile-collapsed) .mobile-collapse-icon {
-    transform: rotate(180deg);
-  }
-  .reg-card-header .mobile-collapse-toggle {
-    margin-left: auto;
-  }
+  .mobile-collapsible-card:not(.mobile-collapsed) .mobile-collapse-icon { transform: rotate(180deg); }
+  .reg-card-header .mobile-collapse-toggle { margin-left: auto; }
 }
+.suggestion-card { max-width:860px;margin:24px auto; }
+.suggestion-signed-as { margin-bottom:14px;color:var(--muted);font-size:.76rem;font-weight:700;letter-spacing:.06em; }
+.suggestion-signed-as strong { color:var(--white); }
+.suggestion-form { display:grid;gap:10px; }
+.suggestion-textarea { min-height:180px;resize:vertical;padding:14px;line-height:1.5; }
+.suggestion-form-foot { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+.suggestion-form-foot [role="status"] { color:var(--muted);font-size:.84rem; }
+.suggestion-login-copy { margin:0 0 16px;color:var(--silver); }
+.media-card-locked { cursor:default !important; }
+.media-card-locked .media-card-hover-zoom,.media-card-locked .mag-card-hover-zoom { display:none !important; }
+.admin-suggestions-list { display:grid;gap:12px;margin-top:16px; }
+.admin-suggestions-count,.admin-suggestion-date { color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.06em; }
+.admin-suggestion-item .hud-card-header { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.admin-suggestion-email { color:var(--red-glow);font-size:.78rem;margin-bottom:8px; }
+.admin-suggestion-text { margin:0;color:var(--silver);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere; }

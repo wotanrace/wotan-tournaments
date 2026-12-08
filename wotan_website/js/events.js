@@ -13,6 +13,14 @@ window.WOTAN_CONFIG = {
 
   SOCIALS: [
     {
+      key: 'discord',
+      name: 'DISCORD SERVER',
+      handle: 'WOTAN RACE COMMUNITY',
+      url: 'https://discord.gg/YC5zDFtPY',
+      cta: 'JOIN SERVER >>>',
+      desc: 'Join the official Wotan Race server for race check-ins, bracket calls, lobby codes & Clandestine Street Series HQ.'
+    },
+    {
       key: 'youtube',
       name: 'YOUTUBE',
       handle: '@wotan_race',
@@ -26,7 +34,7 @@ window.WOTAN_CONFIG = {
       handle: '@wotan_race',
       url: 'https://www.twitch.tv/wotan_race',
       cta: 'WATCH LIVE >>>',
-      desc: 'Broadcast Signal coverage of tournament heats, knockouts & street duels.'
+      desc: 'Live BVTV tournament broadcasts, knockout heats & street duels.'
     },
     {
       key: 'tiktok',
@@ -44,15 +52,6 @@ window.WOTAN_CONFIG = {
       cta: 'FOLLOW IG >>>',
       desc: 'Official DVD & Magazine cover drops, driver cards & championship flyers.'
     },
-    {
-      key: 'discord',
-      name: 'DISCORD',
-      handle: '@wotan_race',
-      // Add your permanent Discord invite URL here when ready (e.g. 'https://discord.gg/yourcode')
-      url: '',
-      cta: 'ORGANIZER CONTACT',
-      desc: 'Race check-ins, bracket calls, lobby codes & Clandestine Street Series HQ.'
-    }
   ],
 
   DVDS: [

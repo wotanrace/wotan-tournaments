@@ -70,7 +70,9 @@
 
       const wsRoot = document.getElementById('adminWorkspaceRoot');
       const adminState = {
-        activeTab: window.location.hash.indexOf('#registrations') === 0
+        activeTab: window.location.hash.indexOf('#suggestions') === 0
+          ? 'suggestions'
+          : (window.location.hash.indexOf('#registrations') === 0
           ? 'registrations'
           : (window.location.hash.indexOf('#books') === 0
             ? 'books'
@@ -78,13 +80,14 @@
               ? 'parallax'
               : (window.location.hash.indexOf('#magazines') === 0
                 ? 'magazines'
-                : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : 'rounds')))),
+                : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : 'rounds'))))),
         league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
         books: { entries: [], legacyBackend: false },
         dvds: (cfg.DVDS || []).slice(0, 3),
         roster: [],
         registrations: { event: 'bayview', season: 1, availableSeasons: [1], entries: [] },
         registrationLoading: false,
+        suggestions: [],
         selectedRoundId: '',
         scoreRows: [],
         selectedBookKey: window.location.hash === '#books-rockport' ? 'rockport' : 'bayview',
@@ -125,12 +128,13 @@
       async function refreshAdminData() {
         if (adminState.loading) return;
         adminState.loading = true;
-        const [lData, bData, rData, dData, registrationData] = await Promise.all([
+        const [lData, bData, rData, dData, registrationData, suggestionData] = await Promise.all([
           fetchLeagueData(),
           fetchInfamousBook('all'),
           fetchEventRosterList('league2027'),
           typeof fetchDvdsConfig === 'function' ? fetchDvdsConfig() : Promise.resolve({ ok: true, dvds: (cfg.DVDS || []).slice(0, 3) }),
-          fetchEventRosterList('bayview')
+          fetchEventRosterList('bayview'),
+          apiPostAction({ action: 'listSuggestions', sessionToken: vaultState.sessionToken }).catch(() => ({ ok: false, suggestions: [] }))
         ]);
         adminState.league = lData;
         adminState.books = bData;
@@ -144,6 +148,7 @@
             entries: registrationData.entries || []
           };
         }
+        adminState.suggestions = (suggestionData && suggestionData.ok && Array.isArray(suggestionData.suggestions)) ? suggestionData.suggestions : [];
         if (!adminState.selectedRoundId && lData.rounds && lData.rounds.length) {
           adminState.selectedRoundId = lData.rounds[lData.rounds.length - 1].roundId;
         } else if (adminState.selectedRoundId && !(lData.rounds || []).some(r => r.roundId === adminState.selectedRoundId)) {
@@ -236,6 +241,7 @@
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'magazines' ? 'active' : ''}" data-adm-tab="magazines">05 // MAGAZINES STUDIO CMS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'dvds' ? 'active' : ''}" data-adm-tab="dvds">06 // DVDS YOUTUBE</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'registrations' ? 'active' : ''}" data-adm-tab="registrations">07 // INSCRIÇÕES</button>
+            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'suggestions' ? 'active' : ''}" data-adm-tab="suggestions">08 // SUGGESTIONS (${adminState.suggestions.length})</button>
             <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}standings/">VER TABELA PÚBLICA &gt;&gt;&gt;</a>
           </div>
 
@@ -248,6 +254,7 @@
           ${adminState.activeTab === 'magazines' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminMagazinesStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'dvds' ? renderAdminDvdsTab() : ''}
           ${adminState.activeTab === 'registrations' ? renderAdminRegistrationsTab() : ''}
+          ${adminState.activeTab === 'suggestions' ? renderAdminSuggestionsTab() : ''}
         `;
 
         wireAdminTabEvents(rounds, selectedRound, pointSystems);
@@ -294,6 +301,18 @@
                 </div>`}
             </div>
           </section>`;
+      }
+
+      function renderAdminSuggestionsTab() {
+        const rows = (adminState.suggestions || []).map(item => `
+          <article class="hud-card admin-suggestion-item">
+            <div class="hud-card-header"><strong>${escapeHtml(item.nickname || 'PILOT')}</strong><span class="admin-suggestion-date">${escapeHtml(item.createdAt || '')}</span></div>
+            <div class="hud-card-body">
+              <div class="admin-suggestion-email">${escapeHtml(item.email || '')}</div>
+              <p class="admin-suggestion-text">${escapeHtml(item.text || '')}</p>
+            </div>
+          </article>`).join('');
+        return `<section class="admin-suggestions-list"><div class="admin-suggestions-count">${(adminState.suggestions || []).length} SUGGESTIONS</div>${rows || '<div class="roster-empty">No suggestions yet.</div>'}</section>`;
       }
 
       async function loadAdminRegistrations(eventKey, season) {
