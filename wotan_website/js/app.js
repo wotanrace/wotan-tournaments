@@ -2918,7 +2918,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208s';
+      s.src = root + 'js/app_vault.js?v=20261208q';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
