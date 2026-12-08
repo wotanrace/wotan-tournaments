@@ -4959,3 +4959,68 @@ input {
     display: none;
   }
 }
+
+@media (max-width: 640px) {
+  .hero-inner {
+    align-items: center;
+  }
+
+  .hero-card .hero-copy {
+    order: 1;
+    width: 100%;
+    text-align: center;
+  }
+
+  .hero-card .hero-logo-wrap {
+    order: 2;
+    align-self: center;
+  }
+
+  .hero-card .hero-badge {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 10px;
+  }
+
+  .roster-header-title {
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .roster-collapse-toggle {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .roster-collapse-chevron {
+    display: grid;
+    place-items: center;
+    position: relative;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    border: 1px solid var(--red-glow);
+    border-radius: 50%;
+    transform: none;
+    transition: border-color 160ms ease;
+  }
+
+  .roster-collapse-chevron::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border-right: 2px solid var(--white);
+    border-bottom: 2px solid var(--white);
+    transform: rotate(45deg);
+    transition: transform 160ms ease;
+  }
+
+  .roster-collapse-toggle[aria-expanded="false"] .roster-collapse-chevron::before {
+    margin: 0 0 0 -3px;
+    transform: rotate(-45deg);
+  }
+}
