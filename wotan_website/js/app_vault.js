@@ -2136,10 +2136,10 @@
             </div>
           </header>
           <div class="checkered-strip" aria-hidden="true"></div>
-          <div class="upcoming-events-heading"><span>KHANDESTINE</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>LEAGUE</span></div>
+          <div class="upcoming-events-heading"><span>KHANDESTINE LEAGUE</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>PEAK SQUAD</span></div>
           <section class="goat-cup-choices league-2027-choices" aria-label="Choose a 2027 League division">
             <a class="goat-cup-banner league-2027-banner league-2027-banner-khan" href="${root}register/race/khandestine/" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${art}')">
-              <span class="goat-cup-banner-mark">KHANDESTINE</span>
+              <span class="goat-cup-banner-mark">KHANDESTINE LEAGUE</span>
             </a>
             <a class="goat-cup-banner league-2027-banner league-2027-banner-peak" href="${root}peak-squad/" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${art}')">
               <span class="goat-cup-banner-mark">PEAK SQUAD</span>
