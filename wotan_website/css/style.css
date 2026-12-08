@@ -5173,3 +5173,8 @@ input {
   .portal-grid .portal-card-league .portal-prize-rewards,
   .portal-grid .portal-card-league .portal-prize-plus { display: inline !important; }
 }
+
+
+@media (max-width: 640px) {
+  .hero-card .hero-logo-wrap { display: none !important; }
+}
