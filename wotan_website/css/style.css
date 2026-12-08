@@ -4684,3 +4684,20 @@ input {
     padding: 0 14px 12px;
   }
 }
+
+
+/* Mandatory race car tint selector */
+.car-field-control { display:grid; grid-template-columns:minmax(0,1fr) 42px; align-items:center; gap:8px; min-width:0; }
+.car-tint-picker { position:relative; z-index:2; }
+.car-tint-trigger { width:42px; height:42px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:1px solid var(--red); border-radius:50%; background:var(--bg-panel); cursor:pointer; }
+.car-tint-trigger:focus-visible { outline:2px solid var(--red-glow); outline-offset:2px; }
+.car-tint-dot { display:block; width:18px; height:18px; border:2px solid #d5d8e1; border-radius:50%; background:transparent; box-shadow:0 0 0 2px rgba(255,255,255,.08); }
+.car-tint-menu { position:absolute; top:calc(100% + 8px); right:0; z-index:80; display:none; grid-template-columns:repeat(5,30px); gap:7px; width:max-content; padding:10px; border:1px solid var(--red); border-radius:10px; background:#101015; box-shadow:0 12px 28px rgba(0,0,0,.55); }
+.car-tint-picker.open .car-tint-menu { display:grid; }
+.car-tint-swatch { width:28px; height:28px; padding:0; border:2px solid rgba(255,255,255,.7); border-radius:50%; background:var(--swatch-color); cursor:pointer; }
+.car-tint-swatch:hover, .car-tint-swatch.selected { outline:2px solid var(--red-glow); outline-offset:2px; }
+.admin-registration-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; }
+.admin-registration-filter { display:grid; gap:5px; min-width:min(240px,100%); font-family:var(--font-display); font-size:.68rem; font-weight:800; letter-spacing:.07em; color:#cbd5e1; }
+.admin-registration-count { margin-left:auto; color:var(--muted); font-size:.8rem; }
+.admin-registration-table { min-width:920px; }
+.admin-car-color { display:inline-block; width:12px; height:12px; margin-left:5px; vertical-align:middle; border:1px solid #fff; border-radius:50%; background:var(--admin-car-color); }

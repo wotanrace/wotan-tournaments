@@ -1708,6 +1708,18 @@ function renderMediaComingSoonPage(appEl, opts) {
     if (closeBtn) closeBtn.focus();
   }
 
+    function renderCarTintPicker(field, label) {
+      const presets = Array.isArray(cfg.CAR_TINT_PRESETS) ? cfg.CAR_TINT_PRESETS : [];
+      return `<div class="car-tint-picker" data-tint-picker="${field}">
+        <button type="button" class="car-tint-trigger" data-tint-open aria-label="Choose ${label}" title="Choose ${label}">
+          <span class="car-tint-dot" aria-hidden="true"></span>
+        </button>
+        <div class="car-tint-menu" role="group" aria-label="${escapeHtml(label)} presets">
+          ${presets.map(color => `<button type="button" class="car-tint-swatch" data-tint-value="${escapeHtml(color.hex)}" aria-label="${escapeHtml(color.name)}" title="${escapeHtml(color.name)}" style="--swatch-color:${escapeHtml(color.hex)}"></button>`).join('')}
+        </div>
+      </div>`;
+    }
+
   function renderEventPage(appEl, eventKey) {
     const ev = cfg.EVENTS[eventKey];
     if (!ev) return renderHome(appEl);
@@ -1806,30 +1818,36 @@ function renderMediaComingSoonPage(appEl, opts) {
                     </div>
 
                     <div class="form-row">
-                      <div class="field-label-pill">${ICONS.primaryCar}<span class="field-num">4</span><span class="field-name">PRIMARY CAR</span></div>
-                      <div id="ddPrimaryCar" class="custom-dropdown">
-                        <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                          <span class="dropdown-trigger-text placeholder">Select primary car...</span>
-                          <span class="dropdown-arrow"></span>
-                        </button>
-                        <div class="dropdown-menu" role="listbox">
-                          <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search car..."></div>
-                          <div class="dropdown-list"></div>
+                      <div class="field-label-pill">${ICONS.primaryCar}<span class="field-num">4</span><span class="field-name">CAR</span></div>
+                      <div class="car-field-control">
+                        <div id="ddPrimaryCar" class="custom-dropdown">
+                          <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="dropdown-trigger-text placeholder">Select car...</span>
+                            <span class="dropdown-arrow"></span>
+                          </button>
+                          <div class="dropdown-menu" role="listbox">
+                            <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search car..."></div>
+                            <div class="dropdown-list"></div>
+                          </div>
                         </div>
+                        ${renderCarTintPicker('primaryCar', 'Car color')}
                       </div>
                     </div>
 
                     <div class="form-row">
-                      <div class="field-label-pill">${ICONS.backupCar}<span class="field-num">5</span><span class="field-name">BACKUP CAR</span></div>
-                      <div id="ddBackupCar" class="custom-dropdown">
-                        <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                          <span class="dropdown-trigger-text placeholder">Select backup car...</span>
-                          <span class="dropdown-arrow"></span>
-                        </button>
-                        <div class="dropdown-menu" role="listbox">
-                          <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search backup car..."></div>
-                          <div class="dropdown-list"></div>
+                      <div class="field-label-pill">${ICONS.backupCar}<span class="field-num">5</span><span class="field-name">BACKUP</span></div>
+                      <div class="car-field-control">
+                        <div id="ddBackupCar" class="custom-dropdown">
+                          <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="dropdown-trigger-text placeholder">Select backup...</span>
+                            <span class="dropdown-arrow"></span>
+                          </button>
+                          <div class="dropdown-menu" role="listbox">
+                            <div class="dropdown-search-wrap"><input type="text" class="dropdown-search" placeholder="Search car..."></div>
+                            <div class="dropdown-list"></div>
+                          </div>
                         </div>
+                        ${renderCarTintPicker('backupCar', 'Backup color')}
                       </div>
                     </div>
 
@@ -1946,7 +1964,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     prefillNicknameFromSession();
     onAuthChange(prefillNicknameFromSession);
 
-    const state = { nationality: '', primaryCar: '', backupCar: '', bestUtc: '' };
+    const state = { nationality: '', primaryCar: '', backupCar: '', primaryCarTint: '', backupCarTint: '', bestUtc: '' };
     const countryOptions = (cfg.COUNTRIES || []).map(c => ({
       value: c.name,
       label: c.name,
@@ -1957,9 +1975,35 @@ function renderMediaComingSoonPage(appEl, opts) {
     const ddBackup = setupCustomDropdown(document.getElementById('ddBackupCar'), cfg.CARS, v => { state.backupCar = v; });
     const ddUtc = setupCustomDropdown(document.getElementById('ddBestUtc'), cfg.UTC_TIMES, v => { state.bestUtc = v; });
 
+    document.querySelectorAll('.car-tint-picker').forEach(picker => {
+      const field = picker.dataset.tintPicker;
+      const trigger = picker.querySelector('[data-tint-open]');
+      const dot = picker.querySelector('.car-tint-dot');
+      trigger.addEventListener('click', event => {
+        event.stopPropagation();
+        document.querySelectorAll('.car-tint-picker.open').forEach(other => { if (other !== picker) other.classList.remove('open'); });
+        picker.classList.toggle('open');
+      });
+      picker.querySelectorAll('[data-tint-value]').forEach(swatch => {
+        swatch.addEventListener('click', event => {
+          event.stopPropagation();
+          const value = swatch.dataset.tintValue;
+          state[field + 'Tint'] = value;
+          dot.style.backgroundColor = value;
+          trigger.setAttribute('aria-label', 'Selected ' + (field === 'primaryCar' ? 'car' : 'backup car') + ' color ' + value);
+          trigger.title = trigger.getAttribute('aria-label');
+          picker.querySelectorAll('.car-tint-swatch').forEach(item => item.classList.toggle('selected', item === swatch));
+          picker.classList.remove('open');
+        });
+      });
+    });
+
     document.addEventListener('click', e => {
       if (!e.target.closest('.custom-dropdown')) {
         document.querySelectorAll('.custom-dropdown.open').forEach(el => el.classList.remove('open'));
+      }
+      if (!e.target.closest('.car-tint-picker')) {
+        document.querySelectorAll('.car-tint-picker.open').forEach(el => el.classList.remove('open'));
       }
     });
 
@@ -2157,6 +2201,8 @@ function renderMediaComingSoonPage(appEl, opts) {
             nationality: entryObj.nationality,
             primaryCar: entryObj.primaryCar,
             backupCar: entryObj.backupCar,
+            primaryCarTint: entryObj.primaryCarTint,
+            backupCarTint: entryObj.backupCarTint,
             bestUtc: entryObj.bestUtc,
             sessionToken: tokenToSend,
             linkAccount: useAccount
@@ -2172,10 +2218,20 @@ function renderMediaComingSoonPage(appEl, opts) {
         state.nationality = '';
         state.primaryCar = '';
         state.backupCar = '';
+        state.primaryCarTint = '';
+        state.backupCarTint = '';
+        document.querySelectorAll('.car-tint-picker').forEach(picker => {
+          picker.classList.remove('open');
+          const trigger = picker.querySelector('[data-tint-open]');
+          const dot = picker.querySelector('.car-tint-dot');
+          if (dot) dot.style.backgroundColor = '';
+          if (trigger) { trigger.setAttribute('aria-label', 'Choose ' + (picker.dataset.tintPicker === 'primaryCar' ? 'car' : 'backup car') + ' color'); trigger.title = trigger.getAttribute('aria-label'); }
+          picker.querySelectorAll('.car-tint-swatch').forEach(item => item.classList.remove('selected'));
+        });
         state.bestUtc = '';
         ddNationality.reset('Select country...');
-        ddPrimary.reset('Select primary car...');
-        ddBackup.reset('Select backup car...');
+        ddPrimary.reset('Select car...');
+        ddBackup.reset('Select backup...');
         ddUtc.reset('Select UTC...');
         pendingEntry = null;
         setSlide1Banner('', '');
@@ -2194,9 +2250,9 @@ function renderMediaComingSoonPage(appEl, opts) {
       const discord = document.getElementById('fDiscord').value.trim();
       const nationality = state.nationality;
 
-      if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.bestUtc) {
-        setSlide1Banner('error', 'Please fill in all 6 fields.');
-        setStatus('error', 'Please fill in all 6 fields.');
+      if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.primaryCarTint || !state.backupCarTint || !state.bestUtc) {
+        setSlide1Banner('error', 'Choose both cars and their colors, then complete every field.');
+        setStatus('error', 'Choose both car colors and complete every field.');
         return;
       }
 
@@ -2213,6 +2269,8 @@ function renderMediaComingSoonPage(appEl, opts) {
         nationality: nationality,
         primaryCar: state.primaryCar,
         backupCar: state.backupCar,
+        primaryCarTint: state.primaryCarTint,
+        backupCarTint: state.backupCarTint,
         bestUtc: state.bestUtc
       };
 
@@ -2321,11 +2379,12 @@ function renderMediaComingSoonPage(appEl, opts) {
     }
   }
 
-  async function fetchEventRosterList(eventKey) {
+  async function fetchEventRosterList(eventKey, season) {
     const apiUrl = getApiUrl();
     if (!apiUrl) return { ok: false, entries: [] };
     try {
-      const res = await fetch(apiUrl + '?event=' + encodeURIComponent(eventKey));
+      const seasonQuery = Number(season) >= 1 ? '&season=' + encodeURIComponent(Math.floor(Number(season))) : '';
+      const res = await fetch(apiUrl + '?event=' + encodeURIComponent(eventKey) + seasonQuery);
       return await res.json();
     } catch (e) {
       return { ok: false, entries: [] };
@@ -2714,7 +2773,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261207u';
+      s.src = root + 'js/app_vault.js?v=20261208d';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

@@ -70,17 +70,21 @@
 
       const wsRoot = document.getElementById('adminWorkspaceRoot');
       const adminState = {
-        activeTab: window.location.hash.indexOf('#books') === 0
-          ? 'books'
-          : (window.location.hash.indexOf('#parallax') === 0
-            ? 'parallax'
-            : (window.location.hash.indexOf('#magazines') === 0
-              ? 'magazines'
-              : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : 'rounds'))),
+        activeTab: window.location.hash.indexOf('#registrations') === 0
+          ? 'registrations'
+          : (window.location.hash.indexOf('#books') === 0
+            ? 'books'
+            : (window.location.hash.indexOf('#parallax') === 0
+              ? 'parallax'
+              : (window.location.hash.indexOf('#magazines') === 0
+                ? 'magazines'
+                : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : 'rounds')))),
         league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
         books: { entries: [], legacyBackend: false },
         dvds: (cfg.DVDS || []).slice(0, 3),
         roster: [],
+        registrations: { event: 'bayview', season: 1, availableSeasons: [1], entries: [] },
+        registrationLoading: false,
         selectedRoundId: '',
         scoreRows: [],
         selectedBookKey: window.location.hash === '#books-rockport' ? 'rockport' : 'bayview',
@@ -121,16 +125,25 @@
       async function refreshAdminData() {
         if (adminState.loading) return;
         adminState.loading = true;
-        const [lData, bData, rData, dData] = await Promise.all([
+        const [lData, bData, rData, dData, registrationData] = await Promise.all([
           fetchLeagueData(),
           fetchInfamousBook('all'),
           fetchEventRosterList('league2027'),
-          typeof fetchDvdsConfig === 'function' ? fetchDvdsConfig() : Promise.resolve({ ok: true, dvds: (cfg.DVDS || []).slice(0, 3) })
+          typeof fetchDvdsConfig === 'function' ? fetchDvdsConfig() : Promise.resolve({ ok: true, dvds: (cfg.DVDS || []).slice(0, 3) }),
+          fetchEventRosterList('bayview')
         ]);
         adminState.league = lData;
         adminState.books = bData;
         if (dData && Array.isArray(dData.dvds) && dData.dvds.length) adminState.dvds = dData.dvds;
         adminState.roster = (rData && Array.isArray(rData.entries)) ? rData.entries : [];
+        if (registrationData && registrationData.ok) {
+          adminState.registrations = {
+            event: 'bayview',
+            season: Number(registrationData.selectedSeason || registrationData.currentSeason || 1),
+            availableSeasons: registrationData.availableSeasons || [1],
+            entries: registrationData.entries || []
+          };
+        }
         if (!adminState.selectedRoundId && lData.rounds && lData.rounds.length) {
           adminState.selectedRoundId = lData.rounds[lData.rounds.length - 1].roundId;
         } else if (adminState.selectedRoundId && !(lData.rounds || []).some(r => r.roundId === adminState.selectedRoundId)) {
@@ -222,6 +235,7 @@
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'parallax' ? 'active' : ''}" data-adm-tab="parallax">04 // PARALLAX RIG (WEB / MOBILE)</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'magazines' ? 'active' : ''}" data-adm-tab="magazines">05 // MAGAZINES STUDIO CMS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'dvds' ? 'active' : ''}" data-adm-tab="dvds">06 // DVDS YOUTUBE</button>
+            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'registrations' ? 'active' : ''}" data-adm-tab="registrations">07 // INSCRIÇÕES</button>
             <a class="admin-action-btn" style="margin-left:auto;" href="${linkBase}standings/">VER TABELA PÚBLICA &gt;&gt;&gt;</a>
           </div>
 
@@ -233,9 +247,73 @@
           ${adminState.activeTab === 'parallax' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminParallaxStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'magazines' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminMagazinesStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'dvds' ? renderAdminDvdsTab() : ''}
+          ${adminState.activeTab === 'registrations' ? renderAdminRegistrationsTab() : ''}
         `;
 
         wireAdminTabEvents(rounds, selectedRound, pointSystems);
+      }
+
+      function renderAdminRegistrationsTab() {
+        const r = adminState.registrations;
+        const events = [
+          { key: 'bayview', label: 'GOAT CUP // BAYVIEW' },
+          { key: 'mw', label: 'GOAT CUP // ROCKPORT' },
+          { key: 'league2027', label: 'KHANDESTINE LEAGUE' }
+        ];
+        const eventOptions = events.map(ev => `<option value="${ev.key}" ${r.event === ev.key ? 'selected' : ''}>${ev.label}</option>`).join('');
+        const seasonOptions = (r.availableSeasons || [r.season || 1]).map(season => `<option value="${season}" ${Number(r.season) === Number(season) ? 'selected' : ''}>SEASON ${season}</option>`).join('');
+        const rows = (r.entries || []).map((entry, index) => `
+          <tr>
+            <td><strong>${escapeHtml(entry.nickname || '')}</strong></td>
+            <td>${escapeHtml(entry.discord || '')}</td>
+            <td>${escapeHtml(entry.nationality || '')}</td>
+            <td>${escapeHtml(entry.primaryCar || '')} <span class="admin-car-color" style="--admin-car-color:${escapeHtml(entry.primaryCarTint || '#7a869a')}" title="Car color"></span></td>
+            <td>${escapeHtml(entry.backupCar || '')} <span class="admin-car-color" style="--admin-car-color:${escapeHtml(entry.backupCarTint || '#7a869a')}" title="Backup color"></span></td>
+            <td>${escapeHtml(entry.bestUtc || '')}</td>
+            <td><button type="button" class="admin-btn-sm danger" data-reg-delete="${index}">APAGAR</button></td>
+          </tr>`).join('');
+        return `
+          <section class="hud-card admin-registrations-card">
+            <div class="hud-card-header"><span class="hud-header-accent">REGISTRATION CONTROL //</span> INSCRIÇÕES</div>
+            <div class="hud-card-body">
+              <div class="admin-registration-filters">
+                <label class="admin-registration-filter">CAMPEONATO
+                  <select class="admin-select" id="admRegEvent">${eventOptions}</select>
+                </label>
+                <label class="admin-registration-filter">TEMPORADA
+                  <select class="admin-select" id="admRegSeason">${seasonOptions}</select>
+                </label>
+                <span class="admin-registration-count">${(r.entries || []).length} inscrições</span>
+              </div>
+              ${adminState.registrationLoading ? '<div class="roster-empty">Carregando inscrições...</div>' : `
+                <div class="admin-score-table-wrap">
+                  <table class="admin-score-table admin-registration-table">
+                    <thead><tr><th>NICKNAME</th><th>DISCORD</th><th>PAÍS</th><th>CAR</th><th>BACKUP</th><th>UTC</th><th>AÇÃO</th></tr></thead>
+                    <tbody>${rows || '<tr><td colspan="7" class="roster-empty">Nenhuma inscrição nesta temporada.</td></tr>'}</tbody>
+                  </table>
+                </div>`}
+            </div>
+          </section>`;
+      }
+
+      async function loadAdminRegistrations(eventKey, season) {
+        adminState.registrationLoading = true;
+        renderAdminView();
+        try {
+          const data = await fetchEventRosterList(eventKey, season);
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Falha ao carregar inscrições.');
+          adminState.registrations = {
+            event: eventKey,
+            season: Number(data.selectedSeason || data.currentSeason || season || 1),
+            availableSeasons: data.availableSeasons || [Number(data.selectedSeason || season || 1)],
+            entries: data.entries || []
+          };
+        } catch (err) {
+          setAdminStatus('error', err.message || 'Erro ao carregar inscrições.');
+        } finally {
+          adminState.registrationLoading = false;
+          renderAdminView();
+        }
       }
 
       function setAdminStatus(type, msg) {
@@ -529,7 +607,7 @@
                   <div class="admin-field-row">
                     <div>
                       <label class="admin-label" for="admBookRecord">PRIZE / RESULT</label>
-                      <input class="admin-input" id="admBookRecord" type="text" maxlength="100" placeholder="250,000 COIN + 1x DVD">
+                      <input class="admin-input" id="admBookRecord" type="text" maxlength="100" placeholder="1,000,000 COIN + 1x DVD">
                     </div>
                     <div>
                       <label class="admin-label" for="admBookSeason">SEASON LABEL</label>
@@ -630,6 +708,35 @@
             renderAdminView();
           });
         });
+
+        if (adminState.activeTab === 'registrations') {
+          const eventSelect = document.getElementById('admRegEvent');
+          const seasonSelect = document.getElementById('admRegSeason');
+          if (eventSelect) eventSelect.addEventListener('change', () => loadAdminRegistrations(eventSelect.value));
+          if (seasonSelect) seasonSelect.addEventListener('change', () => loadAdminRegistrations(adminState.registrations.event, Number(seasonSelect.value)));
+          wsRoot.querySelectorAll('[data-reg-delete]').forEach(btn => btn.addEventListener('click', async () => {
+            const entry = adminState.registrations.entries[Number(btn.dataset.regDelete)];
+            if (!entry) return;
+            btn.disabled = true;
+            btn.textContent = 'APAGANDO...';
+            try {
+              const result = await apiPostAction({ action: 'deleteRaceEntry', sessionToken: vaultState.sessionToken, event: adminState.registrations.event, season: adminState.registrations.season, nickname: entry.nickname });
+              if (!result || !result.ok) {
+                btn.disabled = false;
+                btn.textContent = 'APAGAR';
+                setAdminStatus('error', (result && result.error) || 'Não foi possível apagar a inscrição.');
+                return;
+              }
+              adminState.registrations = { event: result.event, season: Number(result.selectedSeason || adminState.registrations.season), availableSeasons: result.availableSeasons || adminState.registrations.availableSeasons, entries: result.entries || [] };
+              renderAdminView();
+              setAdminStatus('success', 'Inscrição de ' + entry.nickname + ' apagada.');
+            } catch (err) {
+              btn.disabled = false;
+              btn.textContent = 'APAGAR';
+              setAdminStatus('error', 'Falha de rede ao apagar inscrição.');
+            }
+          }));
+        }
 
         if (adminState.activeTab === 'rounds') {
           const saveSeasonBtn = document.getElementById('admSaveSeasonBtn');

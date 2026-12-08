@@ -157,7 +157,7 @@ window.WOTAN_CONFIG = {
       eventKey: 'bayview',
       eventRoute: 'register/race/bayview/',
       eventName: 'BAYVIEW',
-      prizeSummary: '250,000 COIN • 1x DVD • 1x MAG • #GOAT',
+      prizeSummary: '1,000,000 COIN • 1x DVD • 1x MAG • #GOAT',
       communityTarget: 'infamous-bayview',
       defaultChapters: []
     },
@@ -174,7 +174,7 @@ window.WOTAN_CONFIG = {
       eventKey: 'mw',
       eventRoute: 'register/race/rockport/',
       eventName: 'ROCKPORT',
-      prizeSummary: '250,000 COIN • 1x DVD • 1x MAG • #GOAT',
+      prizeSummary: '1,000,000 COIN • 1x DVD • 1x MAG • #GOAT',
       communityTarget: 'infamous-rockport',
       defaultChapters: []
     },
@@ -508,7 +508,7 @@ window.WOTAN_CONFIG = {
             <h4>2. WINNER'S PRIZE PACKAGE</h4>
             <p>The winner of each edition will receive:</p>
             <ul class="rules-doc-list">
-              <li><strong>500,000 Coins</strong></li>
+              <li><strong>1,000,000 Coins</strong></li>
               <li><strong>1 DVD</strong> (approximately 30 seconds)</li>
               <li><strong>1 Magazine Edition</strong></li>
               <li><strong>GOAT Crew Tag</strong></li>
@@ -547,16 +547,16 @@ window.WOTAN_CONFIG = {
         </div>
       `,
       briefingBadge: 'REGISTRATION',
-      briefingText: 'Fill in all 6 fields to register.',
-      rightTag: 'MONTHLY // 250K >>>',
+      briefingText: 'Complete every field and choose both car colors.',
+      rightTag: 'MONTHLY // 1M >>>',
       formatLabel: 'ELIMINATION',
-      prizeHeadline: '250,000 COIN + STREET REWARDS',
+      prizeHeadline: '1,000,000 COIN + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/15eE0P9VyzdWFkNXcLu93N47LodClj5-sKzM55B83-2Y/edit?gid=0#gid=0',
       logo: 'assets/logo_goat.jpg',
       headerArt: 'assets/header_bayview.jpg',
       rewardsArt: 'assets/rewards_bayview.png',
       rewardsList: [
-        { kicker: 'WINNER OF', value: '250,000 COIN', accent: 'white' },
+        { kicker: 'WINNER OF', value: '1,000,000 COIN', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'CREW TAG #GOAT', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: '30 SEC DVD', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'MAGAZINE COVER', accent: 'white' }
@@ -602,7 +602,7 @@ window.WOTAN_CONFIG = {
             <h4>2. WINNER'S PRIZE PACKAGE</h4>
             <p>The winner of each edition will receive:</p>
             <ul class="rules-doc-list">
-              <li><strong>500,000 Coins</strong></li>
+              <li><strong>1,000,000 Coins</strong></li>
               <li><strong>1 DVD</strong> (approximately 30 seconds)</li>
               <li><strong>1 Magazine Edition</strong></li>
               <li><strong>GOAT Crew Tag</strong></li>
@@ -641,16 +641,16 @@ window.WOTAN_CONFIG = {
         </div>
       `,
       briefingBadge: 'REGISTRATION',
-      briefingText: 'Fill in all 6 fields to register.',
-      rightTag: 'MONTHLY // 250K >>>',
+      briefingText: 'Complete every field and choose both car colors.',
+      rightTag: 'MONTHLY // 1M >>>',
       formatLabel: 'ELIMINATION',
-      prizeHeadline: '250,000 COIN + STREET REWARDS',
+      prizeHeadline: '1,000,000 COIN + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/19Tk78UrrMGRhMlUWMRQLRLuaJ6g5PsJjg52xlvdyjAE/edit?gid=0#gid=0',
       logo: 'assets/logo_goat.jpg',
       headerArt: 'assets/header_mw.jpg',
       rewardsArt: 'assets/rewards_mw.png',
       rewardsList: [
-        { kicker: 'WINNER OF', value: '250,000 COIN', accent: 'white' },
+        { kicker: 'WINNER OF', value: '1,000,000 COIN', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'CREW TAG #GOAT', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: '30 SEC DVD', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'MAGAZINE COVER', accent: 'white' }
@@ -795,7 +795,7 @@ window.WOTAN_CONFIG = {
         </div>
       `,
       briefingBadge: 'REGISTRATION',
-      briefingText: 'Fill in all 6 fields to register.',
+      briefingText: 'Complete every field and choose both car colors.',
       rightTag: 'POINTS // KHAN >>>',
       formatLabel: 'POINTS',
       prizeHeadline: '$100 USD CASH + DVD + MAG',

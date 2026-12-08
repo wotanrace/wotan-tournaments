@@ -27,7 +27,7 @@ function getEventSpreadsheet(eventKey) {
     var ss = SpreadsheetApp.create('Wotan Race - ' + cfg.name);
     var sh = ss.getSheets()[0];
     sh.setName('Entries');
-    sh.getRange(6, 2, 1, 6).setValues([['NICKNAME', 'DISCORD', 'NATIONALITY', 'PRIMARY CAR', 'BACKUP CAR', 'BEST UTC']]);
+    sh.getRange(6, 2, 1, 8).setValues([['NICKNAME', 'DISCORD', 'NATIONALITY', 'PRIMARY CAR', 'BACKUP CAR', 'BEST UTC', 'CAR COLOR', 'BACKUP COLOR']]);
     sh.setFrozenRows(6);
     props.setProperty(propKey, ss.getId());
     return ss;
@@ -575,6 +575,8 @@ function buildPilotVisualMeta_(opts) {
       avatarCfg.countryCode = '';
     }
   }
+  if (RACE_CAR_TINT_PRESETS_.indexOf(String(opts.primaryCarTint || '').toLowerCase()) !== -1) avatarCfg.car1Tint = String(opts.primaryCarTint).toLowerCase();
+  if (RACE_CAR_TINT_PRESETS_.indexOf(String(opts.backupCarTint || '').toLowerCase()) !== -1) avatarCfg.car2Tint = String(opts.backupCarTint).toLowerCase();
   var elo = resolvedEmail && opts.pointsMap ? computeEloFromPoints(opts.pointsMap[resolvedEmail] || 0) : null;
   return {
     linkedAccount: Boolean(resolvedEmail),
@@ -751,9 +753,10 @@ function getEventSeasonSheet_(ss, seasonNum, createIfMissing) {
   var sh = ss.getSheetByName(tabName);
   if (!sh && createIfMissing) {
     sh = ss.insertSheet(tabName);
-    sh.getRange(6, 2, 1, 6).setValues([['NICKNAME', 'DISCORD', 'NATIONALITY', 'PRIMARY CAR', 'BACKUP CAR', 'BEST UTC']]);
+    sh.getRange(6, 2, 1, 8).setValues([['NICKNAME', 'DISCORD', 'NATIONALITY', 'PRIMARY CAR', 'BACKUP CAR', 'BEST UTC', 'CAR COLOR', 'BACKUP COLOR']]);
     sh.setFrozenRows(6);
   }
+  if (sh) sh.getRange(6, 2, 1, 8).setValues([['NICKNAME', 'DISCORD', 'NATIONALITY', 'PRIMARY CAR', 'BACKUP CAR', 'BEST UTC', 'CAR COLOR', 'BACKUP COLOR']]);
   return sh;
 }
 
@@ -775,6 +778,8 @@ function getEventAvailableSeasons_(ss, currentSeason) {
   }
   return Object.keys(set).map(function (k) { return Number(k); }).sort(function (a, b) { return a - b; });
 }
+
+var RACE_CAR_TINT_PRESETS_ = ['#ffffff', '#1652c8', '#e10600', '#ff6b00', '#39d314', '#ffd000', '#00c8ff', '#7b2cbf', '#7a869a', '#232733'];
 
 function getEntriesPayload(eventKey, requestedSeason) {
   var cfg = SHEETS_CONFIG[eventKey];
@@ -807,7 +812,7 @@ function getEntriesPayload(eventKey, requestedSeason) {
     var lastRow = Math.max(sheet.getLastRow(), 7);
     var numRows = Math.max(0, lastRow - 6);
     if (numRows > 0) {
-      var values = sheet.getRange(7, 2, numRows, 6).getDisplayValues();
+      var values = sheet.getRange(7, 2, numRows, 8).getDisplayValues();
       for (var i = 0; i < values.length; i++) {
         var r = values[i];
         var nick = String(r[0] || '').trim();
@@ -823,6 +828,8 @@ function getEntriesPayload(eventKey, requestedSeason) {
           nick: nick,
           primaryCar: primaryCar,
           backupCar: backupCar,
+          primaryCarTint: String(r[6] || '').trim(),
+          backupCarTint: String(r[7] || '').trim(),
           nationality: nat,
           usersMaps: usersMaps,
           avatarsMap: avatarsMap,
@@ -835,6 +842,8 @@ function getEntriesPayload(eventKey, requestedSeason) {
           nationality: nat,
           primaryCar: primaryCar,
           backupCar: backupCar,
+          primaryCarTint: String(r[6] || '').trim(),
+          backupCarTint: String(r[7] || '').trim(),
           bestUtc: String(r[5] || '').trim(),
           linkedAccount: vis.linkedAccount,
           eloRank: vis.eloRank,
@@ -1816,6 +1825,45 @@ function getLeagueDataPayload(vault) {
   };
 }
 
+function handleDeleteRaceEntry(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+  var eventKey = String(data.event || '').trim();
+  if (!SHEETS_CONFIG[eventKey]) return jsonResponse({ ok: false, error: 'Unknown event.' });
+  var seasonNum = Math.floor(Number(data.season || 0));
+  if (isNaN(seasonNum) || seasonNum < 1 || seasonNum > 999) return jsonResponse({ ok: false, error: 'Choose a valid season.' });
+  var nickname = String(data.nickname || '').trim();
+  if (!nickname) return jsonResponse({ ok: false, error: 'Nickname is required.' });
+  var sheet = getEventSeasonSheet_(getEventSpreadsheet(eventKey), seasonNum, false);
+  if (!sheet) return jsonResponse({ ok: false, error: 'Season sheet not found.' });
+  var last = sheet.getLastRow();
+  if (last < 7) return jsonResponse({ ok: false, error: 'Registration not found.' });
+  var names = sheet.getRange(7, 2, last - 6, 1).getDisplayValues();
+  var targetRow = -1;
+  for (var i = 0; i < names.length; i++) {
+    if (String(names[i][0] || '').trim().toLowerCase() === nickname.toLowerCase()) { targetRow = 7 + i; break; }
+  }
+  if (targetRow === -1) return jsonResponse({ ok: false, error: 'Registration not found.' });
+  sheet.deleteRow(targetRow);
+
+  var links = vault.getSheetByName('RaceLinks');
+  var linkLast = links ? links.getLastRow() : 1;
+  if (linkLast >= 2) {
+    var linkRows = links.getRange(2, 1, linkLast - 1, 3).getDisplayValues();
+    var seasonLinkKey = eventKey + '_s' + seasonNum;
+    for (var j = linkRows.length - 1; j >= 0; j--) {
+      var linkEvent = String(linkRows[j][0] || '').trim();
+      var linkNick = String(linkRows[j][1] || '').trim();
+      var matchesSeason = linkEvent === seasonLinkKey || (seasonNum === 1 && linkEvent === eventKey);
+      if (matchesSeason && linkNick.toLowerCase() === nickname.toLowerCase()) links.deleteRow(2 + j);
+    }
+  }
+  var updated = getEntriesPayload(eventKey, seasonNum);
+  updated.deletedNickname = nickname;
+  return jsonResponse(updated);
+}
+
 function handleSaveEventSeason(data) {
   var vault = getVaultSpreadsheet();
   var guard = requireAdminUser(vault, data.sessionToken);
@@ -2620,6 +2668,7 @@ function doPost(e) {
     if (action === 'generateMagazineImage') return handleGenerateMagazineImage(data);
     if (action === 'saveEventSeason') return handleSaveEventSeason(data);
     if (action === 'saveDvdsConfig') return handleSaveDvdsConfig(data);
+    if (action === 'deleteRaceEntry') return handleDeleteRaceEntry(data);
 
     var eventKey = String(data.event || '').trim();
     var cfg = SHEETS_CONFIG[eventKey];
@@ -2632,13 +2681,18 @@ function doPost(e) {
     var nationality = String(data.nationality || '').trim().slice(0, 60);
     var primaryCar = String(data.primaryCar || '').trim();
     var backupCar = String(data.backupCar || '').trim();
+    var primaryCarTint = String(data.primaryCarTint || '').trim().toLowerCase();
+    var backupCarTint = String(data.backupCarTint || '').trim().toLowerCase();
     var bestUtc = String(data.bestUtc || '').trim();
 
-    if (!nickname || !discord || !nationality || !primaryCar || !backupCar || !bestUtc) {
-      return jsonResponse({ ok: false, error: 'All 6 fields are required.' });
+    if (!nickname || !discord || !nationality || !primaryCar || !backupCar || !primaryCarTint || !backupCarTint || !bestUtc) {
+      return jsonResponse({ ok: false, error: 'All registration fields, including both car colors, are required.' });
     }
     if (ALLOWED_CARS.indexOf(primaryCar) === -1 || ALLOWED_CARS.indexOf(backupCar) === -1) {
       return jsonResponse({ ok: false, error: 'Invalid car selection.' });
+    }
+    if (RACE_CAR_TINT_PRESETS_.indexOf(primaryCarTint) === -1 || RACE_CAR_TINT_PRESETS_.indexOf(backupCarTint) === -1) {
+      return jsonResponse({ ok: false, error: 'Choose a valid preset color for both cars.' });
     }
     if (ALLOWED_UTC.indexOf(bestUtc) === -1) {
       return jsonResponse({ ok: false, error: 'Invalid UTC time window.' });
@@ -2677,13 +2731,15 @@ function doPost(e) {
       targetRow = sheet.getMaxRows() + 1;
     }
 
-    sheet.getRange(targetRow, 2, 1, 6).setValues([[
+    sheet.getRange(targetRow, 2, 1, 8).setValues([[
       safeText(nickname),
       safeText(discord),
       safeText(nationality),
       primaryCar,
       backupCar,
-      bestUtc
+      bestUtc,
+      primaryCarTint,
+      backupCarTint
     ]]);
 
     if (data.sessionToken && data.linkAccount !== false) {
