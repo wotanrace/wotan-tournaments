@@ -1084,6 +1084,14 @@
   function justifyPortalCardLines() {
     const bodies = document.querySelectorAll('.portal-grid .portal-card-body');
     if (!bodies.length) return;
+    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      bodies.forEach(body => body.querySelectorAll('.portal-card-title, .portal-card-prize').forEach(line => {
+        line.style.letterSpacing = '';
+        line.style.wordSpacing = '';
+        line.style.fontSize = '';
+      }));
+      return;
+    }
     bodies.forEach(body => {
       const btn = body.querySelector('.portal-card-btn');
       const fullW = btn ? btn.getBoundingClientRect().width : body.clientWidth;
@@ -1117,7 +1125,8 @@
     const root = getRootPrefix();
     const eventEntries = Object.entries(cfg.EVENTS);
     const renderPortalCard = ([eventKey, ev]) => {
-      const cardArt = eventKey === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview5' : ev.headerArt;
+      const cardArt = eventKey === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview6' : ev.headerArt;
+      const cardTitle = eventKey === 'league2027' ? 'KHANDESTINE LEAGUE 2027' : ev.name;
       const logo = `<div class="portal-card-logo ${eventKey === 'league2027' ? '' : 'portal-card-logo-goat'}"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>`;
       return `
         <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
@@ -1125,7 +1134,7 @@
             <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>${logo}
           </div>
           <div class="portal-card-body">
-            <h2 class="portal-card-title">${escapeHtml(ev.name).replace(/ \/\/ /g, ' <span class="portal-title-slash">//</span> ')}</h2>
+            <h2 class="portal-card-title">${escapeHtml(cardTitle).replace(/ \/\/ /g, ' <span class="portal-title-slash">//</span> ')}</h2>
             <p class="portal-card-prize">${renderPrizeHeadline(ev)}</p>
             <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
           </div>
@@ -1150,11 +1159,12 @@
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
               <h1 class="hero-title home-brand-title" aria-label="WOTAN_RACE">WOTAN<span class="hero-title-checker" aria-hidden="true"></span><span class="accent">RACE</span></h1>
               <div class="hero-kicker">CLANDESTINE STREET SERIES</div>
-              <p class="hero-sub">Hear the racing hearts</p>
+              <p class="hero-sub">Hear the racing hearts. Roaring engines.</p>
             </div>
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
+        <div class="upcoming-events-heading"><span>UPCOMING EVENTS</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>CLANDESTINE STREET SERIES</span></div>
         <section class="portal-grid">${cards}</section>
         <section class="portal-hub-strip" aria-label="Series Sections">
           <a class="hub-tile" href="${root}dvds/">
@@ -1870,7 +1880,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const goatRoute = eventKey === 'bayview' ? 'register/goat/bayview/' : (eventKey === 'mw' || eventKey === 'rockport' ? 'register/goat/rockport/' : '');
     const competitionHref = linkBase + (goatRoute || ev.route || ('register/race/' + eventKey + '/'));
     const initialSeason = getClientCurrentSeason(ev);
-    const rosterLocationTag = (ev.trackSpecs || []).find(item => item.title === 'LOCATION')?.sub || '';
+    const rosterLocationTag = eventKey === 'bayview' ? 'BAYVIEW' : ((ev.trackSpecs || []).find(item => item.title === 'LOCATION')?.sub || '');
     const rosterDateTag = (ev.trackSpecs || []).find(item => item.title === 'DATE')?.sub || '';
     const isGoatCupEvent = eventKey === 'bayview' || eventKey === 'mw' || eventKey === 'rockport';
     const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
@@ -1893,7 +1903,7 @@ function renderMediaComingSoonPage(appEl, opts) {
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(ev.seasonBadge)} • SEASON ${initialSeason}</span></div>
-              <h1 class="hero-title" ${ev.key === 'league2027' ? 'style="white-space:nowrap;font-size:clamp(.88rem,2.8vw,2.2rem);letter-spacing:.01em"' : ''}>${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
+              <h1 class="hero-title event-page-title" ${ev.key === 'league2027' ? 'style="white-space:nowrap;font-size:clamp(.88rem,2.8vw,2.2rem);letter-spacing:.01em"' : ''}>${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
               ${ev.heroKicker ? `<div class="hero-kicker">${escapeHtml(ev.heroKicker)}</div>` : ''}
               <p id="regHeroSeasonSub" class="hero-sub">Registration &amp; Historic - Season ${initialSeason}</p>
             </div>
@@ -2058,11 +2068,11 @@ function renderMediaComingSoonPage(appEl, opts) {
           </div>
           <div class="hud-card-body" id="rosterBodyContent">
             <div class="roster-header-stats">
-              <div class="roster-header-stat roster-season-stat"><span id="rosterSeasonTag">SEASON ${initialSeason}</span></div>
-              ${rosterLocationTag ? `<div class="roster-header-stat"><span class="stat-label">LOCATION</span><span>${escapeHtml(rosterLocationTag)}</span></div>` : ''}
-              ${rosterDateTag ? `<div class="roster-header-stat"><span class="stat-label">DATE</span><span>${escapeHtml(rosterDateTag)}</span></div>` : ''}
+              <div class="roster-header-stat roster-season-stat"><span id="rosterSeasonTag">SEASON: ${initialSeason}</span></div>
+              ${rosterLocationTag ? `<div class="roster-header-stat"><span class="stat-label">LOCATION:</span><span>${escapeHtml(rosterLocationTag)}</span></div>` : ''}
+              ${rosterDateTag ? `<div class="roster-header-stat"><span class="stat-label">DATE:</span><span>${escapeHtml(rosterDateTag)}</span></div>` : ''}
               <div class="roster-header-stat">
-                <span class="stat-label">COUNTRIES</span>
+                <span class="stat-label">COUNTRIES:</span>
                 <span id="statNationalities" class="stat-value">0</span>
               </div>
               <span id="statDrivers" class="stat-value" hidden>0</span>
@@ -2277,7 +2287,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       if (heroBadgeText) heroBadgeText.textContent = ev.seasonBadge + ' • SEASON ' + activeSeasonState;
       if (heroSeasonSub) heroSeasonSub.textContent = 'Registration & Historic - Season ' + selectedSeasonState;
       if (rosterSeasonHeading) rosterSeasonHeading.textContent = 'REGISTERED DRIVERS';
-      if (rosterSeasonTag) rosterSeasonTag.textContent = 'SEASON ' + selectedSeasonState;
+      if (rosterSeasonTag) rosterSeasonTag.textContent = 'SEASON: ' + selectedSeasonState;
 
       if (rosterSeasonTabs) {
         const seasonsList = (payload && Array.isArray(payload.availableSeasons) && payload.availableSeasons.length)
@@ -2995,7 +3005,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208pastwinners1';
+      s.src = root + 'js/app_vault.js?v=20261208mobilefix9';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

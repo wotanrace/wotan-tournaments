@@ -5206,3 +5206,54 @@ input {
   font-weight: 900;
   text-shadow: none;
 }
+
+/* Home event heading, compact prizes, registration and roster alignment. */
+.upcoming-events-heading { display:flex; align-items:center; gap:9px; min-height:42px; margin:14px 0 12px; padding:0 14px; border:1px solid var(--border-subtle); border-bottom:2px solid var(--red); border-radius:10px; background:var(--bg-card); color:var(--silver); font:900 .82rem var(--font-display); letter-spacing:.055em; white-space:nowrap; }
+.upcoming-events-heading > span:first-child { color:var(--white); }
+.upcoming-events-slash { color:var(--red-glow); }
+.portal-grid .portal-card-logo { display:none!important; }
+.portal-grid .portal-format-tag { left:50%; right:auto; transform:translateX(-50%); }
+.event-page-title { white-space:nowrap; font-size:clamp(1.05rem,1.9vw,1.75rem); letter-spacing:.01em; }
+.roster-header-stats { justify-content:center; flex-wrap:nowrap; }
+@media (max-width:640px) {
+ .upcoming-events-heading { min-height:36px; gap:6px; margin:10px 0 9px; padding-inline:10px; font-size:clamp(.52rem,2.55vw,.72rem); letter-spacing:.025em; }
+ .portal-grid .portal-card-title, .portal-grid .portal-card-prize { width:100%; margin-left:0!important; margin-right:0!important; text-align:left!important; white-space:normal!important; letter-spacing:.02em!important; word-spacing:normal!important; }
+ .portal-grid .portal-card-prize { display:block!important; font-size:clamp(.72rem,3.4vw,.88rem)!important; line-height:1.2; }
+ .portal-grid .portal-prize-value, .portal-grid .portal-prize-rewards, .portal-grid .portal-prize-plus { display:inline!important; }
+ .portal-grid .portal-card-league .portal-card-title { font-size:clamp(.72rem,3.5vw,.9rem); letter-spacing:.015em!important; }
+ .portal-grid .portal-card-league .portal-card-prize { font-size:clamp(.82rem,3.9vw,1rem)!important; }
+ .event-page-title { font-size:clamp(.92rem,4.5vw,1.4rem); letter-spacing:0; }
+ .cockpit-grid .reg-card-header.mobile-collapsible-header { display:flex; justify-content:space-between; gap:8px; }
+ .cockpit-grid .reg-card-header.mobile-collapsible-header > span:first-child { flex:0 0 auto; white-space:nowrap; }
+ .cockpit-grid .reg-card-header.mobile-collapsible-header .reg-step-badge { flex:0 0 auto; margin-left:auto!important; margin-right:auto!important; }
+ .cockpit-grid .reg-card-header.mobile-collapsible-header .mobile-collapse-toggle { flex:0 0 30px; margin:0!important; }
+ .roster-card-header { font-size:.78rem; letter-spacing:.06em; }
+ .roster-header-title { flex:1 1 auto; flex-wrap:nowrap; min-width:0; gap:7px; font-size:.78rem; }
+ .roster-driver-count-badge { flex:0 0 22px; width:22px; height:22px; margin-left:2px; font-size:.62rem; }
+ .roster-card-header > .roster-collapse-toggle { flex:0 0 28px; width:28px; height:28px; }
+ .roster-header-stats { display:flex; flex-wrap:nowrap; gap:4px; width:100%; overflow-x:auto; padding:0 0 3px; scrollbar-width:none; }
+ .roster-header-stats::-webkit-scrollbar { display:none; }
+ .roster-header-stat { flex:0 0 auto; gap:4px; padding:3px 7px; white-space:nowrap; font-size:.56rem; }
+ .roster-header-stat .stat-label { font-size:.55rem; }
+ .roster-header-stat .stat-value { font-size:.62rem; }
+ .roster-table-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+ .roster-table { width:100%; min-width:500px!important; table-layout:auto!important; }
+ .roster-table th, .roster-table td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+ .roster-table th:nth-child(1), .roster-table td:nth-child(1) { width:142px; min-width:142px; }
+ .roster-table th:nth-child(2), .roster-table td:nth-child(2) { width:42px; min-width:42px; }
+ .roster-table th:nth-child(3), .roster-table td:nth-child(3) { width:105px; min-width:105px; }
+ .roster-table th:nth-child(4), .roster-table td:nth-child(4) { width:180px; min-width:180px; overflow-wrap:normal; }
+ .roster-table .roster-mobile-details-row > td { white-space:normal; }
+ .roster-nick-wrap { flex-wrap:nowrap; }
+ .roster-mobile-label { max-width:5ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
+@media (max-width:640px) {
+ .roster-card-header { font-size:.78rem!important; }
+ .roster-header-stats { justify-content:center; }
+}
+.cockpit-grid .reg-card-header.mobile-collapsible-header { display:flex; justify-content:space-between; gap:8px; }
+.cockpit-grid .reg-card-header.mobile-collapsible-header > span:first-child { flex:0 0 auto; white-space:nowrap; }
+.cockpit-grid .reg-card-header.mobile-collapsible-header .reg-step-badge { flex:0 0 auto; margin-left:auto!important; margin-right:auto!important; }
+.cockpit-grid .reg-card-header.mobile-collapsible-header .mobile-collapse-toggle { flex:0 0 30px; margin:0!important; }
+.car-tint-picker.open { z-index:1000; }
+.car-tint-picker.open .car-tint-menu { z-index:1001; }

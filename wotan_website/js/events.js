@@ -151,7 +151,7 @@ window.WOTAN_CONFIG = {
       titleHtml: 'GOAT WINNERS <span class="accent">//</span> BAYVIEW',
       kicker: 'BAYVIEW SEASON CHAMPIONS',
       description: 'Official list of past winners by season in GOAT CUP - Bayview.',
-      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview5',
+      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview6',
       logo: 'assets/logo_goat.jpg',
       eventKey: 'bayview',
       eventRoute: 'register/goat/bayview/',
