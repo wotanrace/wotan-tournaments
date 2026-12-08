@@ -1,4 +1,16 @@
 (function () {
+  const userAgent = navigator.userAgent || '';
+  const samsungInternet = /SamsungBrowser/i.test(userAgent) && /Android/i.test(userAgent) && (navigator.maxTouchPoints || 0) > 0;
+  if (samsungInternet) {
+    const screenWidth = window.screen && window.screen.width || window.innerWidth || 390;
+    const screenHeight = window.screen && window.screen.height || window.innerHeight || 800;
+    const shortSide = Math.min(screenWidth, screenHeight);
+    if (shortSide <= 900) {
+      document.documentElement.dataset.samsungMobile = 'true';
+      const viewport = document.querySelector('meta[name="viewport"]');
+      if (viewport && window.innerWidth > 640) viewport.setAttribute('content', `width=${Math.min(shortSide, 540)}, initial-scale=1.0`);
+    }
+  }
   const cfg = window.WOTAN_CONFIG;
   if (!cfg) return;
 
@@ -993,11 +1005,14 @@
   }
 
   function renderFooter(root) {
-    const socialLinks = (cfg.SOCIALS || []).map(s => {
+    const footerOrder = ['youtube', 'twitch', 'discord', 'tiktok', 'instagram'];
+    const orderedSocials = footerOrder.map(key => (cfg.SOCIALS || []).find(s => s.key === key)).filter(Boolean);
+    const socialLinks = orderedSocials.map(s => {
       const iconKey = s.key === 'discord' ? 'discordSocial' : s.key;
       const href = s.url ? s.url : (root + 'socials/');
       const target = s.url ? ' target="_blank" rel="noopener noreferrer"' : '';
-      return `<a class="footer-social-link" href="${escapeHtml(href)}"${target}>${ICONS[iconKey] || ''}<span>${escapeHtml(s.name)}</span></a>`;
+      const label = s.key === 'discord' ? 'DISCORD' : s.name;
+      return `<a class="footer-social-link" href="${escapeHtml(href)}"${target}>${ICONS[iconKey] || ''}<span>${escapeHtml(label)}</span></a>`;
     }).join('');
     return `
       <footer class="site-footer">
@@ -1090,23 +1105,27 @@
 
   function renderHome(appEl) {
     const root = getRootPrefix();
-    const cards = Object.entries(cfg.EVENTS).map(([eventKey, ev]) => {
+    const eventEntries = Object.entries(cfg.EVENTS);
+    const renderPortalCard = ([eventKey, ev]) => {
       const cardArt = eventKey === 'bayview' ? 'assets/header_bayview.jpg?v=20261208m' : ev.headerArt;
+      const logo = eventKey === 'league2027' ? `<div class="portal-card-logo"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>` : '';
       return `
-      <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
-        <div class="portal-card-art" style="background-image:url('${root}${cardArt}')">
-          <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>
-          <div class="portal-card-logo">
-            <img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo">
+        <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
+          <div class="portal-card-art" style="background-image:url('${root}${cardArt}')">
+            <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>${logo}
           </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">${escapeHtml(ev.name)}</h2>
-          <p class="portal-card-prize">${renderPrizeHeadline(ev)}</p>
-          <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
-        </div>
-      </a>
-    `; }).join('');
+          <div class="portal-card-body">
+            <h2 class="portal-card-title">${escapeHtml(ev.name)}</h2>
+            <p class="portal-card-prize">${renderPrizeHeadline(ev)}</p>
+            <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
+          </div>
+        </a>
+      `;
+    };
+    const goatEntries = eventEntries.filter(([eventKey]) => eventKey !== 'league2027');
+    const leagueEntries = eventEntries.filter(([eventKey]) => eventKey === 'league2027');
+    const sealLogo = (goatEntries.find(([eventKey]) => eventKey === 'bayview') || goatEntries[0])?.[1]?.logo;
+    const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}${leagueEntries.map(renderPortalCard).join('')}`;
 
     appEl.innerHTML = `
       <div class="page-shell">
@@ -1132,29 +1151,29 @@
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
             </span>
-            <span class="hub-tile-title">DVD COVERS</span>
-            <span class="hub-tile-sub">DVD ARCHIVE</span>
+            <span class="hub-tile-title">DVD</span>
+            <span class="hub-tile-sub">VIDEO ARCHIVE</span>
           </a>
           <a class="hub-tile" href="${root}magazines/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
             </span>
-            <span class="hub-tile-title">MAGAZINES</span>
+            <span class="hub-tile-title">MAGS</span>
             <span class="hub-tile-sub">MAGAZINE ARCHIVE</span>
           </a>
           <a class="hub-tile" href="${root}bvtv/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><polygon points="10 9.5 15.5 12.5 10 15.5 10 9.5" fill="currentColor" stroke="none"/></svg>
             </span>
-            <span class="hub-tile-title">BVTV LIVE</span>
-            <span class="hub-tile-sub">Watch live race broadcasts</span>
+            <span class="hub-tile-title">LIVE</span>
+            <span class="hub-tile-sub">BVTV SIGNAL</span>
           </a>
           <a class="hub-tile" href="${root}socials/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
             </span>
             <span class="hub-tile-title">SOCIALS</span>
-            <span class="hub-tile-sub">Official channels and Discord</span>
+            <span class="hub-tile-sub">CLANDESTINE LINKS</span>
           </a>
         </section>
         ${renderFooter(root)}

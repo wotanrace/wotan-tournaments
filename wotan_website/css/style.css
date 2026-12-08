@@ -4792,3 +4792,24 @@ input {
 @media (max-width: 640px) {
   .socials-hero-card .socials-hero-title { font-size: clamp(0.8rem, 4vw, 1.4rem); }
 }
+
+
+/* Mobile home alignment and shared GOAT seal */
+.portal-goat-pair { position:relative; display:grid; grid-column:span 2; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; min-width:0; }
+.portal-goat-seal { position:absolute; z-index:6; top:50%; left:50%; width:68px; height:68px; transform:translate(-50%,-50%); border:2px solid var(--red); border-radius:50%; background:#08080a; box-shadow:0 0 22px rgba(225,6,0,.55); pointer-events:none; }
+.portal-goat-seal img { display:block; width:100%; height:100%; object-fit:cover; border-radius:50%; }
+@media (max-width:760px) { .portal-goat-pair { gap:9px; } }
+@media (max-width:640px) {
+  .home-hero-card .hero-inner { flex-direction:column; align-items:center; gap:8px; padding:16px 14px 18px; text-align:center; }
+  .home-hero-card .hero-logo-wrap { width:72px; height:72px; }
+  .home-hero-card .hero-copy { display:flex; flex-direction:column; align-items:center; width:100%; text-align:center; }
+  .home-hero-card .hero-badge { align-self:center; }
+  .home-brand-title { width:max-content; max-width:100%; flex:0 0 auto; justify-content:center; margin-inline:auto; font-size:clamp(1.4rem,7vw,2rem); }
+  .hero-title-checker { flex:0 0 .9em; width:.9em; min-width:.9em; height:.14em; margin:0 .06em; }
+  .home-hero-card .hero-kicker { width:max-content; max-width:100%; white-space:normal; text-align:center; font-size:clamp(.66rem,3.7vw,.88rem); letter-spacing:.04em; }
+  .home-hero-card .hero-sub { width:100%; text-align:center; }
+  .portal-goat-pair { gap:8px; }
+  .portal-goat-seal { width:54px; height:54px; }
+  .site-footer .footer-brand { align-self:center; width:100%; text-align:center; }
+}
+@media (max-width:390px) { .portal-goat-seal { width:44px; height:44px; } }
