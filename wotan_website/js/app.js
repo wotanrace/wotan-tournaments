@@ -2045,29 +2045,24 @@ function renderMediaComingSoonPage(appEl, opts) {
         <section class="hud-card roster-section" aria-label="Registered Drivers">
           <div class="hud-card-header roster-card-header">
             <div class="roster-header-title">
-              <button type="button" class="roster-collapse-toggle" id="rosterCollapseToggle" aria-expanded="true" aria-controls="rosterBodyContent">
-                <span class="hud-header-accent">04 //</span>
-                <span id="rosterSeasonHeading">REGISTERED DRIVERS</span>
-                <span id="rosterDriverCountBadge" class="roster-driver-count-badge" aria-label="Registered driver count">0</span>
-                <span class="roster-collapse-chevron" aria-hidden="true"></span>
-              </button>
-              <span id="rosterSeasonTabs" class="roster-season-tabs"></span>
+              <span class="hud-header-accent">04 //</span>
+              <span id="rosterSeasonHeading">REGISTERED DRIVERS</span>
+              <span id="rosterDriverCountBadge" class="roster-driver-count-badge" aria-label="Registered driver count">0</span>
             </div>
+            <button type="button" class="roster-collapse-toggle" id="rosterCollapseToggle" aria-expanded="true" aria-controls="rosterBodyContent" aria-label="Toggle registered drivers">
+              <span class="roster-collapse-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="hud-card-body" id="rosterBodyContent">
             <div class="roster-header-stats">
-              <div class="roster-header-stat roster-season-stat">
-                <span id="rosterSeasonTag">SEASON ${initialSeason}</span>
-              </div>
-              <div class="roster-header-stat">
-                <span class="stat-label">REGISTERED DRIVERS</span>
-                <span id="statDrivers" class="stat-value">0</span>
-              </div>
+              <div class="roster-header-stat roster-season-stat"><span id="rosterSeasonTag">SEASON ${initialSeason}</span></div>
               <div class="roster-header-stat">
                 <span class="stat-label">COUNTRIES</span>
                 <span id="statNationalities" class="stat-value">0</span>
               </div>
+              <span id="statDrivers" class="stat-value" hidden>0</span>
+              <span id="rosterSeasonTabs" class="roster-season-tabs"></span>
             </div>
-          </div>
-          <div class="hud-card-body" id="rosterBodyContent">
             <div class="roster-table-wrap">
               <table class="roster-table">
                 <thead>
@@ -2337,20 +2332,7 @@ function renderMediaComingSoonPage(appEl, opts) {
         </tr>
       `).join('');
 
-      rosterMobile.innerHTML = entries.map((item, idx) => `
-        <div class="roster-mobile-card">
-          <div class="roster-mobile-head">
-            <span class="roster-nick-wrap">${badgeFor(item, idx)}<span>${escapeHtml(item.nickname)}</span></span>
-            <span class="roster-mobile-nat">${renderFlagDot(item.nationality)}<span>${escapeHtml(item.nationality)}</span></span>
-          </div>
-          <div class="roster-mobile-grid">
-            <span><strong>Discord</strong>${escapeHtml(item.discord)}</span>
-            <span><strong>Best UTC</strong>${escapeHtml(item.bestUtc)}</span>
-            <span><strong>Primary Car</strong>${escapeHtml(item.primaryCar)}</span>
-            <span><strong>Backup Car</strong>${escapeHtml(item.backupCar)}</span>
-          </div>
-        </div>
-      `).join('');
+      rosterMobile.innerHTML = '';
 
       if (px && px.hydratePilotAvatars) {
         px.hydratePilotAvatars(rosterBody, pilotsMap);

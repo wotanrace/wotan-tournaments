@@ -4247,11 +4247,17 @@ input {
   }
 
   .roster-table-wrap {
-    display: none;
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .roster-table {
+    min-width: 640px;
   }
 
   .roster-cards-mobile {
-    display: flex;
+    display: none !important;
   }
 
   .site-footer {
@@ -5096,4 +5102,30 @@ input {
   font-weight: 800;
   line-height: 1.25;
   color: var(--white);
+}
+
+
+.roster-header-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.roster-card-header > .roster-collapse-toggle {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: #0c0c10;
+  justify-content: center;
+}
+
+.roster-card-header .roster-collapse-chevron {
+  margin-left: 0;
+}
+
+.roster-nick-wrap .px-pilot-avatar-photo {
+  object-position: center 24%;
 }
