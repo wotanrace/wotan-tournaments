@@ -1695,7 +1695,8 @@
     const root = getRootPrefix();
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
-    const competitionHref = linkBase + (ev.route || ('register/race/' + eventKey + '/'));
+    const goatRoute = eventKey === 'bayview' ? 'register/goat/bayview/' : (eventKey === 'mw' || eventKey === 'rockport' ? 'register/goat/rockport/' : '');
+    const competitionHref = linkBase + (goatRoute || ev.route || ('register/race/' + eventKey + '/'));
     const initialSeason = getClientCurrentSeason(ev);
     const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
     const lastWinnersSlug = eventKey === 'bayview' ? 'bayview' : (eventKey === 'mw' || eventKey === 'rockport' ? 'rockport' : 'khandestine');
