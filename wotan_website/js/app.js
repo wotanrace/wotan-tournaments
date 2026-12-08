@@ -1039,88 +1039,13 @@
     return escapeHtml(headline);
   }
 
-  let portalJustifyResizeBound = false;
-  let portalJustifyObserver = null;
-  function justifyPortalCardLine(el, targetWidth) {
-    if (!el || targetWidth <= 0) return;
-    el.style.letterSpacing = '0px';
-    el.style.wordSpacing = '0px';
-    el.style.fontSize = '';
-
-    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    const chars = text.length;
-    if (chars < 2) return;
-    const spaces = (text.match(/ /g) || []).length;
-
-    const baseFont = parseFloat(window.getComputedStyle(el).fontSize) || 14;
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    let naturalWidth = range.getBoundingClientRect().width;
-
-    if (naturalWidth > targetWidth && naturalWidth > 0) {
-      const scaledFont = Math.max(9.5, baseFont * (targetWidth / naturalWidth));
-      el.style.fontSize = scaledFont.toFixed(2) + 'px';
-      naturalWidth = range.getBoundingClientRect().width;
-    }
-
-    const delta = targetWidth - naturalWidth;
-    if (delta <= 0.5) return;
-
-    const maxWordExtra = spaces > 0 ? Math.min(delta * 0.25, spaces * 6) : 0;
-    const wordExtraEach = spaces > 0 ? maxWordExtra / spaces : 0;
-    let letterExtraEach = Math.max(0, (delta - wordExtraEach * spaces) / Math.max(chars - 1, 1));
-
-    el.style.wordSpacing = wordExtraEach.toFixed(3) + 'px';
-    el.style.letterSpacing = letterExtraEach.toFixed(3) + 'px';
-
-    const visualWidth = range.getBoundingClientRect().width - letterExtraEach;
-    const residual = targetWidth - visualWidth;
-    if (Math.abs(residual) > 0.5) {
-      letterExtraEach = Math.max(0, letterExtraEach + (residual / Math.max(chars - 1, 1)));
-      el.style.letterSpacing = letterExtraEach.toFixed(3) + 'px';
-    }
-  }
-
-  function justifyPortalCardLines() {
-    const bodies = document.querySelectorAll('.portal-grid .portal-card-body');
-    if (!bodies.length) return;
-    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
-      bodies.forEach(body => body.querySelectorAll('.portal-card-title, .portal-card-prize').forEach(line => {
-        line.style.letterSpacing = '';
-        line.style.wordSpacing = '';
-        line.style.fontSize = '';
-      }));
-      return;
-    }
-    bodies.forEach(body => {
-      const btn = body.querySelector('.portal-card-btn');
-      const fullW = btn ? btn.getBoundingClientRect().width : body.clientWidth;
-      const targetWidth = Math.round(fullW * 0.80);
-      justifyPortalCardLine(body.querySelector('.portal-card-title'), targetWidth);
-      justifyPortalCardLine(body.querySelector('.portal-card-prize'), targetWidth);
+  function schedulePortalCardJustify() {
+    document.querySelectorAll('.portal-grid .portal-card-title, .portal-grid .portal-card-prize').forEach(line => {
+      line.style.letterSpacing = '';
+      line.style.wordSpacing = '';
+      line.style.fontSize = '';
     });
   }
-
-  function schedulePortalCardJustify() {
-    justifyPortalCardLines();
-    requestAnimationFrame(justifyPortalCardLines);
-    setTimeout(justifyPortalCardLines, 150);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => requestAnimationFrame(justifyPortalCardLines)).catch(() => {});
-    }
-    if (!portalJustifyResizeBound) {
-      portalJustifyResizeBound = true;
-      window.addEventListener('resize', () => requestAnimationFrame(justifyPortalCardLines));
-      window.addEventListener('load', () => requestAnimationFrame(justifyPortalCardLines));
-    }
-    const grid = document.querySelector('.portal-grid');
-    if (grid && typeof ResizeObserver !== 'undefined') {
-      if (portalJustifyObserver) portalJustifyObserver.disconnect();
-      portalJustifyObserver = new ResizeObserver(() => requestAnimationFrame(justifyPortalCardLines));
-      portalJustifyObserver.observe(grid);
-    }
-  }
-
   function renderHome(appEl) {
     const root = getRootPrefix();
     const eventEntries = Object.entries(cfg.EVENTS);
@@ -1964,6 +1889,10 @@ function renderMediaComingSoonPage(appEl, opts) {
     const rosterDateTag = (ev.trackSpecs || []).find(item => item.title === 'DATE')?.sub || '';
     const isGoatCupEvent = eventKey === 'bayview' || eventKey === 'mw' || eventKey === 'rockport';
     const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
+    const eventHeroImpact = isLeagueEvent ? 'Only one Khan, above all, annual season.' : 'A new GOAT rises every month.';
+    const eventTitleHeading = isLeagueEvent
+      ? '<span>KHANDESTINE LEAGUE</span>'
+      : `<span>GOAT CUP</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>${eventKey === 'bayview' ? 'BAYVIEW' : 'ROCKPORT'}</span>`;
     const lastWinnersSlug = eventKey === 'bayview' ? 'bayview' : (eventKey === 'mw' || eventKey === 'rockport' ? 'rockport' : 'khandestine');
     const resultsButtonHtml = `
       <div class="card-action-row">
@@ -1975,7 +1904,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       <div class="page-shell">
         ${renderNav(eventKey, root)}
 
-        <header class="hero-card">
+        <header class="hero-card event-registration-hero">
           <div class="hero-bg-art" style="background-image:url('${root}${ev.headerArt}')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
@@ -1983,14 +1912,13 @@ function renderMediaComingSoonPage(appEl, opts) {
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(ev.seasonBadge)} • SEASON ${initialSeason}</span></div>
-              <h1 class="hero-title event-page-title" ${ev.key === 'league2027' ? 'style="white-space:nowrap;font-size:clamp(.88rem,2.8vw,2.2rem);letter-spacing:.01em"' : ''}>${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
-              ${ev.heroKicker ? `<div class="hero-kicker">${escapeHtml(ev.heroKicker)}</div>` : ''}
-              ${eventKey === 'league2027' ? '': `<p id="regHeroSeasonSub" class="hero-sub">Registration &amp; Historic - Season ${initialSeason}</p>`}
+              <p class="hero-sub event-registration-impact">${escapeHtml(eventHeroImpact)}</p>
             </div>
           </div>
         </header>
 
         <div class="checkered-strip" aria-hidden="true"></div>
+        <div class="upcoming-events-heading event-title-heading">${eventTitleHeading}</div>
 
         <main class="cockpit-grid">
           <section class="hud-card mobile-collapsible-card" aria-label="Circuit and Rules">

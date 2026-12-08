@@ -1240,6 +1240,7 @@ input {
 }
 
 .portal-card {
+  min-width: 0;
   background: var(--bg-card);
   border: 1.5px solid var(--border-subtle);
   border-radius: 16px;
@@ -4146,6 +4147,16 @@ input {
   }
 }
 
+/* Keep portal columns even between tablet and desktop widths. */
+@media (min-width: 641px) and (max-width: 980px) {
+  .portal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .portal-grid > .portal-goat-pair { position:static; display:contents; grid-column:auto; }
+  .portal-grid .portal-goat-seal { display:none!important; }
+  .portal-grid .portal-card-bayview { grid-column:1; grid-row:1; }
+  .portal-grid .portal-card-league { grid-column:2; grid-row:1; }
+  .portal-grid .portal-card-rockport { grid-column:3; grid-row:1; }
+}
+
 /* Mobile Breakpoint */
 @media (max-width: 640px) {
   .page-shell {
@@ -5355,7 +5366,7 @@ input {
 /* Home hero overlay: logo centered, badge above, tagline below */
 .home-hero-card .hero-inner { position:relative; display:block; min-height:216px; padding:0; overflow:hidden; }
 .home-hero-card .home-hero-hummers { position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none; }
-.home-hero-card .home-hero-hummer { position:absolute; top:50%; width:min(28%,400px); max-height:100%; height:auto; object-fit:contain; opacity:.92; filter:brightness(.72) contrast(1.1); }
+.home-hero-card .home-hero-hummer { position:absolute; top:50%; width:clamp(180px,36vw,400px); max-height:100%; height:auto; object-fit:contain; opacity:.92; filter:brightness(.72) contrast(1.1); }
 .home-hero-card .home-hero-hummer-left { right:50%; transform:translateY(-50%); }
 .home-hero-card .home-hero-hummer-right { left:50%; transform:translateY(-50%) scaleX(-1); }
 .home-hero-card .hero-logo-wrap { position:absolute; top:50%; left:50%; z-index:3; width:200px; height:200px; transform:translate(-50%,-50%); overflow:visible!important; }
@@ -5363,12 +5374,23 @@ input {
 .home-hero-card .hero-copy { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:14px 16px; text-align:center; pointer-events:none; }
 .home-hero-card .hero-badge { position:relative; z-index:5; align-self:center; margin:0 auto; pointer-events:auto; }
 .home-hero-card .hero-sub.home-hero-sub-justified { position:relative; z-index:5; width:auto; max-width:100%; margin:auto auto 0!important; text-align:center!important; text-align-last:center!important; white-space:normal; pointer-events:auto; }
+.event-registration-hero { height:220px; min-height:220px; }
+.event-registration-hero .hero-bg-art { inset:0; width:100%; height:100%; background-position:center; }
+.event-registration-hero .hero-inner { position:absolute; inset:0; display:block; width:100%; height:100%; min-height:0; padding:0; overflow:hidden; }
+.event-registration-hero .hero-logo-wrap { display:block!important; position:absolute; top:50%; left:50%; z-index:3; width:200px; height:200px; transform:translate(-50%,-50%); }
+.event-registration-hero .hero-copy { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:14px 16px; text-align:center; }
+.event-registration-hero .hero-badge { position:relative; z-index:5; align-self:center; margin:0 auto; }
+.event-registration-hero .event-registration-impact { position:relative; z-index:5; width:auto; max-width:100%; margin:auto 0 0!important; text-align:center!important; white-space:normal; }
+.event-title-heading { justify-content:center; }
 @media (max-width:640px) {
   .home-hero-card .hero-inner { min-height:216px; padding:0; }
-  .home-hero-card .home-hero-hummer { width:min(65vw,300px); max-height:100%; }
+  .home-hero-card .home-hero-hummer { max-height:100%; }
   .home-hero-card .hero-logo-wrap { display:block!important; visibility:visible!important; opacity:1!important; width:min(160px,48vw); height:min(160px,48vw); }
   .home-hero-card .hero-copy { padding:12px 12px; }
   .home-hero-card .hero-sub.home-hero-sub-justified { font-size:.78rem; }
+  .event-registration-hero .hero-logo-wrap { display:block!important; visibility:visible!important; opacity:1!important; width:min(160px,48vw); height:min(160px,48vw); }
+  .event-registration-hero .hero-copy { padding:12px 12px; }
+  .event-registration-hero .event-registration-impact { font-size:.78rem; }
 }
 
 @media (max-width:640px) {
@@ -5403,8 +5425,8 @@ input {
 }
 @keyframes goat-reward-flow { 0%,100% { background-position:100% 50%; } 50% { background-position:0 50%; } }
 
-/* Keep the three desktop event cards in one row with Khandestine centered. */
-@media (min-width:641px) {
+/* Keep the three desktop event cards in three equal tracks. */
+@media (min-width:981px) {
   .portal-grid > .portal-goat-pair { position:static; display:contents; grid-column:auto; }
   .portal-grid .portal-goat-seal { display:none!important; }
   .portal-grid .portal-card-bayview { grid-column:1; grid-row:1; }
