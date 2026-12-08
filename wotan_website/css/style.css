@@ -5218,7 +5218,7 @@ input {
 .roster-header-stats { justify-content:center; flex-wrap:nowrap; }
 @media (max-width:640px) {
  .upcoming-events-heading { min-height:36px; gap:6px; margin:10px 0 9px; padding-inline:10px; font-size:clamp(.52rem,2.55vw,.72rem); letter-spacing:.025em; }
- .portal-grid .portal-card-title, .portal-grid .portal-card-prize { width:100%; margin-left:0!important; margin-right:0!important; text-align:left!important; white-space:normal!important; letter-spacing:.02em!important; word-spacing:normal!important; }
+ .portal-grid .portal-card-title, .portal-grid .portal-card-prize { width:calc(100% - 12px); margin-left:auto!important; margin-right:auto!important; text-align:center!important; white-space:normal!important; letter-spacing:.02em!important; word-spacing:normal!important; }
  .portal-grid .portal-card-prize { display:block!important; font-size:clamp(.72rem,3.4vw,.88rem)!important; line-height:1.2; }
  .portal-grid .portal-prize-value, .portal-grid .portal-prize-rewards, .portal-grid .portal-prize-plus { display:inline!important; }
  .portal-grid .portal-card-league .portal-card-title { font-size:clamp(.72rem,3.5vw,.9rem); letter-spacing:.015em!important; }
@@ -5279,3 +5279,5 @@ input {
   .roster-card-header .roster-collapse-chevron::before { transform:rotate(-135deg); }
   .roster-card-header .roster-collapse-toggle[aria-expanded="false"] .roster-collapse-chevron::before { margin:0; transform:rotate(45deg); }
 }
+
+@media (max-width:640px) { .portal-goat-seal { top:20%; } }
