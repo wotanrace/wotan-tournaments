@@ -1110,7 +1110,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
@@ -1789,12 +1789,15 @@ function renderMediaComingSoonPage(appEl, opts) {
     backdrop.setAttribute('aria-modal', 'true');
     backdrop.setAttribute('aria-labelledby', 'carColorModalTitle');
     backdrop.innerHTML = `
-      <div class="wotan-modal">
+      <div class="wotan-modal car-color-required-modal">
         <div class="wotan-modal-head">
           <span id="carColorModalTitle">CAR COLORS REQUIRED</span>
-          <button type="button" class="wotan-modal-close" aria-label="Close">CLOSE ✕</button>
+          <button type="button" class="wotan-modal-close" aria-label="Close"><span aria-hidden="true">×</span></button>
         </div>
-        <div class="rules-modal-scroll">
+        <div class="rules-modal-scroll car-color-required-body">
+          <div class="car-color-error-art" role="img" aria-label="Error: car colors are required">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39"></circle><path d="M37 37l26 26M63 37L37 63"></path></svg>
+          </div>
           <p>You must set a color for each car and race with those colors during the event.</p>
           <button type="button" class="submit-btn wotan-car-color-confirm">SET COLORS</button>
         </div>

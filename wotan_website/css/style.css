@@ -4756,3 +4756,45 @@ input {
 .admin-suggestion-item .hud-card-header { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 .admin-suggestion-email { color:var(--red-glow);font-size:.78rem;margin-bottom:8px; }
 .admin-suggestion-text { margin:0;color:var(--silver);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere; }
+
+/* Car-color validation modal */
+.car-color-required-modal {
+  width: min(460px, calc(100vw - 32px));
+  max-width: 460px;
+  aspect-ratio: 1 / 1;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+.car-color-required-modal .wotan-modal-head { flex: 0 0 auto; gap: 12px; }
+.car-color-required-modal .wotan-modal-head > span { flex: 1; min-width: 0; }
+.car-color-required-modal .wotan-modal-close {
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.car-color-required-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  overflow: auto;
+  text-align: center;
+  padding: 22px;
+}
+.car-color-error-art { width: 96px; height: 96px; flex: 0 0 96px; color: var(--red-glow); }
+.car-color-error-art svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+.car-color-required-body p { max-width: 340px; margin: 0; color: var(--silver); line-height: 1.5; }
+.car-color-required-body .wotan-car-color-confirm { width: min(220px, 100%); }
+@media (max-width: 520px) {
+  .car-color-required-modal { width: min(100%, 420px); max-height: calc(100dvh - 24px); }
+  .car-color-required-body { gap: 14px; padding: 16px; }
+  .car-color-error-art { width: 78px; height: 78px; flex-basis: 78px; }
+}
