@@ -1077,20 +1077,20 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div>
+          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png?v=20261208wotanhomecards3')"></div>
           <div class="hero-inner">
             <div class="home-hero-hummers" aria-hidden="true">
               <img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt="">
               <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
             </div>
-            <div class="home-hero-smoke" aria-hidden="true"><img src="${root}assets/smoke_wotan_race.png" alt=""></div>
+            <div class="home-hero-smoke" aria-hidden="true"><img src="${root}assets/smoke_wotan_race.png?v=20261208wotanhomecards3" alt=""></div>
             <div class="home-card-particles" aria-hidden="true">
-              <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotanhomecards3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotanhomecards3" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotanhomecards3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotanhomecards3" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotanhomecards3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotanhomecards3" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotanhomecards3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotanhomecards3" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotanhomecards3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotanhomecards3" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotanhomecards3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotanhomecards3" alt=""></span></span>
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
@@ -1251,11 +1251,25 @@
     };
     const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     if (pointerQuery.matches) {
+      let pointerX = 0;
+      let pointerY = 0;
+      let scrollY = 0;
+      const updateDesktopMotion = () => moveTo(pointerX, clamp(pointerY + scrollY));
+      const updateDesktopScroll = () => {
+        const bounds = hero.getBoundingClientRect();
+        const distance = window.innerHeight * 0.55 || 1;
+        scrollY = clamp((window.innerHeight * 0.35 - bounds.top) / distance) * 0.14;
+        updateDesktopMotion();
+      };
       hero.addEventListener('pointermove', event => {
         const bounds = hero.getBoundingClientRect();
-        moveTo(((event.clientX - bounds.left) / bounds.width - 0.5) * 2, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2);
+        pointerX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+        pointerY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+        updateDesktopMotion();
       });
-      hero.addEventListener('pointerleave', () => moveTo(0, 0));
+      hero.addEventListener('pointerleave', () => { pointerX = 0; pointerY = 0; updateDesktopMotion(); });
+      window.addEventListener('scroll', updateDesktopScroll, { passive: true });
+      updateDesktopScroll();
       return;
     }
 
@@ -3497,7 +3511,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208wotanhomecards2';
+      s.src = root + 'js/app_vault.js?v=20261208wotanhomecards3';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
