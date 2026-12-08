@@ -3269,35 +3269,63 @@ function renderMediaComingSoonPage(appEl, opts) {
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
-        <section class="stats-strip" aria-label="Peak Squad Standings">
-          <div class="stat-pill"><span class="stat-label">CREWS</span><span class="stat-val" id="peakCrewCount">0</span></div>
-          <div class="stat-pill"><span class="stat-label">PLATOONS</span><span class="stat-val" id="peakPlatoonCount">0</span></div>
-          <div class="stat-pill"><span class="stat-label">CREW RACERS</span><span class="stat-val" id="peakMemberCount">0</span></div>
-          <div class="stat-pill"><span class="stat-label">ROUNDS SCORED</span><span class="stat-val" id="peakRoundsCount">0</span></div>
-        </section>
-        <section class="hud-card" aria-label="Peak Squad Crew Standings">
-          <div class="hud-card-header"><span class="hud-header-accent">01 //</span> PEAK SQUAD CREW STANDINGS</div>
-          <div class="hud-card-body"><div class="roster-table-wrap">
-            <table class="roster-table standings-table"><thead><tr><th>POS</th><th>CREW</th><th>PLATOONS</th><th>MEMBERS</th><th>ROUNDS</th><th>PEAK POINTS</th></tr></thead>
-            <tbody id="peakSquadRows"><tr><td colspan="6" class="roster-empty">Loading Peak Squad standings...</td></tr></tbody></table>
-          </div></div>
-        </section>
-        <section class="hud-card" style="margin-top:22px;" aria-label="Peak Squad Past Winners">
-          <div class="hud-card-header"><span class="hud-header-accent">02 //</span> PEAK SQUAD PAST WINNERS</div>
-          <div class="hud-card-body"><div class="roster-table-wrap">
-            <table class="roster-table standings-table"><thead><tr><th>SEASON</th><th>CREW</th><th>WINNER</th><th>DATE</th></tr></thead>
-            <tbody id="peakWinnerRows"><tr><td colspan="4" class="roster-empty">Loading Peak Squad winners...</td></tr></tbody></table>
-          </div></div>
-        </section>
-        <section class="hud-card" style="margin-top:22px;" aria-label="Peak Squad Format">
-          <div class="hud-card-header"><span class="hud-header-accent">03 //</span> PEAK SQUAD FORMAT</div>
-          <div class="hud-card-body"><p class="peak-squad-format-copy">Each platoon has 10 crew members: 5 starters and 5 reserves. A crew adds another platoon for each additional 10 members. Peak Squad uses the same Khandestine runs. The three highest driver scores from each crew count toward its stage total.</p></div>
-        </section>
-        <div class="card-action-row"><a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}register/race/khandestine/">OPEN REGISTRATION &gt;&gt;&gt;</a></div>
+        <div class="peak-squad-layout">
+          <section class="hud-card peak-squad-frame mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Format">
+            <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">03 //</span> PEAK SQUAD FORMAT</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-controls="peakSquadFormatBody" aria-label="Expand Peak Squad Format"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+            <div class="hud-card-body" id="peakSquadFormatBody"><p class="peak-squad-format-copy">Each platoon has 10 crew members: 5 starters and 5 reserves. A crew adds another platoon for each additional 10 members. Peak Squad uses the same Khandestine runs. The three highest driver scores from each crew count toward its stage total.</p></div>
+          </section>
+          <section class="hud-card peak-squad-frame mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Information">
+            <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">01 //</span> PEAK SQUAD CREW STANDINGS</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-controls="peakSquadInfoBody" aria-label="Expand Peak Squad Information"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+            <div class="hud-card-body peak-squad-info-body" id="peakSquadInfoBody">
+              <section class="stats-strip" aria-label="Peak Squad Standings">
+                <div class="stat-pill"><span class="stat-label">CREWS</span><span class="stat-val" id="peakCrewCount">0</span></div>
+                <div class="stat-pill"><span class="stat-label">PLATOONS</span><span class="stat-val" id="peakPlatoonCount">0</span></div>
+                <div class="stat-pill"><span class="stat-label">CREW RACERS</span><span class="stat-val" id="peakMemberCount">0</span></div>
+                <div class="stat-pill"><span class="stat-label">ROUNDS SCORED</span><span class="stat-val" id="peakRoundsCount">0</span></div>
+              </section>
+              <div class="roster-table-wrap peak-squad-table-wrap">
+                <table class="roster-table standings-table"><thead><tr><th>POS</th><th>CREW</th><th>PLATOONS</th><th>MEMBERS</th><th>ROUNDS</th><th>PEAK POINTS</th></tr></thead>
+                <tbody id="peakSquadRows"><tr><td colspan="6" class="roster-empty">Loading Peak Squad standings...</td></tr></tbody></table>
+              </div>
+              <section class="hud-card peak-squad-winners" aria-label="Peak Squad Past Winners">
+                <div class="hud-card-header"><span class="hud-header-accent">02 //</span> PEAK SQUAD PAST WINNERS</div>
+                <div class="hud-card-body"><div class="roster-table-wrap">
+                  <table class="roster-table standings-table"><thead><tr><th>SEASON</th><th>CREW</th><th>WINNER</th><th>DATE</th></tr></thead>
+                  <tbody id="peakWinnerRows"><tr><td colspan="4" class="roster-empty">Loading Peak Squad winners...</td></tr></tbody></table>
+                </div></div>
+              </section>
+              <div class="card-action-row"><a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}register/race/khandestine/">OPEN REGISTRATION &gt;&gt;&gt;</a></div>
+            </div>
+          </section>
+        </div>
         ${renderFooter(root)}
       </div>
     `;
     renderHeaderAuthSlot();
+    const peakViewport = window.matchMedia('(max-width: 760px)');
+    const peakFrames = Array.from(appEl.querySelectorAll('.peak-squad-frame'));
+    const syncPeakFrameCollapse = () => {
+      peakFrames.forEach(frame => {
+        const toggle = frame.querySelector('.mobile-collapse-toggle');
+        const collapsed = peakViewport.matches;
+        frame.classList.toggle('mobile-collapsed', collapsed);
+        if (toggle) {
+          toggle.setAttribute('aria-expanded', String(!collapsed));
+          toggle.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + (frame.getAttribute('aria-label') || 'section'));
+        }
+      });
+    };
+    peakFrames.forEach(frame => {
+      const toggle = frame.querySelector('.mobile-collapse-toggle');
+      if (!toggle) return;
+      toggle.addEventListener('click', () => {
+        const expanded = frame.classList.toggle('mobile-collapsed') === false;
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.setAttribute('aria-label', (expanded ? 'Collapse ' : 'Expand ') + (frame.getAttribute('aria-label') || 'section'));
+      });
+    });
+    syncPeakFrameCollapse();
+    peakViewport.addEventListener('change', syncPeakFrameCollapse);
     const tbody = document.getElementById('peakSquadRows');
     const winnersBody = document.getElementById('peakWinnerRows');
     const formatPeakWinnerDate = value => {
@@ -3366,7 +3394,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208trianglesgoatgold1';
+      s.src = root + 'js/app_vault.js?v=20261208peaksquadlayout1';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

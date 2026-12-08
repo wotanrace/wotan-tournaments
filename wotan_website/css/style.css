@@ -5530,7 +5530,21 @@ input {
 .crew-name-preview[hidden] { display:none!important; }
 .crew-name-preview strong { color:var(--white); font-family:var(--font-display,Orbitron,sans-serif); font-size:.9rem; letter-spacing:.04em; }
 .peak-squad-format-copy { margin:0; color:var(--silver); line-height:1.6; }
+.peak-squad-layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:14px; margin-top:16px; }
+.peak-squad-frame { min-width:0; height:100%; overflow:hidden; }
+.peak-squad-frame > .mobile-collapsible-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.peak-squad-frame > .mobile-collapsible-header > span { min-width:0; }
+.peak-squad-frame > .mobile-collapsible-header > .mobile-collapse-toggle { display:none; }
+.peak-squad-info-body { min-width:0; }
+.peak-squad-info-body > .stats-strip { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0 0 4px; }
+.peak-squad-table-wrap { width:100%; min-width:0; overflow-x:auto; }
+.peak-squad-winners { margin-top:16px; }
 .crew-step-actions { display:flex; gap:8px; padding-top:10px; border-top:1px solid var(--border-subtle); }
 .crew-step-actions > * { flex:1 1 0; min-height:42px; }
 .crew-create-fields[hidden],.crew-existing-fields[hidden] { display:none!important; }
+@media (max-width:760px) {
+  .peak-squad-layout { grid-template-columns:minmax(0,1fr); }
+  .peak-squad-frame > .mobile-collapsible-header > .mobile-collapse-toggle { display:inline-flex; }
+  .peak-squad-frame > .hud-card-body { padding:14px; }
+}
 @media (max-width:640px) { .crew-mode-options { grid-template-columns:1fr; } }
