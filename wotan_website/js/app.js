@@ -759,9 +759,9 @@
         <a class="nav-brand" href="${homeHref}">
           <span style="display:inline-flex;align-items:center;gap:8px;"><span class="nav-dot"></span><span>wotanrace.org</span></span>
         </a>
-        <button type="button" id="navMobileToggle" class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+        <button type="button" id="navMobileToggle" class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false"><span class="nav-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></button>
         <div class="nav-links" id="navMobileMenu">
-          <button type="button" id="navMobileClose" class="nav-mobile-close" aria-label="Close menu">×</button>
+          <button type="button" id="navMobileClose" class="nav-mobile-close" aria-label="Close menu"><span class="nav-close-icon" aria-hidden="true">×</span></button>
           ${renderItemHtml({ key: 'home', label: 'PORTAL', href: homeHref })}
           ${goatCupLinkHtml}
           ${itemsAfterCup.map(renderItemHtml).join('')}
@@ -1158,8 +1158,7 @@
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
               <h1 class="hero-title home-brand-title" aria-label="WOTAN_RACE">WOTAN<span class="hero-title-checker" aria-hidden="true"></span><span class="accent">RACE</span></h1>
-              <div class="hero-kicker">CLANDESTINE STREET SERIES</div>
-              <p class="hero-sub">Hear the racing hearts. Roaring engines.</p>
+              <p class="hero-sub home-hero-sub-justified">Hear the racing hearts. Roaring engines.</p>
             </div>
           </div>
         </header>
@@ -1453,7 +1452,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       badge: 'CHAMPIONSHIP COLLECTION // @wotan_race',
       titleHtml: 'DVD <span class="accent">COVERS</span>',
       kicker: 'BAYVIEW STREET RECORDS',
-      subtitle: 'Official championship DVD video editions.'
+      subtitle: ''
     });
   }
 
@@ -1481,7 +1480,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       badge: 'PRINT // STREET ZINE // WOTANRACE.ORG',
       titleHtml: 'STREET <span class="accent">MAGAZINES</span>',
       kicker: 'The Infamous Book of the Streets',
-      subtitle: 'Official street magazine editions awarded to championship winners.'
+      subtitle: ''
     });
   }
 
@@ -1526,7 +1525,6 @@ function renderMediaComingSoonPage(appEl, opts) {
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL LINKS // @wotan_race</span></div>
               <h1 class="hero-title socials-hero-title">WOTAN RACE <span class="accent">// SOCIALS</span></h1>
-              <div class="hero-kicker">CLANDESTINE STREET SERIES 2027</div>
               <p class="hero-sub">Clandestine Social Links</p>
             </div>
           </div>
@@ -1905,7 +1903,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(ev.seasonBadge)} • SEASON ${initialSeason}</span></div>
               <h1 class="hero-title event-page-title" ${ev.key === 'league2027' ? 'style="white-space:nowrap;font-size:clamp(.88rem,2.8vw,2.2rem);letter-spacing:.01em"' : ''}>${ev.heroTitleHtml || escapeHtml(ev.name)}</h1>
               ${ev.heroKicker ? `<div class="hero-kicker">${escapeHtml(ev.heroKicker)}</div>` : ''}
-              <p id="regHeroSeasonSub" class="hero-sub">Registration &amp; Historic - Season ${initialSeason}</p>
+              ${eventKey === 'league2027' ? '': `<p id="regHeroSeasonSub" class="hero-sub">Registration &amp; Historic - Season ${initialSeason}</p>`}
             </div>
           </div>
         </header>
@@ -2067,8 +2065,8 @@ function renderMediaComingSoonPage(appEl, opts) {
               <span class="roster-header-stat">TOTAL RACERS: <strong id="rosterDesktopRacers">0</strong></span>
               <span class="roster-header-stat">COUNTRIES: <strong id="rosterDesktopCountries">0</strong></span>
             </div>
-            <button type="button" class="roster-collapse-toggle" id="rosterCollapseToggle" aria-expanded="true" aria-controls="rosterBodyContent" aria-label="Toggle registered drivers">
-              <span class="roster-collapse-chevron" aria-hidden="true"></span>
+            <button type="button" class="roster-collapse-toggle" id="rosterCollapseToggle" aria-expanded="true" aria-controls="rosterBodyContent" aria-label="Collapse Registered Drivers">
+              <span class="roster-collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 13V3m0 0L3.5 7.5M8 3l4.5 4.5"/></svg></span>
             </button>
           </div>
           <div class="hud-card-body" id="rosterBodyContent">
@@ -2106,7 +2104,6 @@ function renderMediaComingSoonPage(appEl, opts) {
           </div>
         </section>
         <section class="hud-card event-past-winners-card mobile-collapsible-card" aria-label="Past Winners">
-          <span class="event-past-winners-seal" aria-hidden="true"><img src="${root}${ev.logo}" alt=""></span>
           <div class="hud-card-header mobile-collapsible-header">
             <span><span class="hud-header-accent">05 //</span> ${(eventKey === 'bayview' || eventKey === 'mw') ? 'GOAT HISTORIC' : 'PAST WINNERS'}</span>
             <button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Past Winners"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -2211,11 +2208,13 @@ function renderMediaComingSoonPage(appEl, opts) {
       const mobile = eventCardQuery.matches;
       collapsibleCards.forEach(card => {
         const toggle = card.querySelector('.mobile-collapse-toggle');
-        card.classList.toggle('mobile-collapsed', mobile);
+        const isCircuitRules = card.getAttribute('aria-label') === 'Circuit and Rules';
+        const collapsed = mobile && !isCircuitRules;
+        card.classList.toggle('mobile-collapsed', collapsed);
         if (toggle) {
-          toggle.setAttribute('aria-expanded', mobile ? 'false' : 'true');
+          toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
           const label = card.getAttribute('aria-label') || 'section';
-          toggle.setAttribute('aria-label', (mobile ? 'Expand ' : 'Collapse ') + label);
+          toggle.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + label);
         }
       });
     }
@@ -2269,10 +2268,21 @@ function renderMediaComingSoonPage(appEl, opts) {
     const rosterSection = document.querySelector('.roster-section');
     const rosterCollapseToggle = document.getElementById('rosterCollapseToggle');
     if (rosterSection && rosterCollapseToggle) {
+      const rosterViewportQuery = window.matchMedia('(max-width: 640px)');
+      const syncRosterCollapse = () => {
+        const collapsed = rosterViewportQuery.matches;
+        rosterSection.classList.toggle('is-collapsed', collapsed);
+        rosterCollapseToggle.setAttribute('aria-expanded', String(!collapsed));
+        rosterCollapseToggle.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + 'Registered Drivers');
+      };
+      syncRosterCollapse();
+      rosterViewportQuery.addEventListener('change', syncRosterCollapse);
       rosterCollapseToggle.addEventListener('click', () => {
         const isExpanded = rosterCollapseToggle.getAttribute('aria-expanded') === 'true';
-        rosterCollapseToggle.setAttribute('aria-expanded', String(!isExpanded));
-        rosterSection.classList.toggle('is-collapsed', isExpanded);
+        const expanded = !isExpanded;
+        rosterCollapseToggle.setAttribute('aria-expanded', String(expanded));
+        rosterCollapseToggle.setAttribute('aria-label', (expanded ? 'Collapse ' : 'Expand ') + 'Registered Drivers');
+        rosterSection.classList.toggle('is-collapsed', !expanded);
       });
     }
     let activeSeasonState = initialSeason;
@@ -2291,7 +2301,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       if (payload && Number(payload.currentSeason) >= 1) activeSeasonState = Number(payload.currentSeason);
       if (payload && Number(payload.selectedSeason) >= 1) selectedSeasonState = Number(payload.selectedSeason);
       if (heroBadgeText) heroBadgeText.textContent = ev.seasonBadge + ' • SEASON ' + activeSeasonState;
-      if (heroSeasonSub) heroSeasonSub.textContent = 'Registration & Historic - Season ' + selectedSeasonState;
+      if (heroSeasonSub) heroSeasonSub.textContent = eventKey === 'league2027' ? '' : 'Registration & Historic - Season ' + selectedSeasonState;
       if (rosterSeasonHeading) rosterSeasonHeading.textContent = 'REGISTERED DRIVERS';
       if (rosterSeasonTag) rosterSeasonTag.textContent = 'SEASON: ' + selectedSeasonState;
       const desktopSeasonTag = document.getElementById('rosterDesktopSeason');
@@ -3020,7 +3030,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208mobilefix9';
+      s.src = root + 'js/app_vault.js?v=20261208mobilefix10';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

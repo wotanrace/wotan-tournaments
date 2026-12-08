@@ -796,7 +796,7 @@ window.WOTAN_CONFIG = {
       briefingBadge: 'REGISTRATION',
       briefingText: 'Complete every field and choose both car colors.',
       rightTag: 'POINTS // KHAN >>>',
-      formatLabel: 'POINTS',
+      formatLabel: 'SEASON POINTS - ANNUAL',
       prizeHeadline: '$50 USD CASH + STREET REWARDS',
       prizeCashText: '$50 USD CASH',
       prizeRestText: ' + STREET REWARDS',

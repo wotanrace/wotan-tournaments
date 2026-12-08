@@ -5304,3 +5304,33 @@ input {
   .roster-driver-details summary::-webkit-details-marker { display:none; }
   .roster-driver-details[open] .roster-driver-details-content { position:absolute; top:calc(100% + 5px); right:0; z-index:40; width:min(250px, calc(100vw - 64px)); padding:9px 10px; border:1px solid var(--red); border-radius:8px; background:var(--bg-panel); box-shadow:0 8px 22px rgba(0,0,0,.7); }
 }
+
+
+/* Mobile banner hierarchy and registration controls */
+@media (max-width:640px) {
+  .hero-card .hero-inner { align-items:center; text-align:center; }
+  .hero-card .hero-copy { display:flex; flex:1 1 auto; flex-direction:column; align-items:center; width:100%; text-align:center; }
+  .hero-card .hero-badge { order:0; align-self:center; }
+  .hero-card .hero-title { order:1; width:100%; max-width:100%; justify-content:center; margin-inline:auto; text-align:center; }
+  .hero-card .hero-kicker { order:2; width:100%; text-align:center; }
+  .hero-card .hero-sub { order:3; width:100%; margin-top:8px; text-align:center; }
+  .hero-card .hero-logo-wrap { order:4; }
+  .home-hero-card .home-hero-sub-justified { width:min(100%,25em); margin:7px auto 0; text-align:justify; text-align-last:justify; white-space:nowrap; }
+  .portal-grid .portal-card-title, .portal-grid .portal-card-prize { text-align:center; }
+  .portal-grid .portal-card-goat .portal-prize-value, .portal-grid .portal-card-goat .portal-prize-plus { display:inline!important; }
+  .portal-grid .portal-card-goat .portal-prize-rewards { display:block!important; }
+  .portal-goat-seal { width:68px!important; height:68px!important; }
+  .event-past-winners-seal { display:none!important; }
+  .nav-mobile-toggle { display:grid!important; place-items:center!important; align-self:center; width:40px!important; height:40px!important; padding:0!important; line-height:0!important; font-size:0!important; }
+  .nav-menu-icon { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:20px; height:20px; }
+  .nav-menu-icon span { display:block; width:18px; height:2px; border-radius:2px; background:currentColor; }
+  .nav-mobile-close { display:grid!important; place-items:center!important; align-self:center; padding:0!important; line-height:1!important; }
+  .nav-close-icon { display:block; line-height:1; transform:translateY(-1px); }
+  body.mobile-nav-open .nav-auth-slot .nav-login-btn { display:flex; align-items:center; justify-content:center; width:100%; max-width:none; min-height:50px; padding:0 14px; line-height:1; }
+}
+.home-hero-card .home-hero-sub-justified { width:100%; text-align:justify; text-align-last:justify; }
+.roster-collapse-chevron { display:grid!important; place-items:center; width:16px!important; height:16px!important; margin:0!important; border:0!important; transform:none!important; }
+.roster-collapse-chevron::before { content:none!important; }
+.roster-collapse-chevron svg { display:block; width:14px; height:14px; overflow:visible; fill:none; stroke:var(--white); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform 160ms ease; }
+.roster-collapse-toggle[aria-expanded="false"] .roster-collapse-chevron svg { transform:rotate(180deg); }
+.portal-grid .portal-card-prize .cash-glow { color:var(--white)!important; text-shadow:none!important; }
