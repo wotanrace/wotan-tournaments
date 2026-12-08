@@ -1305,7 +1305,7 @@
     appEl.innerHTML = `
       <div class="page-shell compact-viewport">
         ${renderNav(opts.navKey, root)}
-        <header class="hero-card">
+        <header class="hero-card portal-page-hero">
           <div class="hero-bg-art" style="background-image:url('${root}${opts.headerArt}')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
@@ -1313,13 +1313,12 @@
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(opts.badge)}</span></div>
-              <h1 class="hero-title">${opts.titleHtml}</h1>
-              <div class="hero-kicker">${escapeHtml(opts.kicker || '')}</div>
-              <p class="hero-sub">${escapeHtml(opts.subtitle)}</p>
+              <p class="hero-sub portal-page-tagline">${escapeHtml(opts.kicker || '')}</p>
             </div>
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
+        <div class="upcoming-events-heading"><span>${opts.headingHtml}</span></div>
         <div class="media-carousel">
           <button type="button" class="media-carousel-arrow" data-media-scroll="prev" aria-label="Previous editions">‹</button>
           <section class="media-grid media-carousel-track" aria-label="${escapeHtml(opts.kindLabel)} editions">${cards}</section>
@@ -1458,6 +1457,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       logoAlt: 'Wotan Race DVDs',
       badge: 'CHAMPIONSHIP COLLECTION // @wotan_race',
       titleHtml: 'DVD <span class="accent">COVERS</span>',
+      headingHtml: 'DVD <span class="accent">COVERS</span>',
       kicker: 'BAYVIEW STREET RECORDS',
       subtitle: ''
     });
@@ -1486,6 +1486,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       logoAlt: 'Wotan Race Magazines',
       badge: 'PRINT // STREET ZINE // WOTANRACE.ORG',
       titleHtml: 'STREET <span class="accent">MAGAZINES</span>',
+      headingHtml: 'STREET <span class="accent">MAGAZINES</span>',
       kicker: 'The Infamous Book of the Streets',
       subtitle: ''
     });
@@ -3364,7 +3365,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208leaguehub1';
+      s.src = root + 'js/app_vault.js?v=20261208portalbanners1';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

@@ -2030,7 +2030,7 @@
       appEl.innerHTML = `
         <div class="page-shell">
           ${renderNav('goat-cup', root)}
-          <header class="hero-card goat-cup-hero-card">
+          <header class="hero-card goat-cup-hero-card portal-page-hero">
             <div class="hero-bg-art goat-cup-hero-art" style="background-image:url('${root}assets/header_goatcup.jpg?v=20261208p')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
@@ -2038,12 +2038,12 @@
               </div>
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>The streets crown the GOATED</span></div>
-                <h1 class="hero-title">#GOAT <span class="accent">CUP</span></h1>
-                <p class="hero-sub goat-cup-hero-copy"><span>A new GOAT rises every month.</span></p>
+                <p class="hero-sub goat-cup-hero-copy portal-page-tagline"><span>A new GOAT rises every month.</span></p>
               </div>
             </div>
           </header>
-          <div class="checkered-divider"></div>
+          <div class="checkered-strip" aria-hidden="true"></div>
+          <div class="upcoming-events-heading"><span>#GOAT <span class="accent">CUP</span></span></div>
 
           <section class="goat-cup-choices" aria-label="Choose a GOAT CUP race">
             ${cups.map(({ key, event, label }) => {
@@ -2125,18 +2125,18 @@
       appEl.innerHTML = `
         <div class="page-shell">
           ${renderNav('league2027', root)}
-          <header class="hero-card goat-cup-hero-card league-2027-hero-card">
+          <header class="hero-card goat-cup-hero-card league-2027-hero-card portal-page-hero">
             <div class="hero-bg-art goat-cup-hero-art" style="background-image:url('${root}${art}')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap"><img src="${root}${logo}" alt="2027 League"></div>
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>2027 LEAGUE</span></div>
-                <h1 class="hero-title">KHANDESTINE <span class="accent">//</span> LEAGUE</h1>
-                <p class="hero-sub">Khandestine and Peak Squad</p>
+                <p class="hero-sub portal-page-tagline">Khandestine and Peak Squad</p>
               </div>
             </div>
           </header>
-          <div class="checkered-divider"></div>
+          <div class="checkered-strip" aria-hidden="true"></div>
+          <div class="upcoming-events-heading"><span>KHANDESTINE</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>LEAGUE</span></div>
           <section class="goat-cup-choices league-2027-choices" aria-label="Choose a 2027 League division">
             <a class="goat-cup-banner league-2027-banner league-2027-banner-khan" href="${root}register/race/khandestine/" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${art}')">
               <span class="goat-cup-banner-mark">KHANDESTINE</span>
