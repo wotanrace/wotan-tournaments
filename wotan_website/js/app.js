@@ -1077,11 +1077,20 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:none;background-color:#000"></div>
+          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div>
           <div class="hero-inner">
             <div class="home-hero-hummers" aria-hidden="true">
               <img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt="">
               <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
+            </div>
+            <div class="home-hero-smoke" aria-hidden="true"><img src="${root}assets/smoke_wotan_race.png" alt=""></div>
+            <div class="home-card-particles" aria-hidden="true">
+              <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
@@ -1132,6 +1141,7 @@
       </div>
     `;
     const portalGrid = appEl.querySelector('.portal-grid');
+    initHomeHeroParallax(appEl.querySelector('.home-hero-card'));
     const scrollPortalCarousel = direction => {
       if (!portalGrid) return;
       const maxScroll = Math.max(0, portalGrid.scrollWidth - portalGrid.clientWidth);
@@ -1207,6 +1217,78 @@
     }
     schedulePortalCardJustify();
     renderHeaderAuthSlot();
+  }
+
+  function initHomeHeroParallax(hero) {
+    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layers = [
+      ['.home-hero-wallpaper', 3, 2],
+      ['.home-hero-hummer-left', -7, 3],
+      ['.home-hero-hummer-right', 7, 3],
+      ['.home-hero-smoke', -10, -4],
+      ['.home-hero-card .hero-logo-wrap', 2, -2]
+    ].map(([selector, xScale, yScale]) => ({ element: hero.querySelector(selector), xScale, yScale })).filter(layer => layer.element);
+    const clamp = value => Math.max(-1, Math.min(1, value));
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let frameId = 0;
+    const paint = () => {
+      frameId = 0;
+      currentX += (targetX - currentX) * 0.09;
+      currentY += (targetY - currentY) * 0.09;
+      layers.forEach(({ element, xScale, yScale }) => {
+        element.style.setProperty('--parallax-x', `${(currentX * xScale).toFixed(2)}px`);
+        element.style.setProperty('--parallax-y', `${(currentY * yScale).toFixed(2)}px`);
+      });
+      if (Math.abs(targetX - currentX) > 0.02 || Math.abs(targetY - currentY) > 0.02) frameId = requestAnimationFrame(paint);
+    };
+    const moveTo = (x, y) => {
+      targetX = clamp(x);
+      targetY = clamp(y);
+      if (!frameId) frameId = requestAnimationFrame(paint);
+    };
+    const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (pointerQuery.matches) {
+      hero.addEventListener('pointermove', event => {
+        const bounds = hero.getBoundingClientRect();
+        moveTo(((event.clientX - bounds.left) / bounds.width - 0.5) * 2, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2);
+      });
+      hero.addEventListener('pointerleave', () => moveTo(0, 0));
+      return;
+    }
+
+    let orientationDetected = false;
+    let permissionRequested = false;
+    let fallbackTimer = 0;
+    const onOrientation = event => {
+      if (!Number.isFinite(event.gamma) || !Number.isFinite(event.beta)) return;
+      orientationDetected = true;
+      window.clearTimeout(fallbackTimer);
+      moveTo(event.gamma / 45, (event.beta - 35) / 65);
+    };
+    const useScrollFallback = () => {
+      if (orientationDetected) return;
+      const bounds = hero.getBoundingClientRect();
+      const distance = window.innerHeight * 0.55 || 1;
+      moveTo(0, clamp((window.innerHeight * 0.35 - bounds.top) / distance));
+    };
+    const startOrientation = async () => {
+      if (permissionRequested) return;
+      permissionRequested = true;
+      if (typeof DeviceOrientationEvent === 'undefined') return;
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          if (await DeviceOrientationEvent.requestPermission() !== 'granted') return;
+        } catch (_) { return; }
+      }
+      window.addEventListener('deviceorientation', onOrientation, { passive: true });
+      fallbackTimer = window.setTimeout(useScrollFallback, 1400);
+    };
+    hero.addEventListener('touchstart', startOrientation, { passive: true, once: true });
+    window.addEventListener('scroll', useScrollFallback, { passive: true });
+    useScrollFallback();
   }
 
   function openMediaEditionModal(item, opts, root, onStatsUpdate) {
@@ -2940,6 +3022,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               <h1 class="hero-title">LEAGUE <span class="accent">STANDINGS</span></h1>
               <div class="hero-kicker">POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN</div>
               <p class="hero-sub">Season prize: <span class="prize-cash-white">$50 USD CASH</span> + DVD + MAG. Track every Khan race round, participant count, and driver point total.</p>
+              <p class="hero-sub standings-winner-date">WINNERS WILL BE ANNOUNCED: 12/12/2027</p>
             </div>
           </div>
         </header>
@@ -3270,12 +3353,18 @@ function renderMediaComingSoonPage(appEl, opts) {
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <div class="peak-squad-layout">
-          <section class="hud-card peak-squad-frame mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Format">
+          <section class="hud-card peak-squad-panel mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Format">
             <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">03 //</span> PEAK SQUAD FORMAT</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-controls="peakSquadFormatBody" aria-label="Expand Peak Squad Format"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-            <div class="hud-card-body" id="peakSquadFormatBody"><p class="peak-squad-format-copy">Each platoon has 10 crew members: 5 starters and 5 reserves. A crew adds another platoon for each additional 10 members. Peak Squad uses the same Khandestine runs. The three highest driver scores from each crew count toward its stage total.</p></div>
+            <div class="hud-card-body" id="peakSquadFormatBody">
+              <p class="peak-squad-format-copy">Each platoon has 10 crew members: 5 starters and 5 reserves. A crew adds another platoon for each additional 10 members. Peak Squad uses the same Khandestine runs. The three highest driver scores from each crew count toward its stage total.</p>
+              <div class="card-action-row peak-squad-actions">
+                <button type="button" id="peakSquadRulesBtn" class="submit-btn reg-submit-inside">READ FULL RULES &gt;&gt;&gt;</button>
+                <a class="submit-btn card-action-link" href="${linkBase}register/race/khandestine/?division=peak">OPEN REGISTRATION &gt;&gt;&gt;</a>
+              </div>
+            </div>
           </section>
-          <section class="hud-card peak-squad-frame mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Information">
-            <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">01 //</span> PEAK SQUAD CREW STANDINGS</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-controls="peakSquadInfoBody" aria-label="Expand Peak Squad Information"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+          <section class="hud-card peak-squad-panel mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Information">
+            <div class="hud-card-header mobile-collapsible-header"><span>PEAK SQUAD INFORMATION</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-controls="peakSquadInfoBody" aria-label="Expand Peak Squad Information"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
             <div class="hud-card-body peak-squad-info-body" id="peakSquadInfoBody">
               <section class="stats-strip" aria-label="Peak Squad Standings">
                 <div class="stat-pill"><span class="stat-label">CREWS</span><span class="stat-val" id="peakCrewCount">0</span></div>
@@ -3283,19 +3372,23 @@ function renderMediaComingSoonPage(appEl, opts) {
                 <div class="stat-pill"><span class="stat-label">CREW RACERS</span><span class="stat-val" id="peakMemberCount">0</span></div>
                 <div class="stat-pill"><span class="stat-label">ROUNDS SCORED</span><span class="stat-val" id="peakRoundsCount">0</span></div>
               </section>
-              <div class="roster-table-wrap peak-squad-table-wrap">
-                <table class="roster-table standings-table"><thead><tr><th>POS</th><th>CREW</th><th>PLATOONS</th><th>MEMBERS</th><th>ROUNDS</th><th>PEAK POINTS</th></tr></thead>
-                <tbody id="peakSquadRows"><tr><td colspan="6" class="roster-empty">Loading Peak Squad standings...</td></tr></tbody></table>
-              </div>
-              <section class="hud-card peak-squad-winners" aria-label="Peak Squad Past Winners">
-                <div class="hud-card-header"><span class="hud-header-accent">02 //</span> PEAK SQUAD PAST WINNERS</div>
-                <div class="hud-card-body"><div class="roster-table-wrap">
-                  <table class="roster-table standings-table"><thead><tr><th>SEASON</th><th>CREW</th><th>WINNER</th><th>DATE</th></tr></thead>
-                  <tbody id="peakWinnerRows"><tr><td colspan="4" class="roster-empty">Loading Peak Squad winners...</td></tr></tbody></table>
-                </div></div>
-              </section>
-              <div class="card-action-row"><a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}register/race/khandestine/">OPEN REGISTRATION &gt;&gt;&gt;</a></div>
             </div>
+          </section>
+        </div>
+        <div class="peak-squad-tables">
+          <section class="hud-card peak-squad-panel peak-squad-wide mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Crew Standings">
+            <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">01 //</span> PEAK SQUAD CREW STANDINGS</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-controls="peakSquadTableBody" aria-label="Expand Peak Squad Crew Standings"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+            <div class="hud-card-body" id="peakSquadTableBody"><div class="roster-table-wrap peak-squad-table-wrap">
+              <table class="roster-table standings-table"><thead><tr><th>POS</th><th>CREW</th><th>PLATOONS</th><th>MEMBERS</th><th>ROUNDS</th><th>PEAK POINTS</th></tr></thead>
+              <tbody id="peakSquadRows"><tr><td colspan="6" class="roster-empty">Loading Peak Squad standings...</td></tr></tbody></table>
+            </div></div>
+          </section>
+          <section class="hud-card peak-squad-panel peak-squad-wide mobile-collapsible-card mobile-collapsed" aria-label="Peak Squad Past Winners">
+            <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">02 //</span> PEAK SQUAD PAST WINNERS</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-controls="peakWinnerTableBody" aria-label="Expand Peak Squad Past Winners"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+            <div class="hud-card-body" id="peakWinnerTableBody"><div class="roster-table-wrap peak-squad-table-wrap">
+              <table class="roster-table standings-table"><thead><tr><th>SEASON</th><th>CREW</th><th>WINNER</th><th>DATE</th></tr></thead>
+              <tbody id="peakWinnerRows"><tr><td colspan="4" class="roster-empty">Loading Peak Squad winners...</td></tr></tbody></table>
+            </div></div>
           </section>
         </div>
         ${renderFooter(root)}
@@ -3303,7 +3396,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     `;
     renderHeaderAuthSlot();
     const peakViewport = window.matchMedia('(max-width: 760px)');
-    const peakFrames = Array.from(appEl.querySelectorAll('.peak-squad-frame'));
+    const peakFrames = Array.from(appEl.querySelectorAll('.peak-squad-panel'));
     const syncPeakFrameCollapse = () => {
       peakFrames.forEach(frame => {
         const toggle = frame.querySelector('.mobile-collapse-toggle');
@@ -3326,6 +3419,16 @@ function renderMediaComingSoonPage(appEl, opts) {
     });
     syncPeakFrameCollapse();
     peakViewport.addEventListener('change', syncPeakFrameCollapse);
+    const peakRulesButton = document.getElementById('peakSquadRulesBtn');
+    if (peakRulesButton) {
+      const peakRulesConfig = Object.assign({}, ev, { fullRulesHtml: `
+        <div class="rules-doc">
+          <div class="rules-doc-hero"><h3>PEAK SQUAD</h3><p class="rules-doc-sub">KHANDESTINE LEAGUE • SQUAD POINTS</p></div>
+          <section class="rules-doc-sec"><h4>CREW PLATOONS</h4><p>Each platoon contains ten registered crew members: five starters and five reserves. When a crew registers more than ten members, an additional platoon is formed, following the same 5 starter / 5 reserve structure.</p></section>
+          <section class="rules-doc-sec"><h4>STAGE SCORING</h4><p>Peak Squad runs within the Khandestine stages and uses the same circuits and lap counts. For each stage, the crew’s three highest-scoring driver results are added to its Peak Squad total.</p><p>Driver points follow the Khandestine Formula 1 scale: 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 for positions one through ten. Crew standings accumulate those three results across the season.</p></section>
+        </div>` });
+      peakRulesButton.addEventListener('click', () => openRulesModal(peakRulesConfig, linkBase + 'peak-squad/'));
+    }
     const tbody = document.getElementById('peakSquadRows');
     const winnersBody = document.getElementById('peakWinnerRows');
     const formatPeakWinnerDate = value => {
@@ -3394,7 +3497,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208peaksquadlayout1';
+      s.src = root + 'js/app_vault.js?v=20261208peakcardmotion1';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
