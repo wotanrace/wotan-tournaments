@@ -1153,7 +1153,7 @@
           <div class="hero-bg-art" style="background-image:url('${root}assets/BANNER_HOME.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
-              <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
+              <img src="${root}assets/WOTAN_RACE_HOME_LOGO.jpg" alt="Wotan Race Logo">
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
