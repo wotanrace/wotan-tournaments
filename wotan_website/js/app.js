@@ -1129,7 +1129,7 @@
       const cardTitle = eventKey === 'league2027' ? 'KHANDESTINE LEAGUE 2027' : ev.name;
       const logo = `<div class="portal-card-logo ${eventKey === 'league2027' ? '' : 'portal-card-logo-goat'}"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>`;
       return `
-        <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
+        <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}${eventKey === 'bayview' ? ' portal-card-bayview' : eventKey === 'mw' ? ' portal-card-rockport' : ''}" href="${root}${ev.route || (ev.slug + '/')}">
           <div class="portal-card-art" style="background-image:url('${root}${cardArt}')">
             <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>${logo}
           </div>
@@ -1867,6 +1867,24 @@ function renderMediaComingSoonPage(appEl, opts) {
       </div>`;
     }
 
+  function initBayviewMiniTrack(canvas) {
+    if (!canvas || canvas.dataset.running === 'true') return;
+    canvas.dataset.running = 'true';
+    const ctx = canvas.getContext('2d');
+    const anchors = [[.245,.520],[.243,.570],[.232,.640],[.242,.715],[.275,.735],[.320,.708],[.365,.718],[.425,.752],[.468,.818],[.535,.812],[.605,.778],[.675,.785],[.718,.735],[.732,.640],[.775,.575],[.778,.460],[.772,.378],[.730,.348],[.662,.320],[.620,.245],[.568,.210],[.495,.245],[.415,.245],[.335,.265],[.270,.335],[.246,.425]];
+    const streets=[[[.275,.36],[.345,.41],[.430,.46],[.510,.44],[.595,.40],[.675,.39],[.755,.42]],[[.295,.52],[.385,.53],[.475,.56],[.565,.52],[.655,.54],[.745,.56]],[[.345,.66],[.435,.65],[.520,.67],[.615,.64],[.705,.67]],[[.365,.27],[.378,.39],[.388,.53],[.402,.70]],[[.468,.25],[.478,.39],[.475,.56],[.488,.78]],[[.568,.22],[.560,.37],[.565,.52],[.580,.75]],[[.642,.29],[.635,.43],[.655,.54],[.665,.76]],[[.290,.42],[.360,.45],[.438,.37],[.525,.32],[.618,.35]],[[.505,.45],[.545,.59],[.605,.63],[.692,.60]]];
+    const smooth=(points,closed,steps)=>{const out=[],n=points.length,count=closed?n:n-1;for(let i=0;i<count;i++){const p0=closed?points[(i-1+n)%n]:points[Math.max(0,i-1)],p1=points[i],p2=closed?points[(i+1)%n]:points[i+1],p3=closed?points[(i+2)%n]:points[Math.min(n-1,i+2)];for(let j=0;j<steps;j++){const t=j/steps,t2=t*t,t3=t2*t;out.push([.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);}}if(!closed)out.push(points[n-1]);return out;};
+    const loop=smooth(anchors,true,24),project=(p,w,h)=>[10+((p[0]-.232)/(.778-.232))*(w-20),9+((p[1]-.210)/(.818-.210))*(h-18)];
+    const trace=(pts,w,h,closed)=>{ctx.beginPath();pts.forEach((p,i)=>{const [x,y]=project(p,w,h);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});if(closed)ctx.closePath();};
+    const draw=now=>{const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h){requestAnimationFrame(draw);return;}const dpr=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#09090d';ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle='rgba(150,155,175,.045)';ctx.lineWidth=1;for(let x=20;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=20;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+      ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(86,91,112,.23)';ctx.lineWidth=1.4;streets.forEach(s=>{trace(smooth(s,false,12),w,h,false);ctx.stroke();});
+      trace(loop,w,h,true);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=12;ctx.strokeStyle='rgba(230,25,56,.65)';ctx.lineWidth=8;ctx.stroke();ctx.shadowBlur=0;trace(loop,w,h,true);ctx.strokeStyle='#d5d5df';ctx.lineWidth=5;ctx.stroke();trace(loop,w,h,true);ctx.strokeStyle='#181821';ctx.lineWidth=2.6;ctx.stroke();trace(loop,w,h,true);ctx.setLineDash([3,5]);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=.7;ctx.stroke();ctx.setLineDash([]);
+      const [sx,sy]=project(anchors[0],w,h),cell=4,cols=8;for(let c=0;c<cols;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#14141a':'#f3efe6';ctx.fillRect(sx-cols*cell/2+c*cell,sy-cell+r*cell,cell,cell);}
+      for(let i=0;i<4;i++){const p=((now*.000045+i/4)%1)*loop.length,idx=Math.floor(p)%loop.length,next=loop[(idx+1)%loop.length],[x,y]=project(loop[idx],w,h),[nx,ny]=project(next,w,h);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ny-y,nx-x));ctx.shadowColor=i===0?'#ff2a4b':'#ff7b00';ctx.shadowBlur=7;ctx.fillStyle=i===0?'#fff1f3':'#ff7b00';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-2.4);ctx.lineTo(-2,0);ctx.lineTo(-3,2.4);ctx.closePath();ctx.fill();ctx.restore();}
+      requestAnimationFrame(draw);};requestAnimationFrame(draw);
+  }
+
   function renderEventPage(appEl, eventKey) {
     const ev = cfg.EVENTS[eventKey];
     if (!ev) return renderHome(appEl);
@@ -1912,11 +1930,8 @@ function renderMediaComingSoonPage(appEl, opts) {
           <section class="hud-card mobile-collapsible-card" aria-label="Circuit and Rules">
             <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">01 //</span> CIRCUIT &amp; RULES</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Circuit and Rules"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
             <div class="hud-card-body">
-              <div class="rewards-img-wrap" id="trackImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} map">
-                <img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.name + ' Map')}">
-                <div class="rewards-zoom-hint" aria-hidden="true">
-                  <span class="rewards-zoom-pill">CLICK TO ZOOM</span>
-                </div>
+              <div class="rewards-img-wrap${eventKey === 'bayview' ? ' bayview-track-wrap' : ''}" id="trackImgTrigger" ${eventKey === 'bayview' ? 'aria-label="Bayview circuit map"' : `role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} map"`}>
+                ${eventKey === 'bayview' ? '<canvas id="bayviewMiniTrack" class="bayview-mini-track" aria-hidden="true"></canvas>' : `<img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.name + ' Map')}"><div class="rewards-zoom-hint" aria-hidden="true"><span class="rewards-zoom-pill">CLICK TO ZOOM</span></div>`}
               </div>
               <div class="rewards-chips track-specs-chips">
                 ${(ev.trackSpecs || []).map(t => `
@@ -2227,8 +2242,10 @@ function renderMediaComingSoonPage(appEl, opts) {
     syncEventCardCollapse();
     eventCardQuery.addEventListener('change', syncEventCardCollapse);
 
+    if (eventKey === 'bayview') initBayviewMiniTrack(document.getElementById('bayviewMiniTrack'));
+
     const trackTrigger = document.getElementById('trackImgTrigger');
-    if (trackTrigger && ev.trackArt) {
+    if (eventKey !== 'bayview' && trackTrigger && ev.trackArt) {
       const triggerTrackZoom = () => openImageLightbox(root + ev.trackArt, ev.name + ' // MAP', ev.name + ' Map');
       trackTrigger.addEventListener('click', triggerTrackZoom);
       trackTrigger.addEventListener('keydown', e => {
