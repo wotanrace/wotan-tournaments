@@ -10,6 +10,22 @@
       getEloMeta, renderEloBadge, formatRelativeTime,
       getHomeHref, renderCommunitySection, mountCommunityWidget
     } = ctx || {};
+    const HOME_HERO_DEFAULTS = {
+      flags: { leftAngle:-25, rightAngle:25, leftScale:0.72, rightScale:0.72, leftX:0, leftY:0, rightX:0, rightY:0, leftPerspective:8, rightPerspective:-8 },
+      parallax: { mouseX:100, mouseY:100, gyroX:100, gyroY:100, scroll:100, smoothing:9, wallpaper:100, hummers:100, smoke:100, logo:100 },
+      neon: { desktop:{ leftStart:29,leftEnd:43,rightStart:57,rightEnd:71 }, mobile:{ leftStart:14,leftEnd:35,rightStart:65,rightEnd:86 } }
+    };
+    function normalizeHomeHeroConfig(raw) {
+      const config = raw && typeof raw === 'object' ? raw : {};
+      return {
+        flags:Object.assign({},HOME_HERO_DEFAULTS.flags,config.flags||{}),
+        parallax:Object.assign({},HOME_HERO_DEFAULTS.parallax,config.parallax||{}),
+        neon:{
+          desktop:Object.assign({},HOME_HERO_DEFAULTS.neon.desktop,config.neon&&config.neon.desktop||{}),
+          mobile:Object.assign({},HOME_HERO_DEFAULTS.neon.mobile,config.neon&&config.neon.mobile||{})
+        }
+      };
+    }
 
     function canEditOwnAvatar(u) {
       return Boolean(u && vaultState.sessionToken && !u.needsNickname);
@@ -70,18 +86,22 @@
 
       const wsRoot = document.getElementById('adminWorkspaceRoot');
       const adminState = {
-        activeTab: window.location.hash.indexOf('#suggestions') === 0
-          ? 'suggestions'
-          : (window.location.hash.indexOf('#registrations') === 0
-          ? 'registrations'
-          : (window.location.hash.indexOf('#books') === 0
-            ? 'books'
-            : (window.location.hash.indexOf('#parallax') === 0
-              ? 'parallax'
-              : (window.location.hash.indexOf('#magazines') === 0
-                ? 'magazines'
-                : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : (window.location.hash.indexOf('#crews') === 0 ? 'crews' : 'rounds')))))),
+        activeTab: (() => {
+          const hash = window.location.hash;
+          if (hash.indexOf('#suggestions') === 0) return 'suggestions';
+          if (hash.indexOf('#registrations') === 0) return 'registrations';
+          if (hash.indexOf('#books') === 0) return 'books';
+          if (hash.indexOf('#home-hero') === 0) return 'home-hero';
+          if (hash.indexOf('#parallax') === 0) return 'parallax';
+          if (hash.indexOf('#magazines') === 0) return 'magazines';
+          if (hash.indexOf('#dvds') === 0) return 'dvds';
+          if (hash.indexOf('#crews') === 0) return 'crews';
+          return 'rounds';
+        })(),
         league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
+        parallaxRig: null,
+        parallaxRigLoaded: false,
+        homeHero: normalizeHomeHeroConfig(null),
         books: { entries: [], legacyBackend: false },
         crews: [],
         dvds: (cfg.DVDS || []).slice(0, 3),
@@ -129,16 +149,20 @@
       async function refreshAdminData() {
         if (adminState.loading) return;
         adminState.loading = true;
-        const [lData, bData, rData, crewData, dData, registrationData, suggestionData] = await Promise.all([
+        const [lData, bData, rData, crewData, dData, registrationData, suggestionData, rigData] = await Promise.all([
           fetchLeagueData(),
           fetchInfamousBook('all'),
           fetchEventRosterList('league2027'),
           fetch(getApiUrl() + '?action=crews&event=league2027').then(res => res.json()).catch(() => ({ crews:[] })),
           typeof fetchDvdsConfig === 'function' ? fetchDvdsConfig() : Promise.resolve({ ok: true, dvds: (cfg.DVDS || []).slice(0, 3) }),
           fetchEventRosterList('bayview'),
-          apiPostAction({ action: 'listSuggestions', sessionToken: vaultState.sessionToken }).catch(() => ({ ok: false, suggestions: [] }))
+          apiPostAction({ action: 'listSuggestions', sessionToken: vaultState.sessionToken }).catch(() => ({ ok: false, suggestions: [] })),
+          fetch(getApiUrl() + '?action=parallaxRig').then(res => res.json()).catch(() => ({ ok:false, parallaxRig:null }))
         ]);
         adminState.league = lData;
+        adminState.parallaxRigLoaded = Boolean(rigData && rigData.ok);
+        adminState.parallaxRig = rigData && rigData.parallaxRig && typeof rigData.parallaxRig === 'object' ? rigData.parallaxRig : {};
+        adminState.homeHero = normalizeHomeHeroConfig(adminState.parallaxRig.homepageHero);
         adminState.books = bData;
         adminState.crews = crewData && Array.isArray(crewData.crews) ? crewData.crews : [];
         if (dData && Array.isArray(dData.dvds) && dData.dvds.length) adminState.dvds = dData.dvds;
@@ -242,6 +266,7 @@
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'books' ? 'active' : ''}" data-adm-tab="books">03 // PAST WINNERS CMS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'crews' ? 'active' : ''}" data-adm-tab="crews">04 // CREW LOGOS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'parallax' ? 'active' : ''}" data-adm-tab="parallax">04 // PARALLAX RIG (WEB / MOBILE)</button>
+            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'home-hero' ? 'active' : ''}" data-adm-tab="home-hero">05 // HOME HERO EFFECTS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'magazines' ? 'active' : ''}" data-adm-tab="magazines">05 // MAGAZINES STUDIO CMS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'dvds' ? 'active' : ''}" data-adm-tab="dvds">06 // DVDS YOUTUBE</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'registrations' ? 'active' : ''}" data-adm-tab="registrations">07 // INSCRIÇÕES</button>
@@ -255,6 +280,7 @@
           ${adminState.activeTab === 'scores' ? renderAdminScoresTab(rounds, selectedRound, pointSystems) : ''}
           ${adminState.activeTab === 'books' ? renderAdminBooksTab() : ''}
           ${adminState.activeTab === 'crews' ? renderAdminCrewsTab() : ''}
+          ${adminState.activeTab === 'home-hero' ? renderAdminHomeHeroTab() : ''}
           ${adminState.activeTab === 'parallax' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminParallaxStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'magazines' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminMagazinesStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'dvds' ? renderAdminDvdsTab() : ''}
@@ -310,6 +336,35 @@
 
       function renderAdminCrewsTab() {
         return `<section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">CREWS //</span> ADMIN LOGO ASSIGNMENT</div><div class="hud-card-body"><div class="roster-table-wrap"><table class="roster-table"><thead><tr><th>CREW</th><th>MEMBERS</th><th>LOGO URL</th><th></th></tr></thead><tbody>${adminState.crews.length ? adminState.crews.map((crew,idx) => `<tr><td><span class="crew-logo-placeholder">${crew.logoUrl ? `<img src="${escapeHtml(crew.logoUrl)}" alt="">` : ''}</span> ${escapeHtml(crew.name)}</td><td>${Number(crew.memberCount || 0)}</td><td><input class="pill-input" type="url" data-crew-logo-url="${idx}" value="${escapeHtml(crew.logoUrl || '')}" placeholder="https://..."></td><td><button type="button" class="admin-btn-sm" data-save-crew-logo="${idx}">SAVE</button></td></tr>`).join('') : '<tr><td colspan="4" class="roster-empty">No crews registered yet.</td></tr>'}</tbody></table></div></div></section>`;
+      }
+
+      function renderAdminHomeHeroTab() {
+        const c = normalizeHomeHeroConfig(adminState.homeHero);
+        const field = (path, label, value, min, max, step) => `<label class="admin-home-hero-field"><span>${label}</span><input class="admin-input" type="number" min="${min}" max="${max}" step="${step}" data-home-hero-setting="${path}" value="${escapeHtml(value)}"></label>`;
+        const flags = [
+          ['flags.leftAngle','LEFT FLAG ANGLE',c.flags.leftAngle,-90,90,1],['flags.rightAngle','RIGHT FLAG ANGLE',c.flags.rightAngle,-90,90,1],
+          ['flags.leftScale','LEFT FLAG SCALE',c.flags.leftScale,0.2,1.5,0.01],['flags.rightScale','RIGHT FLAG SCALE',c.flags.rightScale,0.2,1.5,0.01],
+          ['flags.leftX','LEFT FLAG X OFFSET (%)',c.flags.leftX,-50,50,1],['flags.leftY','LEFT FLAG Y OFFSET (%)',c.flags.leftY,-50,50,1],
+          ['flags.rightX','RIGHT FLAG X OFFSET (%)',c.flags.rightX,-50,50,1],['flags.rightY','RIGHT FLAG Y OFFSET (%)',c.flags.rightY,-50,50,1],
+          ['flags.leftPerspective','LEFT 3D ANGLE',c.flags.leftPerspective,-60,60,1],['flags.rightPerspective','RIGHT 3D ANGLE',c.flags.rightPerspective,-60,60,1]
+        ];
+        const parallax = [
+          ['parallax.mouseX','MOUSE X INTENSITY (%)',c.parallax.mouseX,0,200,1],['parallax.mouseY','MOUSE Y INTENSITY (%)',c.parallax.mouseY,0,200,1],
+          ['parallax.gyroX','GYROSCOPE X INTENSITY (%)',c.parallax.gyroX,0,200,1],['parallax.gyroY','GYROSCOPE Y INTENSITY (%)',c.parallax.gyroY,0,200,1],
+          ['parallax.scroll','MOBILE SCROLL INTENSITY (%)',c.parallax.scroll,0,200,1],['parallax.smoothing','SMOOTHING (%)',c.parallax.smoothing,2,30,1],
+          ['parallax.wallpaper','WALLPAPER PARALLAX (%)',c.parallax.wallpaper,0,200,1],['parallax.hummers','HUMMERS PARALLAX (%)',c.parallax.hummers,0,200,1],
+          ['parallax.smoke','SMOKE PARALLAX (%)',c.parallax.smoke,0,200,1],['parallax.logo','LOGO PARALLAX (%)',c.parallax.logo,0,200,1]
+        ];
+        const neonRows = device => {
+          const n = c.neon[device];
+          return `<div class="admin-home-hero-neon-row"><strong>${device.toUpperCase()}</strong>${field(`neon.${device}.leftStart`,'LEFT NEON START (%)',n.leftStart,0,100,0.1)}${field(`neon.${device}.leftEnd`,'LEFT NEON END (%)',n.leftEnd,0,100,0.1)}${field(`neon.${device}.rightStart`,'RIGHT NEON START (%)',n.rightStart,0,100,0.1)}${field(`neon.${device}.rightEnd`,'RIGHT NEON END (%)',n.rightEnd,0,100,0.1)}</div>`;
+        };
+        return `<form id="admHomeHeroForm" class="admin-home-hero-form">
+          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HOME HERO //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-grid">${flags.map(item => field(...item)).join('')}</div></div></section>
+          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">PARALLAX //</span> MOUSE • GYROSCOPE • SCROLL</div><div class="hud-card-body"><div class="admin-home-hero-grid">${parallax.map(item => field(...item)).join('')}</div></div></section>
+          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">NEON //</span> START &amp; END POSITIONS INSIDE THE FRAME</div><div class="hud-card-body admin-home-hero-neon">${neonRows('desktop')}${neonRows('mobile')}</div></section>
+          <div class="admin-home-hero-save"><button type="submit" id="admSaveHomeHeroBtn" class="submit-btn">SAVE HOME HERO SETTINGS &gt;&gt;&gt;</button><span>Values save to the shared parallax configuration.</span></div>
+        </form>`;
       }
 
       function renderAdminSuggestionsTab() {
@@ -1201,6 +1256,49 @@
                 setAdminStatus('error', 'Network error deleting winner.');
               }
             });
+          });
+        }
+
+        if (adminState.activeTab === 'home-hero') {
+          const form = document.getElementById('admHomeHeroForm');
+          if (form) form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const next = normalizeHomeHeroConfig(adminState.homeHero);
+            form.querySelectorAll('[data-home-hero-setting]').forEach(input => {
+              const parts = input.dataset.homeHeroSetting.split('.');
+              let target = next;
+              for (let i = 0; i < parts.length - 1; i++) target = target[parts[i]];
+              target[parts[parts.length - 1]] = Number(input.value);
+            });
+            for (const device of ['desktop','mobile']) {
+              const n = next.neon[device];
+              if (!(n.leftStart < n.leftEnd && n.rightStart < n.rightEnd)) {
+                setAdminStatus('error', `${device.toUpperCase()}: each neon start must be before its end.`);
+                return;
+              }
+            }
+            if (!adminState.parallaxRigLoaded) {
+              setAdminStatus('error', 'Could not load the saved parallax configuration; settings were not overwritten.');
+              return;
+            }
+            const btn = document.getElementById('admSaveHomeHeroBtn');
+            if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+            try {
+              const payload = Object.assign({}, adminState.parallaxRig || {}, { homepageHero: next });
+              const result = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
+              if (!result || !result.ok) {
+                setAdminStatus('error', (result && result.error) || 'Unable to save Home Hero settings.');
+                return;
+              }
+              adminState.parallaxRig = result.parallaxRig || payload;
+              adminState.homeHero = normalizeHomeHeroConfig(adminState.parallaxRig.homepageHero);
+              window.WotanHomeHeroConfig = adminState.homeHero;
+              setAdminStatus('success', 'Home Hero settings saved to the shared Google Sheets configuration.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error saving Home Hero settings.');
+            } finally {
+              if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'SAVE HOME HERO SETTINGS >>>'; }
+            }
           });
         }
 
