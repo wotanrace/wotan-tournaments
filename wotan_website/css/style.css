@@ -5382,6 +5382,21 @@ input {
 .bayview-track-wrap:hover,
 .bayview-track-wrap:focus-visible { border-color:#3c1418; }
 .bayview-mini-track { display:block; width:100%; height:100%; }
+.rockport-track-wrap { aspect-ratio:16 / 9; cursor:default; }
+.rockport-track-wrap:hover,
+.rockport-track-wrap:focus-visible { border-color:#3c1418; }
+.rockport-mini-track { display:block; width:100%; height:100%; }
+.lap-count-highlight { color:#ffd36a; text-shadow:0 0 7px rgba(255,199,72,.28); }
+.goat-reward-accent {
+  color:transparent;
+  background:linear-gradient(110deg,#ef2738 8%,#ff6470 34%,#fff 50%,#ff6875 66%,#ef2738 92%);
+  background-size:220% 100%;
+  background-clip:text;
+  -webkit-background-clip:text;
+  text-shadow:0 0 8px rgba(225,6,0,.48);
+  animation:goat-reward-flow 2.8s ease-in-out infinite;
+}
+@keyframes goat-reward-flow { 0%,100% { background-position:100% 50%; } 50% { background-position:0 50%; } }
 
 /* Keep the three desktop event cards in one row with Khandestine centered. */
 @media (min-width:641px) {

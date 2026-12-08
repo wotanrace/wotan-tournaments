@@ -147,16 +147,16 @@ window.WOTAN_CONFIG = {
       key: 'bayview',
       navKey: 'past-winners-bayview',
       badge: 'GOAT CUP // BAYVIEW',
-      title: 'GOAT WINNERS // BAYVIEW',
-      titleHtml: 'GOAT WINNERS <span class="accent">//</span> BAYVIEW',
+      title: 'PAST WINNERS // BAYVIEW',
+      titleHtml: 'PAST <span class="accent">WINNERS</span> // BAYVIEW',
       kicker: 'BAYVIEW SEASON CHAMPIONS',
       description: 'Official list of past winners by season in GOAT CUP - Bayview.',
-      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview6',
+      headerArt: 'assets/header_bayview.jpg',
       logo: 'assets/logo_goat.jpg',
       eventKey: 'bayview',
-      eventRoute: 'register/goat/bayview/',
+      eventRoute: 'register/race/bayview/',
       eventName: 'BAYVIEW',
-      prizeSummary: '1,000,000 COIN • 1x DVD • 1x MAG • #GOAT',
+      prizeSummary: '250,000 COIN • 1x DVD • 1x MAG • #GOAT',
       communityTarget: 'infamous-bayview',
       defaultChapters: []
     },
@@ -164,16 +164,16 @@ window.WOTAN_CONFIG = {
       key: 'rockport',
       navKey: 'past-winners-rockport',
       badge: 'GOAT CUP // ROCKPORT',
-      title: 'GOAT WINNERS // ROCKPORT',
-      titleHtml: 'GOAT WINNERS <span class="accent">//</span> ROCKPORT',
+      title: 'PAST WINNERS // ROCKPORT',
+      titleHtml: 'PAST <span class="accent">WINNERS</span> // ROCKPORT',
       kicker: 'ROCKPORT SEASON CHAMPIONS',
       description: 'Official list of past winners by season in GOAT CUP - Rockport.',
-      headerArt: 'assets/WOTAN_RACE_ROCKPORT.jpg',
+      headerArt: 'assets/header_mw.jpg',
       logo: 'assets/logo_goat.jpg',
       eventKey: 'mw',
-      eventRoute: 'register/goat/rockport/',
+      eventRoute: 'register/race/rockport/',
       eventName: 'ROCKPORT',
-      prizeSummary: '1,000,000 COIN • 1x DVD • 1x MAG • #GOAT',
+      prizeSummary: '250,000 COIN • 1x DVD • 1x MAG • #GOAT',
       communityTarget: 'infamous-rockport',
       defaultChapters: []
     },
@@ -185,12 +185,12 @@ window.WOTAN_CONFIG = {
       titleHtml: 'PAST <span class="accent">WINNERS</span> // KHANDESTINE',
       kicker: 'NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       description: 'Official list of past winners by season in Khandestine League.',
-      headerArt: 'assets/WOTAN_RACE_KHANDESTINE.webp',
+      headerArt: 'assets/header_league2027.jpg',
       logo: 'assets/logo_khan.svg',
       eventKey: 'league2027',
       eventRoute: 'register/race/khandestine/',
       eventName: 'KHANDESTINE',
-      prizeSummary: '$50 USD CASH • 10,000,000 COINS • 1x DVD & MAG • KHAN',
+      prizeSummary: '$100 USD CASH • 10,000,000 COINS • 1x DVD & MAG • KHAN',
       communityTarget: 'past-winners-khandestine',
       defaultChapters: []
     }
@@ -472,8 +472,8 @@ window.WOTAN_CONFIG = {
       slug: 'bayview',
       route: 'register/race/bayview/',
       seasonMode: 'monthly',
-      name: 'GOAT CUP // BAYVIEW',
-      shortName: 'GOAT CUP // BAYVIEW',
+      name: 'GOAT CUP - BAYVIEW',
+      shortName: 'GOAT CUP - BAYVIEW',
       heroTitleHtml: 'GOAT CUP <span class="accent">//</span> BAYVIEW',
       seasonBadge: 'BAYVIEW • MONTHLY',
       subtitle: 'Registration & Historic - Season 1',
@@ -481,13 +481,13 @@ window.WOTAN_CONFIG = {
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_bayview.svg',
       trackSpecs: [
-        { title: 'LOCATION', sub: 'BV HIGHWAY', accent: 'muted' },
-        { title: 'DATE', sub: '20 DEC', accent: 'muted' },
-        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
-        { title: 'LENGTH', sub: '3 LAPS • 3.92 KM', accent: 'muted' }
+        { title: 'OUTER RING', sub: 'BAYVIEW MAP', accent: 'red' },
+        { title: 'LENGTH', sub: '3.92 KM', laps: 3, accent: 'muted' },
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
-      rulesPreview: '',
+      rulesPreview: 'Monthly event in Bayview. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
       fullRulesHtml: `
         <div class="rules-doc">
           <div class="rules-doc-hero">
@@ -507,7 +507,7 @@ window.WOTAN_CONFIG = {
             <h4>2. WINNER'S PRIZE PACKAGE</h4>
             <p>The winner of each edition will receive:</p>
             <ul class="rules-doc-list">
-              <li><strong>1,000,000 Coins</strong></li>
+              <li><strong>500,000 Coins</strong></li>
               <li><strong>1 DVD</strong> (approximately 30 seconds)</li>
               <li><strong>1 Magazine Edition</strong></li>
               <li><strong>GOAT Crew Tag</strong></li>
@@ -546,16 +546,16 @@ window.WOTAN_CONFIG = {
         </div>
       `,
       briefingBadge: 'REGISTRATION',
-      briefingText: 'Complete every field and choose both car colors.',
-      rightTag: 'MONTHLY // 1M >>>',
+      briefingText: 'Fill in all 6 fields to register.',
+      rightTag: 'MONTHLY // 250K >>>',
       formatLabel: 'ELIMINATION',
-      prizeHeadline: '1,000,000 COINS + STREET REWARDS',
+      prizeHeadline: '250,000 COIN + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/15eE0P9VyzdWFkNXcLu93N47LodClj5-sKzM55B83-2Y/edit?gid=0#gid=0',
       logo: 'assets/logo_goat.jpg',
-      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview5',
+      headerArt: 'assets/header_bayview.jpg',
       rewardsArt: 'assets/rewards_bayview.png',
       rewardsList: [
-        { kicker: 'WINNER OF', value: '1,000,000 COINS', accent: 'white' },
+        { kicker: 'WINNER OF', value: '250,000 COIN', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'CREW TAG #GOAT', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: '30 SEC DVD', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'MAGAZINE COVER', accent: 'white' }
@@ -566,8 +566,8 @@ window.WOTAN_CONFIG = {
       slug: 'mw',
       route: 'register/race/rockport/',
       seasonMode: 'monthly',
-      name: 'GOAT CUP // ROCKPORT',
-      shortName: 'GOAT CUP // ROCKPORT',
+      name: 'GOAT CUP - ROCKPORT',
+      shortName: 'GOAT CUP - ROCKPORT',
       heroTitleHtml: 'GOAT CUP <span class="accent">//</span> ROCKPORT',
       seasonBadge: 'ROCKPORT • MONTHLY',
       subtitle: 'Registration & Historic - Season 1',
@@ -575,13 +575,13 @@ window.WOTAN_CONFIG = {
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_mw.svg',
       trackSpecs: [
-        { title: 'LOCATION', sub: 'ROSEWOOD LOOP • HIGHWAY 99', accent: 'muted' },
-        { title: 'DATE', sub: '20 DEC', accent: 'muted' },
-        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
-        { title: 'LENGTH', sub: '3 LAPS • 7.00 KM', accent: 'muted' }
+        { title: 'LOCATION', sub: 'RP HIGHWAY', accent: 'muted' },
+        { title: 'LENGTH', sub: '7.00 KM', laps: 2, accent: 'muted' },
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
       ],
       trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
-      rulesPreview: '',
+      rulesPreview: 'Monthly event in Rockport. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
       fullRulesHtml: `
         <div class="rules-doc">
           <div class="rules-doc-hero">
@@ -601,7 +601,7 @@ window.WOTAN_CONFIG = {
             <h4>2. WINNER'S PRIZE PACKAGE</h4>
             <p>The winner of each edition will receive:</p>
             <ul class="rules-doc-list">
-              <li><strong>1,000,000 Coins</strong></li>
+              <li><strong>500,000 Coins</strong></li>
               <li><strong>1 DVD</strong> (approximately 30 seconds)</li>
               <li><strong>1 Magazine Edition</strong></li>
               <li><strong>GOAT Crew Tag</strong></li>
@@ -640,16 +640,16 @@ window.WOTAN_CONFIG = {
         </div>
       `,
       briefingBadge: 'REGISTRATION',
-      briefingText: 'Complete every field and choose both car colors.',
-      rightTag: 'MONTHLY // 1M >>>',
+      briefingText: 'Fill in all 6 fields to register.',
+      rightTag: 'MONTHLY // 250K >>>',
       formatLabel: 'ELIMINATION',
-      prizeHeadline: '1,000,000 COINS + STREET REWARDS',
+      prizeHeadline: '250,000 COIN + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/19Tk78UrrMGRhMlUWMRQLRLuaJ6g5PsJjg52xlvdyjAE/edit?gid=0#gid=0',
       logo: 'assets/logo_goat.jpg',
-      headerArt: 'assets/WOTAN_RACE_ROCKPORT.jpg',
+      headerArt: 'assets/header_mw.jpg',
       rewardsArt: 'assets/rewards_mw.png',
       rewardsList: [
-        { kicker: 'WINNER OF', value: '1,000,000 COINS', accent: 'white' },
+        { kicker: 'WINNER OF', value: '250,000 COIN', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'CREW TAG #GOAT', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: '30 SEC DVD', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'MAGAZINE COVER', accent: 'white' }
@@ -663,9 +663,9 @@ window.WOTAN_CONFIG = {
       name: 'KHANDESTINE LEAGUE',
       shortName: 'KHANDESTINE LEAGUE',
       heroTitleHtml: 'KHANDESTINE <span class="accent">//</span> LEAGUE',
-      heroKicker: 'A CLANDESTINE RACER KHAN-DESTINED.',
+      heroKicker: 'NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       seasonBadge: 'ANNUAL POINTS',
-      subtitle: 'ONLY ONE KHAN, ABOVE ALL. ANNUAL SEASON.',
+      subtitle: 'Registration & Historic - Season 1',
       sectionRightTitle: 'WINNER REWARDS',
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_league2027.svg',
@@ -698,7 +698,7 @@ window.WOTAN_CONFIG = {
             <h4>2. CHAMPION'S PRIZE PACKAGE</h4>
             <p>The winner of the KHANDESTINE LEAGUE will receive:</p>
             <ul class="rules-doc-list">
-              <li><strong>US$50 Cash Prize</strong></li>
+              <li><strong>US$100 Cash Prize</strong></li>
               <li><strong>10,000,000 Coins</strong></li>
               <li><strong>1 DVD</strong></li>
               <li><strong>1 Magazine Edition</strong></li>
@@ -794,18 +794,18 @@ window.WOTAN_CONFIG = {
         </div>
       `,
       briefingBadge: 'REGISTRATION',
-      briefingText: 'Complete every field and choose both car colors.',
+      briefingText: 'Fill in all 6 fields to register.',
       rightTag: 'POINTS // KHAN >>>',
-      formatLabel: 'SEASON POINTS',
-      prizeHeadline: '$50 USD CASH + STREET REWARDS',
-      prizeCashText: '$50 USD CASH',
-      prizeRestText: ' + STREET REWARDS',
+      formatLabel: 'POINTS',
+      prizeHeadline: '$100 USD CASH + DVD + MAG',
+      prizeCashText: '$100 USD CASH',
+      prizeRestText: ' + DVD + MAG',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/12PCqj2W3snHRvSRpsGZJKQnHLfI5rQ4Q04AmBYdRens/edit?gid=0#gid=0',
       logo: 'assets/logo_khan.svg',
-      headerArt: 'assets/WOTAN_RACE_KHANDESTINE.webp',
+      headerArt: 'assets/header_league2027.jpg',
       rewardsArt: 'assets/rewards_league2027.png',
       rewardsList: [
-        { kicker: 'WINNER OF', value: '$50 USD CASH', accent: 'white' },
+        { kicker: 'WINNER OF', value: '$100 USD CASH', accent: 'cash' },
         { kicker: 'WINNER OF', value: '10,000,000 COINS', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'DVD & MAG EDITION', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'CREW TAG #KHAN', accent: 'white' }

@@ -1893,6 +1893,60 @@ function renderMediaComingSoonPage(appEl, opts) {
       for(let i=0;i<racers.length;i++){const duration=lapMs*(.982+i*.012);let progress;if(!launched)progress=gridOffsets[i];else progress=gridOffsets[i]+Math.min(1,raceElapsed/duration);progress=((progress%1)+1)%1;const p=progress*loop.length,idx=Math.floor(p)%loop.length,next=loop[(idx+1)%loop.length],[x,y]=project(loop[idx],w,h),[nx,ny]=project(next,w,h),angle=Math.atan2(ny-y,nx-x),lane=laneOffsets[i];drawCar(x+Math.sin(angle)*lane,y-Math.cos(angle)*lane,angle,racers[i]);}
       requestAnimationFrame(draw);};requestAnimationFrame(draw);
   }
+  function initRockportMiniTrack(canvas) {
+    if (!canvas || canvas.dataset.running === 'true') return;
+    canvas.dataset.running = 'true';
+    const ctx = canvas.getContext('2d');
+    const route = [[634,444],[648,431],[666,421],[678,405],[685,384],[693,360],[703,344],[712,326],[713,304],[706,282],[704,260],[718,246],[734,232],[742,214],[740,194],[729,178],[722,166],[734,152],[744,136],[744,118],[735,104],[718,100],[702,104],[684,114],[666,124],[654,132],[634,134],[612,122],[588,118],[564,122],[544,122],[524,110],[506,105],[488,102],[462,104],[440,108],[418,110],[404,124],[398,144],[388,158],[372,165],[358,174],[354,192],[356,212],[362,232],[368,250],[374,268],[372,286],[360,304],[348,322],[338,338],[327,356],[325,374],[334,390],[352,405],[374,423],[402,440],[430,450],[454,460],[476,472],[492,468],[508,470],[526,482],[550,492],[574,488],[598,483],[616,475],[624,458]];
+    const campus = [[521,206],[543,212],[558,228],[562,248],[555,268],[539,282],[520,287],[499,282],[485,267],[480,247],[486,227],[501,212]];
+    const roads = [
+      [[483,258],[505,244],[528,234],[556,224]],[[491,232],[514,222],[539,214]],[[501,212],[517,244],[536,282]],[[531,211],[544,244],[551,269]],[[493,273],[520,266],[549,255]],
+      [[506,105],[496,128],[472,144],[442,158],[418,178],[414,198],[422,226],[434,264],[444,304],[448,324]],[[362,228],[390,222],[418,214]],[[474,144],[484,174],[494,198],[502,212]],[[488,182],[526,180],[564,176],[596,184],[618,194]],
+      [[654,132],[678,150],[702,166],[722,166]],[[682,146],[698,124],[714,102]],[[672,146],[646,164],[634,182],[654,202],[674,218],[698,228],[718,224],[724,200],[714,178],[702,166]],[[556,228],[582,214],[610,200],[624,198],[632,214],[636,232],[656,232],[678,236],[688,248],[704,260]],
+      [[676,238],[682,268],[686,294],[678,324],[672,344],[676,360],[690,372]],[[368,296],[398,282],[422,284],[438,290],[450,296],[458,276],[470,272],[486,268]],[[350,322],[386,332],[418,334],[442,330]],
+      [[538,284],[548,310],[562,336],[582,362],[602,386],[618,404]],[[560,338],[542,334],[534,342],[544,350],[562,344]],[[564,340],[578,332],[594,326],[602,334],[596,348],[580,352],[568,346]],
+      [[422,334],[434,358],[452,384],[474,404],[502,418],[526,428],[554,428],[584,426],[600,420]],[[454,332],[482,342],[504,354],[522,376],[532,398],[550,404],[576,400],[598,404]],[[434,354],[458,346],[476,354],[498,356],[514,372]],[[444,368],[468,370],[498,382],[516,396],[532,396]],[[452,386],[474,400],[488,386],[468,370]],
+      [[588,380],[608,384],[612,402],[596,414]],[[598,378],[616,372],[632,376],[636,394],[626,408],[608,414],[596,422]],[[636,394],[652,412],[662,422]],[[596,422],[616,434],[628,444]],[[422,444],[444,440],[468,448],[484,458],[502,456],[520,466],[536,476],[552,488]]
+    ];
+    const smooth = (points, closed, steps = 10) => {
+      const out = [], n = points.length, count = closed ? n : n - 1;
+      for (let i = 0; i < count; i++) {
+        const p0 = closed ? points[(i - 1 + n) % n] : points[Math.max(0, i - 1)], p1 = points[i], p2 = closed ? points[(i + 1) % n] : points[i + 1], p3 = closed ? points[(i + 2) % n] : points[Math.min(n - 1, i + 2)];
+        for (let j = 0; j < steps; j++) {
+          const t = j / steps, t2 = t * t, t3 = t2 * t;
+          out.push([0.5 * (2*p1[0] + (-p0[0]+p2[0])*t + (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2 + (-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3), 0.5 * (2*p1[1] + (-p0[1]+p2[1])*t + (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2 + (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);
+        }
+      }
+      if (!closed) out.push(points[n - 1]);
+      return out;
+    };
+    const main = smooth(route, true, 10), inner = smooth(campus, true, 10), streetPaths = roads.map(road => smooth(road, false, 6));
+    const racers = ['#f5f5f5','#e10600','#ffba45','#55d9ff'];
+    const trace = (points, project, closed) => { ctx.beginPath(); points.forEach((point,i) => { const [x,y] = project(point); if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); if (closed) ctx.closePath(); };
+    const drawCar = (x,y,angle,color) => { ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=color;ctx.shadowBlur=5;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(2,-2);ctx.lineTo(-3,-1.6);ctx.lineTo(-4,-.8);ctx.lineTo(-4,.8);ctx.lineTo(-3,1.6);ctx.lineTo(2,2);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#151821';ctx.fillRect(-2,-1,3,2);ctx.restore(); };
+    let startedAt = null;
+    const draw = now => {
+      const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
+      if(!w||!h){requestAnimationFrame(draw);return;}
+      const dpr=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);
+      if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#09090d';ctx.fillRect(0,0,w,h);
+      const scale=Math.min((w-28)/(744-325),(h-28)/(492-100)),ox=(w-(744-325)*scale)/2,oy=(h-(492-100)*scale)/2;
+      const project=p=>[ox+(p[0]-325)*scale,oy+(p[1]-100)*scale];
+      if(startedAt===null)startedAt=now;
+      ctx.strokeStyle='rgba(150,155,175,.045)';ctx.lineWidth=1;for(let x=18;x<w;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=18;y<h;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+      ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(174,180,198,.13)';streetPaths.forEach((road,i)=>{trace(road,project,false);ctx.lineWidth=i%4===0?1.2:.75;ctx.stroke();});
+      trace(inner,project,true);ctx.strokeStyle='rgba(196,201,216,.18)';ctx.lineWidth=1.15;ctx.stroke();
+      trace(main,project,true);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=12;ctx.strokeStyle='rgba(230,25,56,.62)';ctx.lineWidth=8;ctx.stroke();ctx.shadowBlur=0;trace(main,project,true);ctx.strokeStyle='#d5d5df';ctx.lineWidth=5;ctx.stroke();trace(main,project,true);ctx.strokeStyle='#181821';ctx.lineWidth=2.6;ctx.stroke();trace(main,project,true);ctx.setLineDash([3,5]);ctx.lineDashOffset=-(now*.014);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=.7;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+      const [sx,sy]=project(route[0]),heading=Math.atan2(route[1][1]-route[0][1],route[1][0]-route[0][0]),cell=4,cols=8;
+      ctx.save();ctx.translate(sx,sy);ctx.rotate(heading+Math.PI/2);for(let c=0;c<cols;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#14141a':'#f3efe6';ctx.fillRect(-cols*cell/2+c*cell,-cell+r*cell,cell,cell);}ctx.restore();
+      const launch=2100,lapMs=30000,cycle=launch+lapMs+4200,elapsed=(now-startedAt)%cycle,launched=elapsed>=launch,raceElapsed=Math.max(0,elapsed-launch);
+      for(let i=0;i<racers.length;i++){let progress=launched?raceElapsed/(lapMs*(.985+i*.012)):i*.003;progress=((progress%1)+1)%1;const pos=progress*main.length,index=Math.floor(pos)%main.length,next=main[(index+1)%main.length],[x,y]=project(main[index]),[nx,ny]=project(next);drawCar(x,y,Math.atan2(ny-y,nx-x),racers[i]);}
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
   function renderEventPage(appEl, eventKey) {
     const ev = cfg.EVENTS[eventKey];
     if (!ev) return renderHome(appEl);
@@ -1938,14 +1992,14 @@ function renderMediaComingSoonPage(appEl, opts) {
           <section class="hud-card mobile-collapsible-card" aria-label="Circuit and Rules">
             <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">01 //</span> CIRCUIT &amp; RULES</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Circuit and Rules"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
             <div class="hud-card-body">
-              <div class="rewards-img-wrap${eventKey === 'bayview' ? ' bayview-track-wrap' : ''}" id="trackImgTrigger" ${eventKey === 'bayview' ? 'aria-label="Bayview circuit map"' : `role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} map"`}>
-                ${eventKey === 'bayview' ? '<canvas id="bayviewMiniTrack" class="bayview-mini-track" aria-hidden="true"></canvas>' : `<img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.name + ' Map')}"><div class="rewards-zoom-hint" aria-hidden="true"><span class="rewards-zoom-pill">CLICK TO ZOOM</span></div>`}
+              <div class="rewards-img-wrap${eventKey === 'bayview' ? ' bayview-track-wrap' : eventKey === 'mw' || eventKey === 'rockport' ? ' rockport-track-wrap' : ''}" id="trackImgTrigger" ${eventKey === 'bayview' || eventKey === 'mw' || eventKey === 'rockport' ? `aria-label="${eventKey === 'bayview' ? 'Bayview' : 'Rockport'} circuit map"` : `role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} map"`}>
+                ${eventKey === 'bayview' ? '<canvas id="bayviewMiniTrack" class="bayview-mini-track" aria-hidden="true"></canvas>' : eventKey === 'mw' || eventKey === 'rockport' ? '<canvas id="rockportMiniTrack" class="rockport-mini-track" aria-hidden="true"></canvas>' : `<img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.name + ' Map')}"><div class="rewards-zoom-hint" aria-hidden="true"><span class="rewards-zoom-pill">CLICK TO ZOOM</span></div>`}
               </div>
               <div class="rewards-chips track-specs-chips">
                 ${(ev.trackSpecs || []).map(t => `
                   <div class="reward-chip">
                     <div class="reward-chip-title ${t.accent || 'white'}">${escapeHtml(t.title)}</div>
-                    <div class="reward-chip-sub">${escapeHtml(t.sub)}</div>
+                    <div class="reward-chip-sub">${t.laps ? `<span class="lap-count-highlight">${escapeHtml(String(t.laps))} LAPS</span> &bull; ` : ''}${escapeHtml(t.sub)}</div>
                   </div>
                 `).join('')}
               </div>
@@ -2063,7 +2117,7 @@ function renderMediaComingSoonPage(appEl, opts) {
                 ${ev.rewardsList.map(r => `
                   <div class="reward-chip is-reward">
                     <div class="reward-chip-kicker">${escapeHtml(r.kicker || 'WINNER OF')}</div>
-                    <div class="reward-chip-val ${r.accent === 'cash' ? 'cash' : ''}">${escapeHtml(r.value || r.title || '')}</div>
+                    <div class="reward-chip-val ${r.accent === 'cash' ? 'cash' : ''}">${escapeHtml(r.value || r.title || '').replace(/#GOAT/g, '<span class="goat-reward-accent">#GOAT</span>')}</div>
                   </div>
                 `).join('')}
               </div>
@@ -2251,9 +2305,10 @@ function renderMediaComingSoonPage(appEl, opts) {
     eventCardQuery.addEventListener('change', syncEventCardCollapse);
 
     if (eventKey === 'bayview') initBayviewMiniTrack(document.getElementById('bayviewMiniTrack'));
+    if (eventKey === 'mw' || eventKey === 'rockport') initRockportMiniTrack(document.getElementById('rockportMiniTrack'));
 
     const trackTrigger = document.getElementById('trackImgTrigger');
-    if (eventKey !== 'bayview' && trackTrigger && ev.trackArt) {
+    if (eventKey !== 'bayview' && eventKey !== 'mw' && eventKey !== 'rockport' && trackTrigger && ev.trackArt) {
       const triggerTrackZoom = () => openImageLightbox(root + ev.trackArt, ev.name + ' // MAP', ev.name + ' Map');
       trackTrigger.addEventListener('click', triggerTrackZoom);
       trackTrigger.addEventListener('keydown', e => {
