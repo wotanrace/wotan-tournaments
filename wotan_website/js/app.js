@@ -1152,28 +1152,28 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
             </span>
             <span class="hub-tile-title">DVD</span>
-            <span class="hub-tile-sub">VIDEO ARCHIVE</span>
+            <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">VIDEO ARCHIVE</span><span class="hub-tile-sub-mobile">VIDEO //<br>ARCHIVE</span></span>
           </a>
           <a class="hub-tile" href="${root}magazines/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
             </span>
             <span class="hub-tile-title">MAGS</span>
-            <span class="hub-tile-sub">MAGAZINE ARCHIVE</span>
+            <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">MAGAZINE ARCHIVE</span><span class="hub-tile-sub-mobile">MAGAZINE //<br>ARCHIVE</span></span>
           </a>
           <a class="hub-tile" href="${root}bvtv/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><polygon points="10 9.5 15.5 12.5 10 15.5 10 9.5" fill="currentColor" stroke="none"/></svg>
             </span>
             <span class="hub-tile-title">LIVE</span>
-            <span class="hub-tile-sub">BVTV SIGNAL</span>
+            <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">BVTV SIGNAL</span><span class="hub-tile-sub-mobile">BVTV //<br>SIGNAL</span></span>
           </a>
           <a class="hub-tile" href="${root}socials/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
             </span>
             <span class="hub-tile-title">SOCIALS</span>
-            <span class="hub-tile-sub">CLANDESTINE LINKS</span>
+            <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">CLANDESTINE LINKS</span><span class="hub-tile-sub-mobile">CLANDESTINE //<br>LINKS</span></span>
           </a>
         </section>
         ${renderFooter(root)}
@@ -2035,10 +2035,17 @@ function renderMediaComingSoonPage(appEl, opts) {
         <section class="hud-card roster-section" aria-label="Registered Drivers">
           <div class="hud-card-header roster-card-header">
             <div class="roster-header-title">
-              <span class="hud-header-accent">04 //</span> <span id="rosterSeasonHeading">REGISTERED DRIVERS SEASON ${initialSeason}</span>
+              <button type="button" class="roster-collapse-toggle" id="rosterCollapseToggle" aria-expanded="true" aria-controls="rosterBodyContent">
+                <span class="hud-header-accent">04 //</span>
+                <span id="rosterSeasonHeading">REGISTERED DRIVERS</span>
+                <span class="roster-collapse-chevron" aria-hidden="true"></span>
+              </button>
               <span id="rosterSeasonTabs" class="roster-season-tabs"></span>
             </div>
             <div class="roster-header-stats">
+              <div class="roster-header-stat roster-season-stat">
+                <span id="rosterSeasonTag">SEASON ${initialSeason}</span>
+              </div>
               <div class="roster-header-stat">
                 <span class="stat-label">REGISTERED DRIVERS</span>
                 <span id="statDrivers" class="stat-value">0</span>
@@ -2049,7 +2056,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               </div>
             </div>
           </div>
-          <div class="hud-card-body">
+          <div class="hud-card-body" id="rosterBodyContent">
             <div class="roster-table-wrap">
               <table class="roster-table">
                 <thead>
@@ -2199,7 +2206,17 @@ function renderMediaComingSoonPage(appEl, opts) {
     const heroSeasonSub = document.getElementById('regHeroSeasonSub');
     const heroBadgeText = document.getElementById('regHeroBadgeText');
     const rosterSeasonHeading = document.getElementById('rosterSeasonHeading');
+    const rosterSeasonTag = document.getElementById('rosterSeasonTag');
     const rosterSeasonTabs = document.getElementById('rosterSeasonTabs');
+    const rosterSection = document.querySelector('.roster-section');
+    const rosterCollapseToggle = document.getElementById('rosterCollapseToggle');
+    if (rosterSection && rosterCollapseToggle) {
+      rosterCollapseToggle.addEventListener('click', () => {
+        const isExpanded = rosterCollapseToggle.getAttribute('aria-expanded') === 'true';
+        rosterCollapseToggle.setAttribute('aria-expanded', String(!isExpanded));
+        rosterSection.classList.toggle('is-collapsed', isExpanded);
+      });
+    }
     let activeSeasonState = initialSeason;
     let selectedSeasonState = initialSeason;
 
@@ -2217,7 +2234,8 @@ function renderMediaComingSoonPage(appEl, opts) {
       if (payload && Number(payload.selectedSeason) >= 1) selectedSeasonState = Number(payload.selectedSeason);
       if (heroBadgeText) heroBadgeText.textContent = ev.seasonBadge + ' • SEASON ' + activeSeasonState;
       if (heroSeasonSub) heroSeasonSub.textContent = 'Registration & Historic - Season ' + selectedSeasonState;
-      if (rosterSeasonHeading) rosterSeasonHeading.textContent = 'REGISTERED DRIVERS SEASON ' + selectedSeasonState;
+      if (rosterSeasonHeading) rosterSeasonHeading.textContent = 'REGISTERED DRIVERS';
+      if (rosterSeasonTag) rosterSeasonTag.textContent = 'SEASON ' + selectedSeasonState;
 
       if (rosterSeasonTabs) {
         const seasonsList = (payload && Array.isArray(payload.availableSeasons) && payload.availableSeasons.length)

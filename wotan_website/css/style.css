@@ -4822,3 +4822,115 @@ input {
   .portal-card-logo-goat { display:none; }
   .portal-goat-seal { display:block; }
 }
+
+/* Registered driver list collapse and season label */
+.roster-header-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.roster-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.roster-collapse-toggle:focus-visible {
+  outline: 2px solid var(--red-glow);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.roster-collapse-chevron {
+  width: 8px;
+  height: 8px;
+  margin-left: 3px;
+  border-right: 2px solid var(--silver);
+  border-bottom: 2px solid var(--silver);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 160ms ease;
+}
+
+.roster-collapse-toggle[aria-expanded="false"] .roster-collapse-chevron {
+  transform: translateY(1px) rotate(-45deg);
+}
+
+.roster-season-stat {
+  color: var(--silver);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.roster-section.is-collapsed .hud-card-body {
+  display: none;
+}
+
+/* Mobile-only portal refinements */
+.hub-tile-sub-mobile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .home-hero-card .hero-copy {
+    order: 1;
+  }
+
+  .home-hero-card .hero-logo-wrap {
+    order: 2;
+    align-self: center;
+  }
+
+  .portal-format-tag {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    padding: 3px 8px;
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+  }
+
+  .portal-card-league .portal-card-logo {
+    display: none;
+  }
+
+  .hub-tile-sub-desktop {
+    display: none;
+  }
+
+  .hub-tile-sub-mobile {
+    display: block;
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  .roster-header-title {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .roster-header-stats {
+    justify-content: center;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .roster-header-stat {
+    padding: 4px 9px;
+  }
+
+  .roster-season-stat {
+    font-size: 0.58rem;
+  }
+}
