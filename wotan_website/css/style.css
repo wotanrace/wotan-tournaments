@@ -5162,3 +5162,14 @@ input {
   .roster-driver-details-content span { display:grid; grid-template-columns:90px minmax(0,1fr); gap:8px; overflow-wrap:anywhere; }
   .roster-driver-details-content strong { color:var(--muted); font:700 .62rem var(--font-display); }
 }
+
+
+@media (max-width: 640px) {
+  .home-hero-card .hero-logo-wrap { display: none !important; }
+  .portal-grid .portal-card-title,
+  .portal-grid .portal-card-prize { width: calc(100% - 12px); margin-left: auto; margin-right: auto; text-align: center; }
+  .portal-grid .portal-card-league .portal-card-prize { display: block; white-space: nowrap; font-size: clamp(.56rem, 2.45vw, .72rem) !important; }
+  .portal-grid .portal-card-league .portal-prize-value,
+  .portal-grid .portal-card-league .portal-prize-rewards,
+  .portal-grid .portal-card-league .portal-prize-plus { display: inline !important; }
+}
