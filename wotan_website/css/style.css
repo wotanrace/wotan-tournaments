@@ -5334,3 +5334,14 @@ input {
 .roster-collapse-chevron svg { display:block; width:14px; height:14px; overflow:visible; fill:none; stroke:var(--white); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform 160ms ease; }
 .roster-collapse-toggle[aria-expanded="false"] .roster-collapse-chevron svg { transform:rotate(180deg); }
 .portal-grid .portal-card-prize .cash-glow { color:var(--white)!important; text-shadow:none!important; }
+
+
+/* Keep Season Points on one line and place mobile banner copy against matching edges */
+.portal-format-tag { white-space:nowrap!important; }
+.hero-bvtv-title { font-size:clamp(1.3rem,3vw,2.15rem); white-space:nowrap; }
+@media (max-width:640px) {
+  .hero-bvtv-title { font-size:clamp(.9rem,4vw,1.3rem); }
+  .hero-card .hero-inner { min-height:168px; padding-top:12px!important; padding-bottom:12px!important; }
+  .hero-card .hero-copy { flex:1 1 auto; align-self:stretch; }
+  .hero-card .hero-sub { margin-top:auto!important; margin-bottom:0!important; }
+}

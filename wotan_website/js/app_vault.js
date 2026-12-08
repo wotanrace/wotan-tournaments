@@ -1912,8 +1912,7 @@
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span># BVTV // LIVE</span></div>
                 <div class="hero-bvtv-stack hero-bvtv-stack-justified">
-                  <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
-                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE BROADCAST SIGNAL"><span class="signal-clandestine">CLANDESTINE</span> <span class="signal-broadcast">BROADCAST</span> <span class="signal-signal">SIGNAL</span></div>
+                  <h1 class="hero-title hero-bvtv-title">CLANDESTINE <span class="accent">BROADCAST SIGNAL</span></h1>
                 </div>
                 <p class="hero-sub hero-sub-justified" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER"><span>WHISKEY</span> <span>OSCAR</span> <span class="hero-sub-tango">TANGO</span> <span>ALFA</span> <span>NOVEMBER</span></p>
               </div>
