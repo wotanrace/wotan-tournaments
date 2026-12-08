@@ -185,7 +185,7 @@ window.WOTAN_CONFIG = {
       titleHtml: 'PAST <span class="accent">WINNERS</span> // KHANDESTINE',
       kicker: 'NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',
       description: 'Official list of past winners by season in Khandestine League.',
-      headerArt: 'assets/header_league2027.jpg?v=20261208khandimage54',
+      headerArt: 'assets/WOTAN_RACE_KHANDESTINE_2027.jpg',
       logo: 'assets/logo_khan.svg',
       eventKey: 'league2027',
       eventRoute: 'register/race/khandestine/',
@@ -800,7 +800,7 @@ window.WOTAN_CONFIG = {
       prizeRestText: ' + DVD + MAG',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/12PCqj2W3snHRvSRpsGZJKQnHLfI5rQ4Q04AmBYdRens/edit?gid=0#gid=0',
       logo: 'assets/logo_khan.svg',
-      headerArt: 'assets/header_league2027.jpg?v=20261208khandimage54',
+      headerArt: 'assets/WOTAN_RACE_KHANDESTINE_2027.jpg',
       rewardsArt: 'assets/rewards_league2027.png',
       rewardsList: [
         { kicker: 'WINNER OF', value: '$100 USD CASH', accent: 'cash' },
