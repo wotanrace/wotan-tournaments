@@ -1888,6 +1888,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const rosterLocationTag = eventKey === 'bayview' ? 'BAYVIEW' : ((ev.trackSpecs || []).find(item => item.title === 'LOCATION')?.sub || '');
     const rosterDateTag = (ev.trackSpecs || []).find(item => item.title === 'DATE')?.sub || '';
     const isGoatCupEvent = eventKey === 'bayview' || eventKey === 'mw' || eventKey === 'rockport';
+    const eventHeroArt = isGoatCupEvent ? 'assets/goat_cup_test_bg.png' : ev.headerArt;
     const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
     const eventHeroImpact = isLeagueEvent ? 'Only one Khan, above all, annual season.' : 'A new GOAT rises every month.';
     const eventTitleHeading = isLeagueEvent
@@ -1905,7 +1906,7 @@ function renderMediaComingSoonPage(appEl, opts) {
         ${renderNav(eventKey, root)}
 
         <header class="hero-card event-registration-hero">
-          <div class="hero-bg-art" style="background-image:url('${root}${ev.headerArt}')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}${eventHeroArt}')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)}">
