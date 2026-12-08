@@ -1708,11 +1708,47 @@ function renderMediaComingSoonPage(appEl, opts) {
     if (closeBtn) closeBtn.focus();
   }
 
-    function renderCarTintPicker(field, label) {
+    function openCarColorRequirementModal() {
+    const existing = document.getElementById('wotanCarColorModal');
+    if (existing) existing.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'wotanCarColorModal';
+    backdrop.className = 'wotan-modal-backdrop open';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'carColorModalTitle');
+    backdrop.innerHTML = `
+      <div class="wotan-modal">
+        <div class="wotan-modal-head">
+          <span id="carColorModalTitle">CAR COLORS REQUIRED</span>
+          <button type="button" class="wotan-modal-close" aria-label="Close">CLOSE ✕</button>
+        </div>
+        <div class="rules-modal-scroll">
+          <p>You must set a color for each car and race with those colors during the event.</p>
+          <button type="button" class="submit-btn wotan-car-color-confirm">SET COLORS</button>
+        </div>
+      </div>`;
+    function close() {
+      backdrop.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+    }
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop || e.target.closest('.wotan-modal-close, .wotan-car-color-confirm')) close();
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(backdrop);
+    const confirmBtn = backdrop.querySelector('.wotan-car-color-confirm');
+    if (confirmBtn) confirmBtn.focus();
+  }
+
+  function renderCarTintPicker(field, label) {
       const presets = Array.isArray(cfg.CAR_TINT_PRESETS) ? cfg.CAR_TINT_PRESETS : [];
       return `<div class="car-tint-picker" data-tint-picker="${field}">
         <button type="button" class="car-tint-trigger" data-tint-open aria-label="Choose ${label}" title="Choose ${label}">
-          <span class="car-tint-dot" aria-hidden="true"></span>
+          <span class="car-tint-dot" aria-hidden="true" style="background-color:#fff"></span>
         </button>
         <div class="car-tint-menu" role="group" aria-label="${escapeHtml(label)} presets">
           ${presets.map(color => `<button type="button" class="car-tint-swatch" data-tint-value="${escapeHtml(color.hex)}" aria-label="${escapeHtml(color.name)}" title="${escapeHtml(color.name)}" style="--swatch-color:${escapeHtml(color.hex)}"></button>`).join('')}
@@ -2250,9 +2286,14 @@ function renderMediaComingSoonPage(appEl, opts) {
       const discord = document.getElementById('fDiscord').value.trim();
       const nationality = state.nationality;
 
-      if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.primaryCarTint || !state.backupCarTint || !state.bestUtc) {
-        setSlide1Banner('error', 'Choose both cars and their colors, then complete every field.');
-        setStatus('error', 'Choose both car colors and complete every field.');
+      if (!state.primaryCarTint || !state.backupCarTint) {
+        openCarColorRequirementModal();
+        return;
+      }
+
+      if (!nickname || !discord || !nationality || !state.primaryCar || !state.backupCar || !state.bestUtc) {
+        setSlide1Banner('error', 'Complete every required registration field.');
+        setStatus('error', 'Complete every required registration field.');
         return;
       }
 
