@@ -1168,7 +1168,7 @@
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
             </span>
-            <span class="hub-tile-title">DVD</span>
+            <span class="hub-tile-title">DVDS</span>
             <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">VIDEO ARCHIVE</span><span class="hub-tile-sub-mobile">VIDEO //<br>ARCHIVE</span></span>
           </a>
           <a class="hub-tile" href="${root}magazines/">
@@ -1176,20 +1176,20 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
             </span>
             <span class="hub-tile-title">MAGS</span>
-            <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">MAGAZINE ARCHIVE</span><span class="hub-tile-sub-mobile">MAGAZINE //<br>ARCHIVE</span></span>
+            <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">BOTS ISSUES</span><span class="hub-tile-sub-mobile">BOTS<br>ISSUES</span></span>
           </a>
           <a class="hub-tile" href="${root}bvtv/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><polygon points="10 9.5 15.5 12.5 10 15.5 10 9.5" fill="currentColor" stroke="none"/></svg>
             </span>
-            <span class="hub-tile-title">LIVE</span>
+            <span class="hub-tile-title">LIVES</span>
             <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">BVTV SIGNAL</span><span class="hub-tile-sub-mobile">BVTV //<br>SIGNAL</span></span>
           </a>
           <a class="hub-tile" href="${root}socials/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
             </span>
-            <span class="hub-tile-title">SOCIALS</span>
+            <span class="hub-tile-title">HUB</span>
             <span class="hub-tile-sub"><span class="hub-tile-sub-desktop">CLANDESTINE LINKS</span><span class="hub-tile-sub-mobile">CLANDESTINE //<br>LINKS</span></span>
           </a>
         </section>
