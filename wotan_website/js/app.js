@@ -1156,7 +1156,6 @@
               <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
             </div>
             <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
               <p class="hero-sub home-hero-sub-justified">Hear the racing hearts. Roaring engines.</p>
             </div>
           </div>
