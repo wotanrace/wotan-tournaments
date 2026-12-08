@@ -2087,7 +2087,7 @@ function renderMediaComingSoonPage(appEl, opts) {
         <section class="hud-card event-past-winners-card mobile-collapsible-card" aria-label="Past Winners">
           <span class="event-past-winners-seal" aria-hidden="true"><img src="${root}${ev.logo}" alt=""></span>
           <div class="hud-card-header mobile-collapsible-header">
-            <span><span class="hud-header-accent">05 //</span> PAST WINNERS</span>
+            <span><span class="hud-header-accent">05 //</span> ${(eventKey === 'bayview' || eventKey === 'mw') ? 'GOAT HISTORIC // PAST WINNERS' : 'PAST WINNERS'}</span>
             <button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Past Winners"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           </div>
           <div class="hud-card-body">
@@ -2202,7 +2202,6 @@ function renderMediaComingSoonPage(appEl, opts) {
     collapsibleCards.forEach(card => {
       const toggle = card.querySelector('.mobile-collapse-toggle');
       if (toggle) toggle.addEventListener('click', () => {
-        if (!eventCardQuery.matches) return;
         const expanded = card.classList.toggle('mobile-collapsed') === false;
         toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         toggle.setAttribute('aria-label', (expanded ? 'Collapse ' : 'Expand ') + (card.getAttribute('aria-label') || 'section'));

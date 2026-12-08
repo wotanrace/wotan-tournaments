@@ -4687,44 +4687,48 @@ input {
 .admin-registration-table { min-width:920px; }
 .admin-car-color { display:inline-block; width:12px; height:12px; margin-left:5px; vertical-align:middle; border:1px solid #fff; border-radius:50%; background:var(--admin-car-color); }
 
-/* Mobile-only collapsible registration panels */
-.mobile-collapse-toggle { display: none !important; }
-@media (max-width: 640px) {
-  .cockpit-grid .mobile-collapsible-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    cursor: pointer;
-  }
-  .cockpit-grid .mobile-collapsible-card.mobile-collapsed > .hud-card-body { display: none !important; }
-  .cockpit-grid .mobile-collapse-toggle {
-    display: inline-flex !important;
-    flex: 0 0 30px;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    margin-left: auto;
-    padding: 0;
-    border: 1px solid var(--red-glow);
-    border-radius: 50%;
-    background: var(--bg-panel);
-    color: var(--white);
-    cursor: pointer;
-  }
-  .mobile-collapse-icon {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: transform .18s ease;
-  }
-  .mobile-collapsible-card:not(.mobile-collapsed) .mobile-collapse-icon { transform: rotate(180deg); }
-  .reg-card-header .mobile-collapse-toggle { margin-left: auto; }
+/* Collapsible registration panels on desktop and mobile. */
+.cockpit-grid .mobile-collapsible-header,
+.event-past-winners-card .mobile-collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobile-collapsible-card.mobile-collapsed > .hud-card-body {
+  display: none !important;
+}
+
+.mobile-collapse-toggle {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--red-glow);
+  border-radius: 50%;
+  background: var(--bg-panel);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.mobile-collapse-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease;
+}
+
+.mobile-collapsible-card:not(.mobile-collapsed) .mobile-collapse-icon {
+  transform: rotate(180deg);
 }
 .suggestion-card { max-width:860px;margin:24px auto; }
 .suggestion-signed-as { margin-bottom:14px;color:var(--muted);font-size:.76rem;font-weight:700;letter-spacing:.06em; }
