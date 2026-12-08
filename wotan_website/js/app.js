@@ -1152,6 +1152,10 @@
         <header class="hero-card home-hero-card">
           <div class="hero-bg-art" style="background-image:none;background-color:#000"></div>
           <div class="hero-inner">
+            <div class="home-hero-hummers" aria-hidden="true">
+              <img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt="">
+              <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
+            </div>
             <div class="hero-logo-wrap">
               <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
             </div>
