@@ -5369,14 +5369,14 @@ input {
 /* Home hero overlay: logo centered, badge above, tagline below */
 .home-hero-card .hero-inner { position:relative; display:block; min-height:216px; padding:0; overflow:hidden; }
 .home-hero-card .home-hero-hummers { position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none; }
-.home-hero-card .home-hero-hummer { position:absolute; top:50%; width:clamp(180px,36vw,400px); max-height:100%; height:auto; object-fit:contain; opacity:.92; filter:brightness(.72) contrast(1.1); }
+.home-hero-card .home-hero-hummer { position:absolute; top:50%; width:clamp(140px,28vw,320px); max-height:100%; height:auto; object-fit:contain; opacity:.92; filter:brightness(.72) contrast(1.1); }
 .home-hero-card .home-hero-hummer-left { right:50%; transform:translateY(-50%); }
 .home-hero-card .home-hero-hummer-right { left:50%; transform:translateY(-50%) scaleX(-1); }
 .home-hero-card .hero-logo-wrap { position:absolute; top:50%; left:50%; z-index:3; width:200px; height:200px; transform:translate(-50%,-50%); overflow:visible!important; }
 .home-hero-card .hero-logo-wrap img { position:absolute; inset:0; width:100%!important; height:100%!important; max-width:none; object-fit:contain!important; }
 .home-hero-card .hero-copy { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:14px 16px; text-align:center; pointer-events:none; }
 .home-hero-card .hero-badge { position:relative; z-index:5; align-self:center; margin:0 auto; pointer-events:auto; }
-.home-hero-card .hero-sub.home-hero-sub-justified { position:relative; z-index:5; width:auto; max-width:100%; margin:auto auto 0!important; text-align:center!important; text-align-last:center!important; white-space:normal; pointer-events:auto; }
+.home-hero-card .hero-sub.home-hero-sub-justified { position:relative; z-index:5; width:min(100%,25em); max-width:100%; margin:auto auto 0!important; text-align:justify!important; text-align-last:justify!important; white-space:normal; pointer-events:auto; }
 .event-registration-hero { height:220px; min-height:220px; }
 .event-registration-hero .hero-bg-art { inset:0; width:100%; height:100%; background-position:center; }
 .event-registration-hero .hero-inner { position:absolute; inset:0; display:block; width:100%; height:100%; min-height:0; padding:0; overflow:hidden; }
@@ -5455,13 +5455,14 @@ input {
 }
 
 /* 2027 League hub and horizontally browsable event lineup. */
-.portal-carousel { display:grid; grid-template-columns:32px minmax(0,1fr) 32px; align-items:stretch; gap:6px; min-width:0; }
-.portal-carousel-arrow { align-self:center; width:32px; height:48px; padding:0; border:1px solid var(--red); border-radius:12px; background:var(--bg-panel); color:var(--white); font-size:1.8rem; line-height:1; cursor:pointer; }
+.portal-carousel { display:grid; grid-template-columns:32px minmax(0,1fr) 32px; align-items:center; gap:6px; min-width:0; }
+.portal-carousel-arrow { display:grid; place-items:center; justify-self:center; align-self:center; width:32px; height:32px; min-width:32px; min-height:32px; margin:0; padding:0; border:1px solid var(--red); border-radius:10px; background:var(--bg-panel); color:var(--white); font-size:1.55rem; line-height:1; cursor:pointer; }
 .portal-grid { display:grid; grid-template-columns:repeat(4,calc((100% - 32px)/3)); grid-template-rows:1fr; grid-auto-flow:column; gap:16px; min-width:0; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
 .portal-grid::-webkit-scrollbar { display:none; }
 .portal-grid > .portal-goat-pair { display:contents; }
 .portal-grid .portal-card { min-width:0; scroll-snap-align:start; }
 .portal-grid .portal-card-title,.portal-grid .portal-card-prize { text-align:center; }
+.portal-grid .portal-card-title,.portal-grid .portal-card-prize { text-align:justify!important; text-align-last:justify!important; }
 .portal-grid.is-dragging { cursor:grabbing; scroll-snap-type:none; user-select:none; }
 .portal-grid { cursor:grab; touch-action:pan-y; }
 .portal-grid .portal-card-bayview { grid-column:1; grid-row:1; }
@@ -5471,7 +5472,7 @@ input {
 
 @media (min-width:641px) and (max-width:980px) {
   .portal-carousel { grid-template-columns:30px minmax(0,1fr) 30px; gap:5px; }
-  .portal-carousel-arrow { width:30px; height:42px; }
+  .portal-carousel-arrow { width:30px; height:30px; min-width:30px; min-height:30px; }
   .portal-grid { grid-template-columns:repeat(4,calc((100% - 12px)/2)); gap:12px; }
 }
 

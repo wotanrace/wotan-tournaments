@@ -1051,7 +1051,7 @@
     const eventEntries = Object.entries(cfg.EVENTS);
     const renderPortalCard = ([eventKey, ev]) => {
       const cardArt = eventKey === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview6' : ev.headerArt;
-      const cardTitle = eventKey === 'league2027' ? 'KHANDESTINE LEAGUE 2027' : ev.name;
+      const cardTitle = eventKey === 'league2027' ? 'KHANDESTINE LEAGUE' : ev.name;
       const logo = `<div class="portal-card-logo ${eventKey === 'league2027' ? '' : 'portal-card-logo-goat'}"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>`;
       return `
         <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}${eventKey === 'bayview' ? ' portal-card-bayview' : eventKey === 'mw' ? ' portal-card-rockport' : ''}" href="${root}${ev.route || (ev.slug + '/')}">
