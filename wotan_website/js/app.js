@@ -1077,23 +1077,23 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png?v=20261208wotansmoke4')"></div>
+          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png?v=20261208wotansmoke5')"></div>
           <div class="hero-inner">
             <div class="home-hero-hummers" aria-hidden="true">
               <img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt="">
               <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
             </div>
             <div class="home-hero-smoke" aria-hidden="true">
-              <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png?v=20261208wotansmoke4" alt="">
-              <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png?v=20261208wotansmoke4" alt="">
+              <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png?v=20261208wotansmoke5" alt="">
+              <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png?v=20261208wotansmoke5" alt="">
             </div>
             <div class="home-card-particles" aria-hidden="true">
-              <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke4" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke4" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke4" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke4" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke4" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke4" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke4" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke4" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke4" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke4" alt=""></span></span>
-              <span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke4" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke4" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke5" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke5" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke5" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke5" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke5" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke5" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke5" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke5" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke5" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke5" alt=""></span></span>
+              <span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208wotansmoke5" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208wotansmoke5" alt=""></span></span>
             </div>
             <div class="hero-logo-wrap">
               <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
@@ -3514,7 +3514,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208wotansmoke4';
+      s.src = root + 'js/app_vault.js?v=20261208wotansmoke5';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
