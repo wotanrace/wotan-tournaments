@@ -2002,8 +2002,8 @@
       appEl.innerHTML = `
         <div class="page-shell">
           ${renderNav('goat-cup', root)}
-          <header class="hero-card">
-            <div class="hero-bg-art" style="background-image:url('${root}assets/header_goatcup.jpg?v=20261208p')"></div>
+          <header class="hero-card goat-cup-hero-card">
+            <div class="hero-bg-art goat-cup-hero-art" style="background-image:url('${root}assets/header_goatcup.jpg?v=20261208p')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
                 <img src="${root}${(bayview && bayview.logo) || 'assets/logo_goat.jpg'}" alt="GOAT CUP">
