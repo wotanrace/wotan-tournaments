@@ -4813,3 +4813,12 @@ input {
   .site-footer .footer-brand { align-self:center; width:100%; text-align:center; }
 }
 @media (max-width:390px) { .portal-goat-seal { width:44px; height:44px; } }
+
+
+/* GOAT logo presentation by viewport */
+.portal-card-logo-goat { display:block; }
+.portal-goat-seal { display:none; }
+@media (max-width:640px) {
+  .portal-card-logo-goat { display:none; }
+  .portal-goat-seal { display:block; }
+}

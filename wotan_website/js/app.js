@@ -1108,7 +1108,7 @@
     const eventEntries = Object.entries(cfg.EVENTS);
     const renderPortalCard = ([eventKey, ev]) => {
       const cardArt = eventKey === 'bayview' ? 'assets/header_bayview.jpg?v=20261208m' : ev.headerArt;
-      const logo = eventKey === 'league2027' ? `<div class="portal-card-logo"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>` : '';
+      const logo = `<div class="portal-card-logo ${eventKey === 'league2027' ? '' : 'portal-card-logo-goat'}"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>`;
       return `
         <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
           <div class="portal-card-art" style="background-image:url('${root}${cardArt}')">
@@ -2937,7 +2937,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208mobile';
+      s.src = root + 'js/app_vault.js?v=20261208mobile2';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
