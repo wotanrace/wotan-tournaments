@@ -5374,8 +5374,12 @@ input {
 .home-hero-card .home-hero-hummer { position:absolute; top:50%; width:clamp(140px,28vw,320px); max-height:100%; height:auto; object-fit:contain; opacity:.92; filter:brightness(.72) contrast(1.1); will-change:transform; }
 .home-hero-card .home-hero-hummer-left { right:calc(50% + clamp(22px,2.7vw,34px)); transform:translate3d(var(--parallax-x,0px),calc(-50% + var(--parallax-y,0px)),0); }
 .home-hero-card .home-hero-hummer-right { left:calc(50% + clamp(18px,3vw,36px)); transform:translate3d(var(--parallax-x,0px),calc(-50% + var(--parallax-y,0px)),0) scaleX(-1); }
-.home-hero-card .home-hero-smoke { position:absolute; inset:-12% -3%; z-index:3; overflow:hidden; pointer-events:none; opacity:.42; mix-blend-mode:lighten; transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) scale(1.08); will-change:transform; }
-.home-hero-card .home-hero-smoke img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; filter:brightness(1.22) contrast(1.06); }
+.home-hero-card .home-hero-smoke { position:absolute; inset:0; z-index:3; overflow:hidden; pointer-events:none; opacity:.78; mix-blend-mode:lighten; transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0); will-change:transform; }
+.home-hero-card .home-smoke-emitter { position:absolute; top:50%; left:50%; display:block; width:clamp(220px,32vw,390px); height:132%; object-fit:contain; object-position:center; opacity:0; filter:brightness(1.08) contrast(1.04); will-change:transform,opacity; }
+.home-hero-card .home-smoke-emitter-left { animation:home-smoke-flow-left 12s ease-in-out infinite; }
+.home-hero-card .home-smoke-emitter-right { animation:home-smoke-flow-right 12s ease-in-out -6s infinite; }
+@keyframes home-smoke-flow-left { 0%,100% { opacity:0; transform:translate3d(-50%,-50%,0) scale(.48); } 14% { opacity:.3; } 52% { opacity:.22; transform:translate3d(calc(-50% - 32vw),-50%,0) scale(.78); } 84% { opacity:0; transform:translate3d(calc(-50% - 42vw),-50%,0) scale(.9); } }
+@keyframes home-smoke-flow-right { 0%,100% { opacity:0; transform:translate3d(-50%,-50%,0) scale(.48) scaleX(-1); } 14% { opacity:.3; } 52% { opacity:.22; transform:translate3d(calc(-50% + 32vw),-50%,0) scale(.78) scaleX(-1); } 84% { opacity:0; transform:translate3d(calc(-50% + 42vw),-50%,0) scale(.9) scaleX(-1); } }
 .home-hero-card .home-card-particles { position:absolute; inset:0; z-index:4; overflow:hidden; pointer-events:none; perspective:700px; }
 .home-hero-card .home-falling-card { position:absolute; top:-52px; left:var(--card-left); width:clamp(16px,2vw,25px); aspect-ratio:2/3; opacity:0; transform-style:preserve-3d; animation:home-card-fall var(--fall-time) linear var(--fall-delay) infinite; will-change:transform,opacity; }
 .home-hero-card .home-falling-card::before { content:""; position:absolute; z-index:-1; inset:0 8%; border-radius:4px; background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0)); filter:blur(5px); opacity:.42; transform:translateY(-12px) scale(.72,1.34); }
@@ -5390,7 +5394,7 @@ input {
 .home-hero-card .hero-copy { position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:14px 16px; text-align:center; pointer-events:none; }
 .home-hero-card .hero-badge { position:relative; z-index:7; align-self:center; margin:0 auto; pointer-events:auto; }
 .home-hero-card .hero-sub.home-hero-sub-justified { position:relative; z-index:7; width:auto; max-width:100%; margin:auto auto 0!important; text-align:center!important; text-align-last:center!important; white-space:normal; pointer-events:auto; }
-@media (max-width:640px) { .home-hero-card .home-falling-card:nth-child(n+5) { display:none; } .home-hero-card .home-hero-smoke { opacity:.36; } }
+@media (max-width:640px) { .home-hero-card .home-falling-card:nth-child(n+5) { display:none; } .home-hero-card .home-hero-smoke { opacity:.56; } .home-hero-card .home-smoke-emitter { width:clamp(180px,58vw,280px); height:118%; } }
 @media (prefers-reduced-motion:reduce) { .home-hero-card .home-card-particles { display:none; } }
 .portal-page-hero { height:220px; min-height:220px; box-sizing:border-box; }
 .portal-page-hero .hero-bg-art { inset:0; width:100%; height:100%; background-position:center; }
