@@ -5455,11 +5455,13 @@ input {
 }
 
 /* 2027 League hub and horizontally browsable event lineup. */
-.portal-carousel { display:grid; grid-template-columns:38px minmax(0,1fr) 38px; align-items:stretch; gap:0; width:100%; min-width:0; box-sizing:border-box; }
-.portal-carousel-arrow { position:static; z-index:5; display:grid; place-items:center; justify-self:center; align-self:center; width:32px; height:32px; min-width:32px; min-height:32px; margin:0; padding:0; transform:none; border:1px solid var(--red); border-radius:10px; background:var(--bg-panel); color:var(--white); font-size:1.55rem; line-height:1; cursor:pointer; }
-.portal-carousel-prev { left:0; }
-.portal-carousel-next { right:0; }
-.portal-grid { display:grid; width:100%; grid-template-columns:repeat(4,calc((100% - 32px)/3)); grid-template-rows:1fr; grid-auto-flow:column; gap:16px; min-width:0; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.portal-carousel { display:grid; grid-template-columns:38px minmax(0,1fr) 38px; grid-template-rows:minmax(0,1fr); align-items:center; gap:0; width:100%; min-width:0; box-sizing:border-box; }
+.portal-carousel-arrow { position:static; z-index:5; display:grid; place-items:center; justify-self:center; align-self:center!important; width:32px; height:32px; min-width:32px; min-height:32px; margin:auto 0!important; padding:0; transform:none; border:1px solid var(--red); border-radius:10px; background:var(--bg-panel); color:var(--white); line-height:0; cursor:pointer; }
+.portal-carousel-arrow svg { display:block; width:14px; height:14px; margin:0; overflow:visible; }
+.portal-carousel-arrow path { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.portal-carousel-prev { grid-column:1; grid-row:1; }
+.portal-carousel-next { grid-column:3; grid-row:1; }
+.portal-grid { display:grid; grid-column:2; grid-row:1; width:100%; grid-template-columns:repeat(4,calc((100% - 32px)/3)); grid-template-rows:1fr; grid-auto-flow:column; gap:16px; min-width:0; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
 .portal-grid::-webkit-scrollbar { display:none; }
 .portal-grid > .portal-goat-pair { display:contents; }
 .portal-grid .portal-card { min-width:0; scroll-snap-align:start; }

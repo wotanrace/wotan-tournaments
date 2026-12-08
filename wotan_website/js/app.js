@@ -1094,9 +1094,9 @@
         <div class="checkered-strip" aria-hidden="true"></div>
         <div class="upcoming-events-heading"><span>UPCOMING EVENTS</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>CLANDESTINE STREET SERIES</span></div>
         <section class="portal-carousel" aria-label="Upcoming events">
-          <button type="button" class="portal-carousel-arrow portal-carousel-prev" aria-label="Previous events">‹</button>
+          <button type="button" class="portal-carousel-arrow portal-carousel-prev" aria-label="Previous events"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button>
           <section class="portal-grid">${cards}</section>
-          <button type="button" class="portal-carousel-arrow portal-carousel-next" aria-label="Next events">›</button>
+          <button type="button" class="portal-carousel-arrow portal-carousel-next" aria-label="Next events"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
         </section>
         <section class="portal-hub-strip" aria-label="Series Sections">
           <a class="hub-tile" href="${root}dvds/">
