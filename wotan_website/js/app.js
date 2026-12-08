@@ -1228,7 +1228,8 @@
   function renderMediaShowcasePage(appEl, opts) {
     const root = getRootPrefix();
     const cards = (opts.items || []).map(item => {
-      const locked = /coming soon/i.test(String(item.status || ''));
+      const locked = Boolean(opts.lockAll) || /coming soon/i.test(String(item.status || ''));
+      const statusLabel = opts.lockAll ? 'COMING SOON' : String(item.status || 'COMING SOON');
       const cardRole = locked ? 'aria-disabled="true"' : 'tabindex="0" role="button"';
       const cardLabel = locked ? (opts.kindLabel + ' ' + item.edition + ' — Coming soon') : ('Open ' + opts.kindLabel + ' ' + item.edition);
       return `
@@ -1236,7 +1237,7 @@
         <div class="media-cover-wrap">
           <img src="${root}${item.cover}" alt="${escapeHtml(item.alt || (opts.kindLabel + ' ' + item.edition))}">
           <div class="media-coming-overlay" aria-hidden="true">
-            <span class="media-coming-stamp">${escapeHtml(item.status || 'COMING SOON')}</span>
+            <span class="media-coming-stamp">${escapeHtml(statusLabel)}</span>
             <span class="media-coming-code">${escapeHtml(opts.kindLabel)} // ${escapeHtml(item.edition)}</span>
           </div>
         </div>
@@ -1245,7 +1246,7 @@
             <span class="media-editorial-kicker">${escapeHtml(opts.kindLabel)}</span>
             <span class="media-editorial-num">${escapeHtml(item.edition)}</span>
           </div>
-          <span class="media-coming-pill">${escapeHtml(item.status || 'COMING SOON')}</span>
+          <span class="media-coming-pill">${escapeHtml(statusLabel)}</span>
         </div>
         <div class="media-edition-footer">
           <span class="media-edition-stats" data-stats-for="${escapeHtml(item.id)}">♥ 0 • 0 COMMENTS</span>
@@ -1299,13 +1300,14 @@
     }
 
     const itemsById = {};
-    (opts.items || []).forEach(it => { itemsById[it.id] = { ...it }; });
+    (opts.items || []).forEach(it => { itemsById[it.id] = { ...it, ...(opts.lockAll ? { status: 'COMING SOON' } : {}) }; });
 
     function bindMediaCardClicks() {
       document.querySelectorAll('.media-card[data-edition-id]').forEach(cardEl => {
+        if (opts.lockAll) return;
         const openFn = () => {
           const item = itemsById[cardEl.dataset.editionId];
-          if (item && !/coming soon/i.test(String(item.status || ''))) openMediaEditionModal(item, opts, root, applyCardStats);
+          if (!opts.lockAll && item && !/coming soon/i.test(String(item.status || ''))) openMediaEditionModal(item, opts, root, applyCardStats);
         };
         cardEl.addEventListener('click', openFn);
         cardEl.addEventListener('keydown', e => {
@@ -1329,14 +1331,14 @@
               const existingItem = itemsById[remote.id];
               if (existingItem) {
                 if (remote.youtubeUrl) existingItem.youtubeUrl = remote.youtubeUrl;
-                if (remote.status) existingItem.status = remote.status;
+                if (remote.status) existingItem.status = opts.lockAll ? 'COMING SOON' : remote.status;
                 if (remote.title) existingItem.title = remote.title;
                 const cardEl = document.querySelector('.media-card[data-edition-id="' + remote.id + '"]');
                 if (cardEl) {
                   const stamp = cardEl.querySelector('.media-coming-stamp');
                   const pill = cardEl.querySelector('.media-coming-pill');
-                  if (stamp && remote.status) stamp.textContent = remote.status;
-                  if (pill && remote.status) pill.textContent = remote.status;
+                  if (stamp && remote.status) stamp.textContent = opts.lockAll ? 'COMING SOON' : remote.status;
+                  if (pill && remote.status) pill.textContent = opts.lockAll ? 'COMING SOON' : remote.status;
                 }
               }
             });
@@ -1359,7 +1361,7 @@
 
     try {
       const initialId = new URLSearchParams(window.location.search).get('edition');
-      if (initialId && itemsById[initialId] && !/coming soon/i.test(String(itemsById[initialId].status || ''))) {
+      if (!opts.lockAll && initialId && itemsById[initialId] && !/coming soon/i.test(String(itemsById[initialId].status || ''))) {
         openMediaEditionModal(itemsById[initialId], opts, root, applyCardStats);
       }
     } catch (e) {}
@@ -1400,6 +1402,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       function renderDvdsPage(appEl) {
     renderMediaShowcasePage(appEl, {
       navKey: 'dvds',
+      lockAll: true,
       kindLabel: 'DVD',
       kindLabelPlural: 'DVDs',
       items: cfg.DVDS || [],
