@@ -11,9 +11,9 @@
       getHomeHref, renderCommunitySection, mountCommunityWidget
     } = ctx || {};
     const HOME_HERO_DEFAULTS = {
-      flags: { leftAngle:-25, rightAngle:25, leftScale:0.72, rightScale:0.72, leftX:0, leftY:0, rightX:0, rightY:0, leftPerspective:8, rightPerspective:-8 },
+      flags: { leftAngle:-25, rightAngle:25, leftScale:0.72, rightScale:0.72, leftX:0, leftY:0, leftZ:0, rightX:0, rightY:0, rightZ:0, leftPerspective:8, rightPerspective:-8 },
       parallax: { mouseX:100, mouseY:100, gyroX:100, gyroY:100, scroll:100, smoothing:9, wallpaper:100, hummers:100, smoke:100, logo:100 },
-      neon: { desktop:{ leftStart:29,leftEnd:43,rightStart:57,rightEnd:71 }, mobile:{ leftStart:14,leftEnd:35,rightStart:65,rightEnd:86 } }
+      neon: { desktop:{ leftStartX:29,leftStartY:61,leftEndX:43,leftEndY:61,rightStartX:57,rightStartY:61,rightEndX:71,rightEndY:61 }, mobile:{ leftStartX:14,leftStartY:56,leftEndX:35,leftEndY:56,rightStartX:65,rightStartY:56,rightEndX:86,rightEndY:56 } }
     };
     function normalizeHomeHeroConfig(raw) {
       const config = raw && typeof raw === 'object' ? raw : {};
@@ -25,10 +25,16 @@
       return {
         flags:mergeNumbers(HOME_HERO_DEFAULTS.flags,config.flags),
         parallax:mergeNumbers(HOME_HERO_DEFAULTS.parallax,config.parallax),
-        neon:{
-          desktop:mergeNumbers(HOME_HERO_DEFAULTS.neon.desktop,config.neon&&config.neon.desktop),
-          mobile:mergeNumbers(HOME_HERO_DEFAULTS.neon.mobile,config.neon&&config.neon.mobile)
-        }
+        neon:Object.fromEntries(['desktop','mobile'].map(device => {
+          const incoming = config.neon && config.neon[device] || {};
+          const mapped = Object.assign({},incoming,{
+            leftStartX:incoming.leftStartX ?? incoming.leftStart,
+            leftEndX:incoming.leftEndX ?? incoming.leftEnd,
+            rightStartX:incoming.rightStartX ?? incoming.rightStart,
+            rightEndX:incoming.rightEndX ?? incoming.rightEnd
+          });
+          return [device,mergeNumbers(HOME_HERO_DEFAULTS.neon[device],mapped)];
+        }))
       };
     }
 
@@ -347,13 +353,18 @@
         const c = normalizeHomeHeroConfig(adminState.homeHero);
         const field = (path, label, value, min, max, step, unit = '') => {
           const displayUnit = unit || (path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') ? '%' : '');
-          return `<label class="admin-home-hero-field"><span>${label}</span><div class="admin-home-hero-range"><input type="range" min="${min}" max="${max}" step="${step}" data-home-hero-setting="${path}" value="${escapeHtml(value)}"><output data-home-hero-value="${path}">${escapeHtml(value)}${displayUnit}</output></div></label>`;
+          const freeAxis = /^flags\.(left|right)(X|Y|Z)$/.test(path);
+          const rangeMin = freeAxis ? -500 : min;
+          const rangeMax = freeAxis ? 500 : max;
+          const valueUnit = freeAxis ? 'px' : displayUnit;
+          const sliderStep = freeAxis ? 'any' : step;
+          return `<label class="admin-home-hero-field"><span>${label}</span><div class="admin-home-hero-range"><input type="range" min="${rangeMin}" max="${rangeMax}" step="${sliderStep}" data-home-hero-slider="${path}" value="${escapeHtml(value)}"><input class="admin-home-hero-entry" type="number" step="any" data-home-hero-setting="${path}" value="${escapeHtml(value)}" aria-label="${label} value"><span class="admin-home-hero-unit">${valueUnit}</span></div></label>`;
         };
         const flags = [
           ['flags.leftAngle','LEFT FLAG ANGLE',c.flags.leftAngle,-90,90,1],['flags.rightAngle','RIGHT FLAG ANGLE',c.flags.rightAngle,-90,90,1],
           ['flags.leftScale','LEFT FLAG SCALE',c.flags.leftScale,0.2,1.5,0.01],['flags.rightScale','RIGHT FLAG SCALE',c.flags.rightScale,0.2,1.5,0.01],
-          ['flags.leftX','LEFT FLAG X OFFSET (%)',c.flags.leftX,-50,50,1],['flags.leftY','LEFT FLAG Y OFFSET (%)',c.flags.leftY,-50,50,1],
-          ['flags.rightX','RIGHT FLAG X OFFSET (%)',c.flags.rightX,-50,50,1],['flags.rightY','RIGHT FLAG Y OFFSET (%)',c.flags.rightY,-50,50,1],
+          ['flags.leftX','LEFT FLAG X',c.flags.leftX,-500,500,1],['flags.leftY','LEFT FLAG Y',c.flags.leftY,-500,500,1],['flags.leftZ','LEFT FLAG Z',c.flags.leftZ,-500,500,1],
+          ['flags.rightX','RIGHT FLAG X',c.flags.rightX,-500,500,1],['flags.rightY','RIGHT FLAG Y',c.flags.rightY,-500,500,1],['flags.rightZ','RIGHT FLAG Z',c.flags.rightZ,-500,500,1],
           ['flags.leftPerspective','LEFT 3D ANGLE',c.flags.leftPerspective,-60,60,1],['flags.rightPerspective','RIGHT 3D ANGLE',c.flags.rightPerspective,-60,60,1]
         ];
         const parallax = [
@@ -365,10 +376,14 @@
         ];
         const neonRows = device => {
           const n = c.neon[device];
-          return `<div class="admin-home-hero-neon-row"><strong>${device.toUpperCase()}</strong>${field(`neon.${device}.leftStart`,'LEFT NEON START',n.leftStart,0,100,0.1,'%')}${field(`neon.${device}.leftEnd`,'LEFT NEON END',n.leftEnd,0,100,0.1,'%')}${field(`neon.${device}.rightStart`,'RIGHT NEON START',n.rightStart,0,100,0.1,'%')}${field(`neon.${device}.rightEnd`,'RIGHT NEON END',n.rightEnd,0,100,0.1,'%')}</div>`;
+          return `<div class="admin-home-hero-neon-row"><strong>${device.toUpperCase()}</strong>${field(`neon.${device}.leftStartX`,'LEFT NEON A X',n.leftStartX,0,100,0.1,'%')}${field(`neon.${device}.leftStartY`,'LEFT NEON A Y',n.leftStartY,0,100,0.1,'%')}${field(`neon.${device}.leftEndX`,'LEFT NEON B X',n.leftEndX,0,100,0.1,'%')}${field(`neon.${device}.leftEndY`,'LEFT NEON B Y',n.leftEndY,0,100,0.1,'%')}${field(`neon.${device}.rightStartX`,'RIGHT NEON C X',n.rightStartX,0,100,0.1,'%')}${field(`neon.${device}.rightStartY`,'RIGHT NEON C Y',n.rightStartY,0,100,0.1,'%')}${field(`neon.${device}.rightEndX`,'RIGHT NEON D X',n.rightEndX,0,100,0.1,'%')}${field(`neon.${device}.rightEndY`,'RIGHT NEON D Y',n.rightEndY,0,100,0.1,'%')}</div>`;
+        };
+        const neonHandles = device => {
+          const n = c.neon[device];
+          return `<div class="admin-home-hero-neon-handles" data-neon-handles="${device}"><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftStart" style="left:${n.leftStartX}%;top:${n.leftStartY}%">A</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftEnd" style="left:${n.leftEndX}%;top:${n.leftEndY}%">B</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightStart" style="left:${n.rightStartX}%;top:${n.rightStartY}%">C</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightEnd" style="left:${n.rightEndX}%;top:${n.rightEndY}%">D</button></div>`;
         };
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
-          <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> MOVE POINTER OVER THE BANNER</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div><div class="hero-logo-wrap"><img src="${root}assets/wotan_race_logo.png" alt=""></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header></div></section>
+          <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap"><img src="${root}assets/wotan_race_logo.png" alt=""></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HOME HERO //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-grid">${flags.map(item => field(...item)).join('')}</div></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">PARALLAX //</span> MOUSE • GYROSCOPE • SCROLL</div><div class="hud-card-body"><div class="admin-home-hero-grid">${parallax.map(item => field(...item)).join('')}</div></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">NEON //</span> START &amp; END POSITIONS INSIDE THE FRAME</div><div class="hud-card-body admin-home-hero-neon">${neonRows('desktop')}${neonRows('mobile')}</div></section>
@@ -1283,6 +1298,28 @@
           };
           let previewPointerX = 0;
           let previewPointerY = 0;
+          let activeNeonHandle = null;
+          const syncControlPair = (path, value) => {
+            const entry = form.querySelector(`[data-home-hero-setting="${path}"]`);
+            const slider = form.querySelector(`[data-home-hero-slider="${path}"]`);
+            if (entry) entry.value = value;
+            if (slider) {
+              if (Number(value) < Number(slider.min)) slider.min = String(Math.floor(Number(value)) - 10);
+              if (Number(value) > Number(slider.max)) slider.max = String(Math.ceil(Number(value)) + 10);
+              slider.value = value;
+            }
+          };
+          const positionNeonHandles = config => {
+            if (!preview) return;
+            const device = window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop';
+            const n = config.neon[device];
+            const points = { leftStart:['leftStartX','leftStartY'],leftEnd:['leftEndX','leftEndY'],rightStart:['rightStartX','rightStartY'],rightEnd:['rightEndX','rightEndY'] };
+            preview.querySelectorAll(`.admin-home-hero-neon-dot[data-neon-device="${device}"]`).forEach(dot => {
+              const [xKey,yKey] = points[dot.dataset.neonPoint];
+              dot.style.left = `${n[xKey]}%`;
+              dot.style.top = `${n[yKey]}%`;
+            });
+          };
           const updatePreviewParallax = (x, y) => {
             if (!preview) return;
             const p = normalizeHomeHeroConfig(adminState.homeHero).parallax;
@@ -1303,30 +1340,55 @@
             });
           };
           if (form) {
-            form.querySelectorAll('[data-home-hero-setting]').forEach(input => {
+            form.querySelectorAll('[data-home-hero-setting],[data-home-hero-slider]').forEach(input => {
               input.addEventListener('input', () => {
+                const path = input.dataset.homeHeroSetting || input.dataset.homeHeroSlider;
+                if (input.value === '' || !Number.isFinite(Number(input.value))) return;
+                syncControlPair(path,input.value);
                 const next = readHomeHeroControls();
                 adminState.homeHero = next;
                 window.WotanHomeHeroConfig = next;
                 if (preview && window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview, next);
+                positionNeonHandles(next);
                 updatePreviewParallax(previewPointerX, previewPointerY);
-                const output = input.closest('.admin-home-hero-field')?.querySelector('output');
-                const path = input.dataset.homeHeroSetting;
-                if (output) output.textContent = `${input.value}${path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') || path.startsWith('neon.') ? '%' : ''}`;
               });
             });
           }
           if (preview) {
+            preview.querySelectorAll('.admin-home-hero-neon-dot').forEach(dot => {
+              dot.addEventListener('pointerdown', event => {
+                activeNeonHandle = dot;
+                dot.setPointerCapture(event.pointerId);
+                event.preventDefault();
+              });
+              dot.addEventListener('pointerup', () => { activeNeonHandle = null; });
+              dot.addEventListener('pointercancel', () => { activeNeonHandle = null; });
+            });
             preview.addEventListener('pointermove', event => {
               const bounds = preview.getBoundingClientRect();
               previewPointerX = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
               previewPointerY = ((event.clientY - bounds.top) / bounds.height - .5) * 2;
+              if (activeNeonHandle) {
+                const innerBounds = preview.querySelector('.hero-inner').getBoundingClientRect();
+                const device = activeNeonHandle.dataset.neonDevice;
+                const point = activeNeonHandle.dataset.neonPoint;
+                const x = Math.max(0,Math.min(100,(event.clientX-innerBounds.left)/innerBounds.width*100));
+                const y = Math.max(0,Math.min(100,(event.clientY-innerBounds.top)/innerBounds.height*100));
+                const keys = { leftStart:['leftStartX','leftStartY'],leftEnd:['leftEndX','leftEndY'],rightStart:['rightStartX','rightStartY'],rightEnd:['rightEndX','rightEndY'] }[point];
+                syncControlPair(`neon.${device}.${keys[0]}`,x.toFixed(1));
+                syncControlPair(`neon.${device}.${keys[1]}`,y.toFixed(1));
+                adminState.homeHero = readHomeHeroControls();
+                window.WotanHomeHeroConfig = adminState.homeHero;
+                positionNeonHandles(adminState.homeHero);
+                if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview,adminState.homeHero);
+              }
               updatePreviewParallax(previewPointerX, previewPointerY);
             });
             preview.addEventListener('pointerleave', () => {
               previewPointerX = previewPointerY = 0;
               updatePreviewParallax(0,0);
             });
+            positionNeonHandles(adminState.homeHero);
             if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview, adminState.homeHero);
           }
           if (form) form.addEventListener('submit', async event => {
@@ -1334,8 +1396,9 @@
             const next = readHomeHeroControls();
             for (const device of ['desktop','mobile']) {
               const n = next.neon[device];
-              if (!(n.leftStart < n.leftEnd && n.rightStart < n.rightEnd)) {
-                setAdminStatus('error', `${device.toUpperCase()}: each neon start must be before its end.`);
+              const values = [n.leftStartX,n.leftStartY,n.leftEndX,n.leftEndY,n.rightStartX,n.rightStartY,n.rightEndX,n.rightEndY];
+              if (values.some(value => !Number.isFinite(value) || value < 0 || value > 100)) {
+                setAdminStatus('error', `${device.toUpperCase()}: each neon point must stay within the banner.`);
                 return;
               }
             }
