@@ -1134,6 +1134,18 @@
     const portalGrid = appEl.querySelector('.portal-grid');
     appEl.querySelector('.portal-carousel-prev')?.addEventListener('click', () => portalGrid?.scrollBy({ left: -portalGrid.clientWidth, behavior: 'smooth' }));
     appEl.querySelector('.portal-carousel-next')?.addEventListener('click', () => portalGrid?.scrollBy({ left: portalGrid.clientWidth, behavior: 'smooth' }));
+    const portalCarousel = appEl.querySelector('.portal-carousel');
+    const alignPortalCarouselArrows = () => {
+      if (!portalGrid || !portalCarousel) return;
+      const gridRect = portalGrid.getBoundingClientRect();
+      const carouselRect = portalCarousel.getBoundingClientRect();
+      portalCarousel.style.setProperty('--portal-arrow-center-y', `${gridRect.top - carouselRect.top + gridRect.height / 2}px`);
+    };
+    if (portalGrid && window.ResizeObserver) {
+      portalCarousel._arrowResizeObserver = new ResizeObserver(alignPortalCarouselArrows);
+      portalCarousel._arrowResizeObserver.observe(portalGrid);
+    }
+    requestAnimationFrame(alignPortalCarouselArrows);
     if (portalGrid) {
       let dragStartX = 0;
       let dragStartScroll = 0;
