@@ -5358,7 +5358,7 @@ input {
 .home-hero-card .hero-logo-wrap img { position:absolute; inset:0; width:100%!important; height:100%!important; max-width:none; object-fit:contain!important; }
 .home-hero-card .hero-copy { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:14px 16px; text-align:center; pointer-events:none; }
 .home-hero-card .hero-badge { position:relative; z-index:5; align-self:center; margin:0 auto; pointer-events:auto; }
-.home-hero-card .hero-sub.home-hero-sub-justified { position:relative; z-index:5; width:auto; max-width:100%; margin:0 auto; text-align:center!important; text-align-last:center!important; white-space:normal; pointer-events:auto; }
+.home-hero-card .hero-sub.home-hero-sub-justified { position:relative; z-index:5; width:auto; max-width:100%; margin:auto auto 0!important; text-align:center!important; text-align-last:center!important; white-space:normal; pointer-events:auto; }
 @media (max-width:640px) {
   .home-hero-card .hero-inner { min-height:216px; padding:0; }
   .home-hero-card .hero-logo-wrap { display:block!important; visibility:visible!important; opacity:1!important; width:min(160px,48vw); height:min(160px,48vw); }
