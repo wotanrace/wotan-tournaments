@@ -1478,7 +1478,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     appEl.innerHTML = `
       <div class="page-shell compact-viewport">
         ${renderNav('socials', root)}
-        <header class="hero-card">
+        <header class="hero-card socials-hero-card">
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
@@ -1486,9 +1486,9 @@ function renderMediaComingSoonPage(appEl, opts) {
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL LINKS // @wotan_race</span></div>
-              <h1 class="hero-title">WOTAN RACE <span class="accent">// SOCIALS</span></h1>
+              <h1 class="hero-title socials-hero-title">WOTAN RACE <span class="accent">// SOCIALS</span></h1>
               <div class="hero-kicker">CLANDESTINE STREET SERIES 2027</div>
-              <p class="hero-sub">Follow all official channels across YouTube, Twitch, TikTok, Instagram, and Discord.</p>
+              <p class="hero-sub">Clandestine Social Links</p>
             </div>
           </div>
         </header>

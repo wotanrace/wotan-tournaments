@@ -1910,14 +1910,12 @@
                 <img src="${root}assets/logo_league2027.jpg" alt="BVTV Live">
               </div>
               <div class="hero-copy">
-                <div class="hero-badge"><span class="dot"></span><span>BAYVIEW TELEVISION // TWITCH @wotan_race</span></div>
+                <div class="hero-badge"><span class="dot"></span><span>BAYVIEW RECORDS // TWITCH @wotan_race</span></div>
                 <div class="hero-bvtv-stack hero-bvtv-stack-justified">
                   <h1 class="hero-title">BVTV <span class="accent">// LIVE</span></h1>
-                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE BROADCAST SIGNAL">
-                    <span class="signal-clandestine">CLANDESTINE</span><span class="signal-broadcast">BROADCAST</span><span class="signal-signal">SIGNAL</span>
-                  </div>
+                  <div class="hero-kicker hero-kicker-justified" aria-label="CLANDESTINE BROADCAST SIGNAL"><span class="signal-clandestine">CLANDESTINE</span> <span class="signal-broadcast">BROADCAST</span> <span class="signal-signal">SIGNAL</span></div>
                 </div>
-                <p class="hero-sub hero-sub-justified" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER" style="display:flex;align-items:center;justify-content:space-between;gap:.65em;width:100%;white-space:nowrap"><span style="padding-right:.55em">WHISKEY</span><span style="padding-right:.55em">OSCAR</span><span class="hero-sub-tango" style="padding-right:.55em">TANGO</span><span style="padding-right:.55em">ALFA</span><span>NOVEMBER</span></p>
+                <p class="hero-sub hero-sub-justified" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER"><span>WHISKEY</span> <span>OSCAR</span> <span class="hero-sub-tango">TANGO</span> <span>ALFA</span> <span>NOVEMBER</span></p>
               </div>
             </div>
           </header>
