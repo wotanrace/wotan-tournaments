@@ -5447,11 +5447,11 @@ input {
 .lap-count-highlight { color:#ffd36a; text-shadow:0 0 7px rgba(255,199,72,.28); }
 .goat-reward-accent {
   color:transparent;
-  background:linear-gradient(110deg,#ef2738 8%,#ff6470 34%,#fff 50%,#ff6875 66%,#ef2738 92%);
+  background:linear-gradient(110deg,#e9a90b 8%,#ffe98a 34%,#fff 50%,#fff0a8 66%,#f3b51b 92%);
   background-size:220% 100%;
   background-clip:text;
   -webkit-background-clip:text;
-  text-shadow:0 0 8px rgba(225,6,0,.48);
+  text-shadow:0 0 8px rgba(255,205,54,.52);
   animation:goat-reward-flow 2.8s ease-in-out infinite;
 }
 @keyframes goat-reward-flow { 0%,100% { background-position:100% 50%; } 50% { background-position:0 50%; } }

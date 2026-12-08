@@ -1887,10 +1887,10 @@ function renderMediaComingSoonPage(appEl, opts) {
     const smooth=(points,closed,steps)=>{const out=[],n=points.length,count=closed?n:n-1;for(let i=0;i<count;i++){const p0=closed?points[(i-1+n)%n]:points[Math.max(0,i-1)],p1=points[i],p2=closed?points[(i+1)%n]:points[i+1],p3=closed?points[(i+2)%n]:points[Math.min(n-1,i+2)];for(let j=0;j<steps;j++){const t=j/steps,t2=t*t,t3=t2*t;out.push([.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);}}if(!closed)out.push(points[n-1]);return out;};
     const loop=smooth(anchors,true,24),branch=smooth(innerBranch,false,16),project=(p,w,h)=>[10+((p[0]-.232)/(.778-.232))*(w-20),9+((p[1]-.210)/(.818-.210))*(h-18)];
     const trace=(pts,w,h,closed)=>{ctx.beginPath();pts.forEach((p,i)=>{const [x,y]=project(p,w,h);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});if(closed)ctx.closePath();};
-    const racers=['#f5f5f5','#e10600','#ff9b22','#55d9ff'];
-    const gridOffsets=[0,0,-.012,-.012],laneOffsets=[-1.5,1.5,-1.5,1.5];
+    const racers=['#ff7900','#ff7900','#ff7900','#48ff00'];
+    const gridOffsets=[-.022,-.012,0,.028],laneOffsets=[-1.5,1.5,-1.5,1.5];
     let raceStartedAt=null;
-    const drawCar=(x,y,angle,color)=>{ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=color;ctx.shadowBlur=5;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(4.6,0);ctx.lineTo(2.2,-1.8);ctx.lineTo(-2.8,-1.55);ctx.lineTo(-4,-.8);ctx.lineTo(-4,.8);ctx.lineTo(-2.8,1.55);ctx.lineTo(2.2,1.8);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#151821';ctx.beginPath();ctx.moveTo(1.5,-1.15);ctx.lineTo(-1.8,-1);ctx.lineTo(-2.6,0);ctx.lineTo(-1.8,1);ctx.lineTo(1.5,1.15);ctx.closePath();ctx.fill();ctx.fillStyle='#fff6d4';ctx.fillRect(3.1,-1.1,1,.7);ctx.fillRect(3.1,.4,1,.7);ctx.restore();};
+    const drawTriangle=(x,y,angle,color)=>{ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=color;ctx.shadowBlur=9;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,-4.5);ctx.lineTo(-5,4.5);ctx.closePath();ctx.fill();ctx.restore();};
     const draw=now=>{const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h){requestAnimationFrame(draw);return;}const dpr=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#09090d';ctx.fillRect(0,0,w,h);
       if(raceStartedAt===null)raceStartedAt=now;
       ctx.strokeStyle='rgba(150,155,175,.045)';ctx.lineWidth=1;for(let x=20;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=20;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
@@ -1900,7 +1900,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       ctx.save();ctx.globalAlpha=.30;trace(branch,w,h,false);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=8;ctx.strokeStyle='rgba(230,25,56,.68)';ctx.lineWidth=7;ctx.stroke();ctx.shadowBlur=0;trace(branch,w,h,false);ctx.strokeStyle='#b8b8c2';ctx.lineWidth=4.6;ctx.stroke();trace(branch,w,h,false);ctx.strokeStyle='#181821';ctx.lineWidth=2.5;ctx.stroke();trace(branch,w,h,false);ctx.setLineDash([2,3]);ctx.lineDashOffset=-(now*.014);ctx.strokeStyle='rgba(220,220,230,.78)';ctx.lineWidth=1.15;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;ctx.restore();
       const [sx,sy]=project(anchors[0],w,h),cell=4,cols=8;for(let c=0;c<cols;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#14141a':'#f3efe6';ctx.fillRect(sx-cols*cell/2+c*cell,sy-cell+r*cell,cell,cell);}
       const lapMs=30000,gridMs=2100,finishMs=4300,cycleMs=gridMs+lapMs+finishMs,cycleElapsed=(now-raceStartedAt)%cycleMs,launched=cycleElapsed>=gridMs,raceElapsed=Math.max(0,cycleElapsed-gridMs);
-      for(let i=0;i<racers.length;i++){const duration=lapMs*(.982+i*.012);let progress;if(!launched)progress=gridOffsets[i];else progress=gridOffsets[i]+Math.min(1,raceElapsed/duration);progress=((progress%1)+1)%1;const p=progress*loop.length,idx=Math.floor(p)%loop.length,next=loop[(idx+1)%loop.length],[x,y]=project(loop[idx],w,h),[nx,ny]=project(next,w,h),angle=Math.atan2(ny-y,nx-x),lane=laneOffsets[i];drawCar(x+Math.sin(angle)*lane,y-Math.cos(angle)*lane,angle,racers[i]);}
+      for(let i=0;i<racers.length;i++){const duration=lapMs*(i===3?.98:1.01+i*.008);let progress;if(!launched)progress=gridOffsets[i];else progress=gridOffsets[i]+Math.min(1,raceElapsed/duration);progress=((progress%1)+1)%1;const p=progress*loop.length,idx=Math.floor(p)%loop.length,next=loop[(idx+1)%loop.length],[x,y]=project(loop[idx],w,h),[nx,ny]=project(next,w,h),angle=Math.atan2(ny-y,nx-x),lane=laneOffsets[i];drawTriangle(x+Math.sin(angle)*lane,y-Math.cos(angle)*lane,angle,racers[i]);}
       requestAnimationFrame(draw);};requestAnimationFrame(draw);
   }
   function initRockportMiniTrack(canvas) {
@@ -1931,9 +1931,10 @@ function renderMediaComingSoonPage(appEl, opts) {
       return out;
     };
     const main = smooth(route, true, 10), inner = smooth(campus, true, 10), streetPaths = roads.map(road => smooth(road, false, 6));
-    const racers = ['#f5f5f5','#e10600','#ffba45','#55d9ff'];
+    const racers = ['#ff7900','#ff7900','#ff7900','#48ff00'];
+    const gridOffsets = [-.022,-.012,0,.028];
     const trace = (points, project, closed) => { ctx.beginPath(); points.forEach((point,i) => { const [x,y] = project(point); if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); if (closed) ctx.closePath(); };
-    const drawCar = (x,y,angle,color) => { ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=color;ctx.shadowBlur=5;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(2,-2);ctx.lineTo(-3,-1.6);ctx.lineTo(-4,-.8);ctx.lineTo(-4,.8);ctx.lineTo(-3,1.6);ctx.lineTo(2,2);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#151821';ctx.fillRect(-2,-1,3,2);ctx.restore(); };
+    const drawTriangle = (x,y,angle,color) => { ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=color;ctx.shadowBlur=9;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,-4.5);ctx.lineTo(-5,4.5);ctx.closePath();ctx.fill();ctx.restore(); };
     let startedAt = null;
     const draw = now => {
       const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
@@ -1951,7 +1952,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       const [sx,sy]=project(route[0]),heading=Math.atan2(route[1][1]-route[0][1],route[1][0]-route[0][0]),cell=4,cols=8;
       ctx.save();ctx.translate(sx,sy);ctx.rotate(heading+Math.PI/2);for(let c=0;c<cols;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#14141a':'#f3efe6';ctx.fillRect(-cols*cell/2+c*cell,-cell+r*cell,cell,cell);}ctx.restore();
       const launch=2100,lapMs=30000,cycle=launch+lapMs+4200,elapsed=(now-startedAt)%cycle,launched=elapsed>=launch,raceElapsed=Math.max(0,elapsed-launch);
-      for(let i=0;i<racers.length;i++){let progress=launched?raceElapsed/(lapMs*(.985+i*.012)):i*.003;progress=((progress%1)+1)%1;const pos=progress*main.length,index=Math.floor(pos)%main.length,next=main[(index+1)%main.length],[x,y]=project(main[index]),[nx,ny]=project(next);drawCar(x,y,Math.atan2(ny-y,nx-x),racers[i]);}
+      for(let i=0;i<racers.length;i++){const duration=lapMs*(i===3?.98:1.01+i*.008);let progress=gridOffsets[i]+(launched?raceElapsed/duration:0);progress=((progress%1)+1)%1;const pos=progress*main.length,index=Math.floor(pos)%main.length,next=main[(index+1)%main.length],[x,y]=project(main[index]),[nx,ny]=project(next);drawTriangle(x,y,Math.atan2(ny-y,nx-x),racers[i]);}
       requestAnimationFrame(draw);
     };
     requestAnimationFrame(draw);
@@ -3365,7 +3366,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208bayviewinner30';
+      s.src = root + 'js/app_vault.js?v=20261208trianglesgoatgold1';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
