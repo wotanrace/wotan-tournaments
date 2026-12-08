@@ -5345,3 +5345,8 @@ input {
   .hero-card .hero-copy { flex:1 1 auto; align-self:stretch; }
   .hero-card .hero-sub { margin-top:auto!important; margin-bottom:0!important; }
 }
+
+
+/* Home logo uses the supplied transparent PNG without the old circular frame */
+.home-hero-card .hero-logo-wrap { border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; overflow:visible!important; }
+.home-hero-card .hero-logo-wrap img { display:block; width:100%; height:100%; object-fit:contain!important; border-radius:0!important; }
