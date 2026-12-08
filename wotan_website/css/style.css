@@ -5365,3 +5365,14 @@ input {
   .home-hero-card .hero-copy { padding:12px 12px; }
   .home-hero-card .hero-sub.home-hero-sub-justified { font-size:.78rem; }
 }
+
+@media (max-width:640px) {
+  .home-hero-card .hero-logo-wrap img {
+    inset:auto;
+    top:50%;
+    left:50%;
+    width:200px!important;
+    height:200px!important;
+    transform:translate(-50%,-50%);
+  }
+}
