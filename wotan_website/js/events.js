@@ -481,10 +481,10 @@ window.WOTAN_CONFIG = {
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_bayview.svg',
       trackSpecs: [
-        { title: 'OUTER RING', sub: 'BAYVIEW MAP', accent: 'red' },
+        { title: 'OUTER RING', sub: 'BAYVIEW MAP', accent: 'muted' },
         { title: 'LENGTH', sub: '3.92 KM', laps: 3, accent: 'muted' },
-        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
-        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'muted' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'muted' }
       ],
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       fullRulesHtml: `
@@ -576,8 +576,8 @@ window.WOTAN_CONFIG = {
       trackSpecs: [
         { title: 'LOCATION', sub: 'RP HIGHWAY', accent: 'muted' },
         { title: 'LENGTH', sub: '7.00 KM', laps: 2, accent: 'muted' },
-        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
-        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
+        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'muted' },
+        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'muted' }
       ],
       trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       rulesPreview: 'Monthly event in Rockport. Fair play only (no cheats or dyno bugs), Safety Car active, and 2 registered cars required with fixed visuals.',
