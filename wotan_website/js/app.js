@@ -1897,7 +1897,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(86,91,112,.23)';ctx.lineWidth=1.4;streets.forEach(s=>{trace(smooth(s,false,12),w,h,false);ctx.stroke();});
       trace(loop,w,h,true);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=12;ctx.strokeStyle='rgba(230,25,56,.65)';ctx.lineWidth=8;ctx.stroke();ctx.shadowBlur=0;trace(loop,w,h,true);ctx.strokeStyle='#d5d5df';ctx.lineWidth=5;ctx.stroke();trace(loop,w,h,true);ctx.strokeStyle='#181821';ctx.lineWidth=2.6;ctx.stroke();trace(loop,w,h,true);ctx.setLineDash([3,5]);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=.7;ctx.stroke();ctx.setLineDash([]);
       // Keep the closed inner branch joined to the main loop and its dotted racing line at the start.
-      trace(branch,w,h,false);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=8;ctx.strokeStyle='rgba(230,25,56,.68)';ctx.lineWidth=7;ctx.stroke();ctx.shadowBlur=0;trace(branch,w,h,false);ctx.strokeStyle='#b8b8c2';ctx.lineWidth=4.6;ctx.stroke();trace(branch,w,h,false);ctx.strokeStyle='#181821';ctx.lineWidth=2.5;ctx.stroke();trace(branch,w,h,false);ctx.setLineDash([2,3]);ctx.lineDashOffset=-(now*.014);ctx.strokeStyle='rgba(220,220,230,.78)';ctx.lineWidth=1.15;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+      ctx.save();ctx.globalAlpha=.30;trace(branch,w,h,false);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=8;ctx.strokeStyle='rgba(230,25,56,.68)';ctx.lineWidth=7;ctx.stroke();ctx.shadowBlur=0;trace(branch,w,h,false);ctx.strokeStyle='#b8b8c2';ctx.lineWidth=4.6;ctx.stroke();trace(branch,w,h,false);ctx.strokeStyle='#181821';ctx.lineWidth=2.5;ctx.stroke();trace(branch,w,h,false);ctx.setLineDash([2,3]);ctx.lineDashOffset=-(now*.014);ctx.strokeStyle='rgba(220,220,230,.78)';ctx.lineWidth=1.15;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;ctx.restore();
       const [sx,sy]=project(anchors[0],w,h),cell=4,cols=8;for(let c=0;c<cols;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#14141a':'#f3efe6';ctx.fillRect(sx-cols*cell/2+c*cell,sy-cell+r*cell,cell,cell);}
       const lapMs=30000,gridMs=2100,finishMs=4300,cycleMs=gridMs+lapMs+finishMs,cycleElapsed=(now-raceStartedAt)%cycleMs,launched=cycleElapsed>=gridMs,raceElapsed=Math.max(0,cycleElapsed-gridMs);
       for(let i=0;i<racers.length;i++){const duration=lapMs*(.982+i*.012);let progress;if(!launched)progress=gridOffsets[i];else progress=gridOffsets[i]+Math.min(1,raceElapsed/duration);progress=((progress%1)+1)%1;const p=progress*loop.length,idx=Math.floor(p)%loop.length,next=loop[(idx+1)%loop.length],[x,y]=project(loop[idx],w,h),[nx,ny]=project(next,w,h),angle=Math.atan2(ny-y,nx-x),lane=laneOffsets[i];drawCar(x+Math.sin(angle)*lane,y-Math.cos(angle)*lane,angle,racers[i]);}
@@ -1946,7 +1946,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       if(startedAt===null)startedAt=now;
       ctx.strokeStyle='rgba(150,155,175,.045)';ctx.lineWidth=1;for(let x=18;x<w;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=18;y<h;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
       ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(174,180,198,.13)';streetPaths.forEach((road,i)=>{trace(road,project,false);ctx.lineWidth=i%4===0?1.2:.75;ctx.stroke();});
-      trace(inner,project,true);ctx.strokeStyle='rgba(196,201,216,.33)';ctx.lineWidth=1.15;ctx.stroke();
+      trace(inner,project,true);ctx.strokeStyle='rgba(196,201,216,.18)';ctx.lineWidth=1.15;ctx.stroke();
       trace(main,project,true);ctx.shadowColor='rgba(230,25,56,.72)';ctx.shadowBlur=12;ctx.strokeStyle='rgba(230,25,56,.62)';ctx.lineWidth=8;ctx.stroke();ctx.shadowBlur=0;trace(main,project,true);ctx.strokeStyle='#d5d5df';ctx.lineWidth=5;ctx.stroke();trace(main,project,true);ctx.strokeStyle='#181821';ctx.lineWidth=2.6;ctx.stroke();trace(main,project,true);ctx.setLineDash([3,5]);ctx.lineDashOffset=-(now*.014);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=.7;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
       const [sx,sy]=project(route[0]),heading=Math.atan2(route[1][1]-route[0][1],route[1][0]-route[0][0]),cell=4,cols=8;
       ctx.save();ctx.translate(sx,sy);ctx.rotate(heading+Math.PI/2);for(let c=0;c<cols;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#14141a':'#f3efe6';ctx.fillRect(-cols*cell/2+c*cell,-cell+r*cell,cell,cell);}ctx.restore();
@@ -3365,7 +3365,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208rockportinner33';
+      s.src = root + 'js/app_vault.js?v=20261208bayviewinner30';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
