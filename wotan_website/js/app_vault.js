@@ -2009,7 +2009,7 @@
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>GOAT CUP // BAYVIEW & ROCKPORT</span></div>
                 <h1 class="hero-title">#GOAT <span class="accent">CUP</span></h1>
-                <p class="hero-sub goat-cup-hero-copy" style="width:100%;text-align:justify;text-align-last:justify;line-height:1.5"><span style="display:block">The streets crown the GOATED.</span><span style="display:block">A new GOAT rises every month.</span></p>
+                <p class="hero-sub goat-cup-hero-copy"><span>The streets crown the GOATED.</span><span>A new GOAT rises every month.</span></p>
               </div>
             </div>
           </header>
@@ -2018,10 +2018,10 @@
           <section class="goat-cup-choices" aria-label="Choose a GOAT CUP race">
             ${cups.map(({ key, event, label }) => {
               const raceRoute = event && (event.route || (event.slug + '/'));
-              const raceArt = key === 'bayview' ? 'assets/header_bayview.jpg?v=20261208m' : ((event && event.headerArt) || ('assets/header_' + (key === 'rockport' ? 'mw' : 'bayview') + '.jpg'));
+              const raceArt = key === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208m' : ((event && event.headerArt) || ('assets/header_' + (key === 'rockport' ? 'mw' : 'bayview') + '.jpg'));
               return `
                 <a class="goat-cup-banner goat-cup-banner-${key}" href="${root}${raceRoute || ('register/race/' + key + '/')}" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${raceArt}')">
-                  <span class="goat-cup-banner-mark">${escapeHtml(label)}</span>
+                  <span class="goat-cup-banner-mark">${escapeHtml(label).replace(' // ', ' <span class="portal-title-slash">//</span> ')}</span>
                 </a>
               `;
             }).join('')}

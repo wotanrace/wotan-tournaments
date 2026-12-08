@@ -1026,14 +1026,14 @@
     if (ev.prizeCashText) {
       const rewardText = String(ev.prizeRestText || '').trim().replace(/^\+\s*/, '');
       if (/^STREET REWARDS$/i.test(rewardText)) {
-        return `<span class="portal-prize-value"><span class="cash-glow">${escapeHtml(ev.prizeCashText)}</span></span><span class="portal-prize-rewards"><span class="portal-prize-plus"> + </span><span>${escapeHtml(rewardText)}</span></span>`;
+        return `<span class="portal-prize-value"><span class="cash-glow">${escapeHtml(ev.prizeCashText)}</span><span class="portal-prize-plus"> + </span></span><span class="portal-prize-rewards">${escapeHtml(rewardText)}</span>`;
       }
       return `<span class="cash-glow">${escapeHtml(ev.prizeCashText)}</span>${escapeHtml(ev.prizeRestText || '')}`;
     }
     const headline = String(ev.prizeHeadline || '');
     const rewardMatch = headline.match(/^(.*?)\s*\+\s*(STREET REWARDS)$/i);
     if (rewardMatch) {
-      return `<span class="portal-prize-value">${escapeHtml(rewardMatch[1])}</span><span class="portal-prize-rewards"><span class="portal-prize-plus"> + </span><span>${escapeHtml(rewardMatch[2])}</span></span>`;
+      return `<span class="portal-prize-value">${escapeHtml(rewardMatch[1])}<span class="portal-prize-plus"> + </span></span><span class="portal-prize-rewards">${escapeHtml(rewardMatch[2])}</span>`;
     }
     return escapeHtml(headline);
   }
@@ -1124,7 +1124,7 @@
             <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>${logo}
           </div>
           <div class="portal-card-body">
-            <h2 class="portal-card-title">${escapeHtml(ev.name)}</h2>
+            <h2 class="portal-card-title">${escapeHtml(ev.name).replace(/ \/\/ /g, ' <span class="portal-title-slash">//</span> ')}</h2>
             <p class="portal-card-prize">${renderPrizeHeadline(ev)}</p>
             <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
           </div>
