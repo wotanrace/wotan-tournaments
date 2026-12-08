@@ -482,9 +482,9 @@ window.WOTAN_CONFIG = {
       trackArt: 'assets/track_bayview.svg',
       trackSpecs: [
         { title: 'LOCATION', sub: 'BAYVIEW', accent: 'muted' },
-        { title: 'DATE', sub: '20 DEC', accent: 'muted' },
-        { title: 'LENGTH', sub: '3.92 KM', laps: 3, accent: 'muted' },
-        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' }
+        { title: 'DATE', sub: '20 DEC', highlight: true, accent: 'muted' },
+        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
+        { title: 'LENGTH', sub: '3.92 KM', laps: 3, accent: 'muted' }
       ],
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       fullRulesHtml: `
@@ -575,9 +575,9 @@ window.WOTAN_CONFIG = {
       trackArt: 'assets/track_mw.svg',
       trackSpecs: [
         { title: 'LOCATION', sub: 'ROCKPORT', accent: 'muted' },
-        { title: 'DATE', sub: '20 DEC', accent: 'muted' },
-        { title: 'LENGTH', sub: '7.00 KM', laps: 2, accent: 'muted' },
-        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' }
+        { title: 'DATE', sub: '20 DEC', highlight: true, accent: 'muted' },
+        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
+        { title: 'LENGTH', sub: '7.00 KM', laps: 2, accent: 'muted' }
       ],
       trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       fullRulesHtml: `

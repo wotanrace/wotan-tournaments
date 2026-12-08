@@ -2003,7 +2003,7 @@ function renderMediaComingSoonPage(appEl, opts) {
                 ${(ev.trackSpecs || []).map(t => `
                   <div class="reward-chip">
                     <div class="reward-chip-title ${t.accent || 'white'}">${escapeHtml(t.title)}</div>
-                    <div class="reward-chip-sub">${t.laps ? `<span class="lap-count-highlight">${escapeHtml(String(t.laps))} LAPS</span> &bull; ` : ''}${escapeHtml(t.sub)}</div>
+                    <div class="reward-chip-sub">${t.laps ? `<span class="lap-count-highlight">${escapeHtml(String(t.laps))} LAPS</span> &bull; ` : t.highlight ? `<span class="lap-count-highlight">${escapeHtml(t.sub)}</span>` : escapeHtml(t.sub)}${t.laps ? escapeHtml(t.sub) : ''}</div>
                   </div>
                 `).join('')}
               </div>
