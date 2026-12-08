@@ -5453,26 +5453,28 @@ input {
 
 /* 2027 League menu and horizontally browsable event lineup. */
 .nav-league-dropdown { position:relative; display:inline-flex; align-items:center; }
-.nav-league-trigger { font:inherit; cursor:pointer; }
+.nav-league-trigger { cursor:pointer; }
 .nav-league-menu { position:absolute; top:calc(100% + 8px); left:0; z-index:500; display:none; min-width:156px; padding:6px; border:1px solid rgba(225,6,0,.55); border-radius:12px; background:#0d0d13; box-shadow:0 14px 32px rgba(0,0,0,.85); }
 .nav-league-dropdown.open .nav-league-menu { display:flex; flex-direction:column; gap:4px; }
 .nav-league-menu a { padding:9px 11px; border-radius:8px; color:var(--white); text-decoration:none; font-size:.72rem; font-weight:800; white-space:nowrap; }
 .nav-league-menu a:hover,.nav-league-menu a:focus-visible { background:rgba(225,6,0,.14); color:var(--red-glow); outline:none; }
-.portal-carousel { position:relative; display:block; min-width:0; }
-.portal-carousel-arrow { position:absolute; top:50%; z-index:5; width:36px; height:48px; transform:translateY(-50%); border:1px solid var(--red); border-radius:12px; background:var(--bg-panel); color:var(--white); font-size:1.8rem; line-height:1; cursor:pointer; }
-.portal-carousel-prev { left:8px; }
-.portal-carousel-next { right:8px; }
+.portal-carousel { display:grid; grid-template-columns:32px minmax(0,1fr) 32px; align-items:stretch; gap:6px; min-width:0; }
+.portal-carousel-arrow { align-self:center; width:32px; height:48px; padding:0; border:1px solid var(--red); border-radius:12px; background:var(--bg-panel); color:var(--white); font-size:1.8rem; line-height:1; cursor:pointer; }
 .portal-grid { display:grid; grid-template-columns:repeat(4,calc((100% - 32px)/3)); grid-template-rows:1fr; grid-auto-flow:column; gap:16px; min-width:0; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
 .portal-grid::-webkit-scrollbar { display:none; }
 .portal-grid > .portal-goat-pair { display:contents; }
 .portal-grid .portal-card { min-width:0; scroll-snap-align:start; }
+.portal-grid .portal-card-title,.portal-grid .portal-card-prize { text-align:center; }
+.portal-grid.is-dragging { cursor:grabbing; scroll-snap-type:none; user-select:none; }
+.portal-grid { cursor:grab; touch-action:pan-y; }
 .portal-grid .portal-card-bayview { grid-column:1; grid-row:1; }
 .portal-grid .portal-card-league:not(.portal-card-peak) { grid-column:2; grid-row:1; }
 .portal-grid .portal-card-rockport { grid-column:3; grid-row:1; }
 .portal-grid .portal-card-peak { grid-column:4; grid-row:1; }
 
 @media (min-width:641px) and (max-width:980px) {
-  .portal-carousel-arrow { width:32px; height:42px; }
+  .portal-carousel { grid-template-columns:30px minmax(0,1fr) 30px; gap:5px; }
+  .portal-carousel-arrow { width:30px; height:42px; }
   .portal-grid { grid-template-columns:repeat(4,calc((100% - 12px)/2)); gap:12px; }
 }
 

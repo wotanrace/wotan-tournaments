@@ -1163,6 +1163,49 @@
     const portalGrid = appEl.querySelector('.portal-grid');
     appEl.querySelector('.portal-carousel-prev')?.addEventListener('click', () => portalGrid?.scrollBy({ left: -portalGrid.clientWidth, behavior: 'smooth' }));
     appEl.querySelector('.portal-carousel-next')?.addEventListener('click', () => portalGrid?.scrollBy({ left: portalGrid.clientWidth, behavior: 'smooth' }));
+    if (portalGrid) {
+      let dragStartX = 0;
+      let dragStartScroll = 0;
+      let pointerId = null;
+      let didDrag = false;
+      let suppressDragClick = false;
+      portalGrid.addEventListener('pointerdown', ev => {
+        if (ev.button !== 0 || ev.target.closest('.portal-card-btn')) return;
+        pointerId = ev.pointerId;
+        dragStartX = ev.clientX;
+        dragStartScroll = portalGrid.scrollLeft;
+        didDrag = false;
+        portalGrid.setPointerCapture(pointerId);
+      });
+      portalGrid.addEventListener('pointermove', ev => {
+        if (pointerId !== ev.pointerId) return;
+        const delta = ev.clientX - dragStartX;
+        if (Math.abs(delta) > 5) {
+          didDrag = true;
+          portalGrid.classList.add('is-dragging');
+        }
+        if (didDrag) portalGrid.scrollLeft = dragStartScroll - delta;
+      });
+      const endDrag = ev => {
+        if (pointerId !== ev.pointerId) return;
+        if (portalGrid.hasPointerCapture(pointerId)) portalGrid.releasePointerCapture(pointerId);
+        if (didDrag) {
+          suppressDragClick = true;
+          setTimeout(() => { suppressDragClick = false; }, 0);
+        }
+        portalGrid.classList.remove('is-dragging');
+        pointerId = null;
+      };
+      portalGrid.addEventListener('pointerup', endDrag);
+      portalGrid.addEventListener('pointercancel', endDrag);
+      portalGrid.addEventListener('click', ev => {
+        if (!suppressDragClick) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        suppressDragClick = false;
+      }, true);
+      portalGrid.addEventListener('dragstart', ev => ev.preventDefault());
+    }
     schedulePortalCardJustify();
     renderHeaderAuthSlot();
   }
