@@ -151,7 +151,7 @@ window.WOTAN_CONFIG = {
       titleHtml: 'GOAT WINNERS <span class="accent">//</span> BAYVIEW',
       kicker: 'BAYVIEW SEASON CHAMPIONS',
       description: 'Official list of past winners by season in GOAT CUP - Bayview.',
-      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview3',
+      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview4',
       logo: 'assets/logo_goat.jpg',
       eventKey: 'bayview',
       eventRoute: 'register/goat/bayview/',
@@ -190,7 +190,7 @@ window.WOTAN_CONFIG = {
       eventKey: 'league2027',
       eventRoute: 'register/race/khandestine/',
       eventName: 'KHANDESTINE',
-      prizeSummary: '$100 USD CASH • 10,000,000 COINS • 1x DVD & MAG • KHAN',
+      prizeSummary: '$50 USD CASH • 10,000,000 COINS • 1x DVD & MAG • KHAN',
       communityTarget: 'past-winners-khandestine',
       defaultChapters: []
     }
@@ -552,7 +552,7 @@ window.WOTAN_CONFIG = {
       prizeHeadline: '1,000,000 COINS + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/15eE0P9VyzdWFkNXcLu93N47LodClj5-sKzM55B83-2Y/edit?gid=0#gid=0',
       logo: 'assets/logo_goat.jpg',
-      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview3',
+      headerArt: 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview4',
       rewardsArt: 'assets/rewards_bayview.png',
       rewardsList: [
         { kicker: 'WINNER OF', value: '1,000,000 COINS', accent: 'white' },
@@ -698,7 +698,7 @@ window.WOTAN_CONFIG = {
             <h4>2. CHAMPION'S PRIZE PACKAGE</h4>
             <p>The winner of the KHANDESTINE LEAGUE will receive:</p>
             <ul class="rules-doc-list">
-              <li><strong>US$100 Cash Prize</strong></li>
+              <li><strong>US$50 Cash Prize</strong></li>
               <li><strong>10,000,000 Coins</strong></li>
               <li><strong>1 DVD</strong></li>
               <li><strong>1 Magazine Edition</strong></li>
@@ -797,15 +797,15 @@ window.WOTAN_CONFIG = {
       briefingText: 'Complete every field and choose both car colors.',
       rightTag: 'POINTS // KHAN >>>',
       formatLabel: 'POINTS',
-      prizeHeadline: '$100 USD CASH + STREET REWARDS',
-      prizeCashText: '$100 USD CASH',
+      prizeHeadline: '$50 USD CASH + STREET REWARDS',
+      prizeCashText: '$50 USD CASH',
       prizeRestText: ' + STREET REWARDS',
       sheetUrl: 'https://docs.google.com/spreadsheets/d/12PCqj2W3snHRvSRpsGZJKQnHLfI5rQ4Q04AmBYdRens/edit?gid=0#gid=0',
       logo: 'assets/logo_khan.svg',
       headerArt: 'assets/WOTAN_RACE_KHANDESTINE.webp',
       rewardsArt: 'assets/rewards_league2027.png',
       rewardsList: [
-        { kicker: 'WINNER OF', value: '$100 USD CASH', accent: 'cash' },
+        { kicker: 'WINNER OF', value: '$50 USD CASH', accent: 'cash' },
         { kicker: 'WINNER OF', value: '10,000,000 COINS', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'DVD & MAG EDITION', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'CREW TAG #KHAN', accent: 'white' }

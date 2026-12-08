@@ -1117,7 +1117,7 @@
     const root = getRootPrefix();
     const eventEntries = Object.entries(cfg.EVENTS);
     const renderPortalCard = ([eventKey, ev]) => {
-      const cardArt = eventKey === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview3' : ev.headerArt;
+      const cardArt = eventKey === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview4' : ev.headerArt;
       const logo = `<div class="portal-card-logo ${eventKey === 'league2027' ? '' : 'portal-card-logo-goat'}"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>`;
       return `
         <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
@@ -1150,7 +1150,7 @@
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
               <h1 class="hero-title home-brand-title" aria-label="WOTAN_RACE">WOTAN<span class="hero-title-checker" aria-hidden="true"></span><span class="accent">RACE</span></h1>
               <div class="hero-kicker">CLANDESTINE STREET SERIES</div>
-              <p class="hero-sub">Racing hearts. Roaring engines.</p>
+              <p class="hero-sub">Hear the racing hearts</p>
             </div>
           </div>
         </header>
@@ -2640,7 +2640,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               <div class="hero-badge"><span class="dot"></span><span>KHANDESTINE LEAGUE // OFFICIAL POINTS TABLE</span></div>
               <h1 class="hero-title">LEAGUE <span class="accent">STANDINGS</span></h1>
               <div class="hero-kicker">POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN</div>
-              <p class="hero-sub">Season prize: <span class="cash-glow">$100 USD CASH</span> + DVD + MAG. Track every Khan race round, participant count, and driver point total.</p>
+              <p class="hero-sub">Season prize: <span class="cash-glow">$50 USD CASH</span> + DVD + MAG. Track every Khan race round, participant count, and driver point total.</p>
             </div>
           </div>
         </header>
