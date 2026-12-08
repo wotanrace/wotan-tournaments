@@ -5078,3 +5078,7 @@ input {
   .event-past-winners-card .hud-card-body { padding:12px 8px; }
   .event-past-winners-seal { width:48px; height:48px; }
 }
+
+
+.goat-past-winners-title { width:max-content; max-width:100%; white-space:nowrap; font-size:clamp(1rem,2vw,1.65rem); letter-spacing:.015em; }
+@media (max-width:640px) { .goat-past-winners-title { font-size:clamp(.62rem,3.8vw,1.2rem); letter-spacing:0; } }

@@ -2101,7 +2101,7 @@
       appEl.innerHTML = `
         <div class="page-shell">
           ${renderNav(pageData.navKey, root)}
-          <header class="hero-card">
+          <header class="hero-card ${pageData.key === "bayview" || pageData.key === "rockport" ? "goat-past-winners-hero" : ""}">
             <div class="hero-bg-art" style="background-image:url('${root}${pageData.headerArt}')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
@@ -2109,7 +2109,7 @@
               </div>
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(pageData.badge)}</span></div>
-                <h1 class="hero-title">${pageData.titleHtml || escapeHtml(pageData.title)}</h1>
+                <h1 class="hero-title ${(pageData.key === "bayview" || pageData.key === "rockport") ? "goat-past-winners-title" : ""}">${pageData.titleHtml || escapeHtml(pageData.title)}</h1>
                 ${pageData.kicker ? `<div class="hero-kicker">${escapeHtml(pageData.kicker)}</div>` : ''}
                 <p class="hero-sub">${escapeHtml(pageData.description)}</p>
               </div>

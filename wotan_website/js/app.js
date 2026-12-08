@@ -1874,7 +1874,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const lastWinnersSlug = eventKey === 'bayview' ? 'bayview' : (eventKey === 'mw' || eventKey === 'rockport' ? 'rockport' : 'khandestine');
     const resultsButtonHtml = `
       <div class="card-action-row">
-        <a class="submit-btn reg-submit-inside card-action-link" href="${linkBase}${isLeagueEvent ? 'standings/' : 'past-winners/' + lastWinnersSlug + '/'}">${isLeagueEvent ? 'STANDINGS' : 'LAST WINNERS'} &gt;&gt;&gt;</a>
+        <a class="submit-btn reg-submit-inside card-action-link" href="${linkBase}${isLeagueEvent ? 'standings/' : 'goat/' + lastWinnersSlug + '/'}">${isLeagueEvent ? 'STANDINGS' : 'LAST WINNERS'} &gt;&gt;&gt;</a>
       </div>
     `;
 
@@ -3002,7 +3002,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208mobilegoat2';
+      s.src = root + 'js/app_vault.js?v=20261208pastwinners1';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
