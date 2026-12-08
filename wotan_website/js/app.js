@@ -1767,7 +1767,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               ${ev.rulesPreview ? `<div class="rules-preview-box"><p class="rules-preview-text">${escapeHtml(ev.rulesPreview)}</p></div>` : ''}
               <div class="card-action-row" style="gap:8px;flex-wrap:wrap;">
                 <button type="button" id="openRulesModalBtn" class="submit-btn reg-submit-inside" style="width:auto;flex:1 1 150px;">READ RULES &gt;&gt;&gt;</button>
-                <button type="button" id="copyRulesLinkBtn" class="social-btn-secondary" style="flex:1 1 150px;min-height:44px;display:flex;align-items:center;justify-content:center;">COPY RULES LINK</button>
+                
               </div>
             </div>
           </section>
@@ -1931,20 +1931,6 @@ function renderMediaComingSoonPage(appEl, opts) {
     const rulesModalBtn = document.getElementById('openRulesModalBtn');
     if (rulesModalBtn) {
       rulesModalBtn.addEventListener('click', () => openRulesModal(ev, competitionHref));
-    }
-    const copyRulesLinkBtn = document.getElementById('copyRulesLinkBtn');
-    if (copyRulesLinkBtn) {
-      copyRulesLinkBtn.addEventListener('click', async () => {
-        const rulesUrl = new URL(competitionHref, window.location.href);
-        rulesUrl.searchParams.set('rules', '1');
-        try {
-          await navigator.clipboard.writeText(rulesUrl.href);
-          copyRulesLinkBtn.textContent = 'RULES LINK COPIED';
-          setTimeout(() => { copyRulesLinkBtn.textContent = 'COPY RULES LINK'; }, 1800);
-        } catch (err) {
-          window.prompt('Copy rules link:', rulesUrl.href);
-        }
-      });
     }
     if (new URLSearchParams(window.location.search).get('rules') === '1') {
       openRulesModal(ev, competitionHref);
