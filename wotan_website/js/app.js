@@ -1110,7 +1110,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg?v=20261208m')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
