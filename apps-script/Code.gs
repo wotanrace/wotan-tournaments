@@ -269,8 +269,8 @@ function getCrewList_(vault, eventKey) {
 function handleCreateCrew(data) {
   var eventKey = String(data.event || '').trim();
   if (eventKey !== 'league2027') return jsonResponse({ ok:false, error:'Crews are available for the 2027 League.' });
-  var name = String(data.name || '').trim().replace(/\s+/g, ' ').slice(0, 32);
-  if (name.length < 2) return jsonResponse({ ok:false, error:'Crew name must have at least 2 characters.' });
+  var name = String(data.name || '').trim().toUpperCase();
+  if (!/^[A-Z]{1,4}$/.test(name)) return jsonResponse({ ok:false, error:'Crew names use up to 4 letters.' });
   if (!checkRateLimit_('crew_create_' + name.toLowerCase(), 3, 300)) return jsonResponse({ ok:false, error:'This crew name was created recently. Please choose it from the list.' });
   var vault = getVaultSpreadsheet();
   var sh = vault.getSheetByName('Crews');

@@ -696,17 +696,6 @@
         if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (mobileOpen || mobileClose) return;
       }
-      const leagueTrigger = ev.target.closest('.nav-league-trigger');
-      if (leagueTrigger) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const wrap = leagueTrigger.closest('.nav-league-dropdown');
-        const open = !wrap.classList.contains('open');
-        document.querySelectorAll('.nav-league-dropdown.open').forEach(item => item.classList.remove('open'));
-        wrap.classList.toggle('open', open);
-        leagueTrigger.setAttribute('aria-expanded', String(open));
-        return;
-      }
       const trigger = ev.target.closest('#navGoatCupBtn');
       if (trigger) {
         ev.preventDefault();
@@ -725,13 +714,6 @@
           if (btn) btn.setAttribute('aria-expanded', 'false');
         });
       }
-      if (!ev.target.closest('.nav-league-dropdown')) {
-        document.querySelectorAll('.nav-league-dropdown.open').forEach(el => {
-          el.classList.remove('open');
-          const btn = el.querySelector('.nav-league-trigger');
-          if (btn) btn.setAttribute('aria-expanded', 'false');
-        });
-      }
     });
     document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') {
@@ -741,11 +723,6 @@
         document.querySelectorAll('.nav-cup-dropdown.open').forEach(el => {
           el.classList.remove('open');
           const btn = el.querySelector('#navGoatCupBtn');
-          if (btn) btn.setAttribute('aria-expanded', 'false');
-        });
-        document.querySelectorAll('.nav-league-dropdown.open').forEach(el => {
-          el.classList.remove('open');
-          const btn = el.querySelector('.nav-league-trigger');
           if (btn) btn.setAttribute('aria-expanded', 'false');
         });
       }
@@ -769,6 +746,7 @@
       href: linkBase + 'goat_cup/'
     });
     const itemsAfterCup = [
+      { key: 'league2027', label: '2027 LEAGUE', href: linkBase + '2027-league/' },
       { key: 'dvds', label: 'DVD', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAG', href: linkBase + 'magazines/' },
       { key: 'bvtv', label: 'LIVE', href: linkBase + 'bvtv/', live: true },
@@ -786,13 +764,6 @@
           <button type="button" id="navMobileClose" class="nav-mobile-close" aria-label="Close menu"><span class="nav-close-icon" aria-hidden="true">×</span></button>
           ${renderItemHtml({ key: 'home', label: 'PORTAL', href: homeHref })}
           ${goatCupLinkHtml}
-          <div class="nav-league-dropdown ${effectiveKey === 'league2027' || effectiveKey === 'standings' ? 'active' : ''}">
-            <button type="button" class="nav-pill nav-league-trigger" aria-haspopup="true" aria-expanded="false">2027 LEAGUE</button>
-            <div class="nav-league-menu" role="menu">
-              <a role="menuitem" href="${linkBase}register/race/khandestine/">KHANDESTINE</a>
-              <a role="menuitem" href="${linkBase}standings/?division=peak">PEAK SQUAD</a>
-            </div>
-          </div>
           ${itemsAfterCup.map(renderItemHtml).join('')}
         </div>
         <div id="navAuthSlot" class="nav-auth-slot"></div>
@@ -1099,7 +1070,7 @@
     const leagueEntries = eventEntries.filter(([eventKey]) => eventKey === 'league2027');
     const sealLogo = (goatEntries.find(([eventKey]) => eventKey === 'bayview') || goatEntries[0])?.[1]?.logo;
     const peakArt = leagueEntries[0]?.[1]?.headerArt || 'assets/header_league2027.jpg';
-    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}standings/?division=peak"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">PEAK SQUAD</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD</h2><p class="portal-card-prize">KHANDESTINE CREW POINTS</p><span class="portal-card-btn">PEAK SQUAD WINNERS &gt;&gt;&gt;</span></div></a>`;
+    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">PEAK SQUAD</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD</h2><p class="portal-card-prize">KHANDESTINE CREW POINTS</p><span class="portal-card-btn">PEAK SQUAD WINNERS &gt;&gt;&gt;</span></div></a>`;
     const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}${leagueEntries.map(renderPortalCard).join('')}${peakCard}`;
 
     appEl.innerHTML = `
@@ -2143,9 +2114,11 @@ function renderMediaComingSoonPage(appEl, opts) {
                     </div>
                     <div class="crew-create-fields" hidden>
                       <label for="crewNameInput">NEW CREW</label>
-                      <input id="crewNameInput" class="pill-input" type="text" maxlength="32" placeholder="Crew name">
+                      <input id="crewNameInput" class="pill-input" type="text" maxlength="4" pattern="[A-Za-z]{1,4}" placeholder="4 LETTERS">
                     </div>
                     <div class="crew-roster-note">PEAK SQUAD: 5 STARTERS + 5 RESERVES PER PLATOON</div>
+                    <div class="crew-preview-separator" aria-hidden="true"></div>
+                    <div class="crew-name-preview" id="crewNamePreviewWrap" hidden><strong id="crewNamePreview">[CREW] - NAME</strong></div>
                     <div id="crewStepStatus" class="reg-inline-status" role="status" aria-live="polite"></div>
                     <div class="crew-step-actions">
                       <button type="button" class="nav-pill" data-crew-back>BACK</button>
@@ -2762,6 +2735,21 @@ function renderMediaComingSoonPage(appEl, opts) {
       const existingFields = document.querySelector('.crew-existing-fields');
       const createFields = document.querySelector('.crew-create-fields');
       const listedOptions = document.querySelectorAll('[data-crew-listed]');
+      const crewNamePreviewWrap = document.getElementById('crewNamePreviewWrap');
+      const crewNamePreview = document.getElementById('crewNamePreview');
+      const nicknameInput = document.getElementById('fNickname');
+      const updateCrewNamePreview = () => {
+        const chosenCrew = crewSelect && crewsCache.find(item => item.crewId === crewSelect.value);
+        const crewName = chosenCrew ? chosenCrew.name : (crewNameInput && crewNameInput.value ? crewNameInput.value : 'CREW');
+        if (crewNamePreview) crewNamePreview.textContent = `[${crewName}] - ${(nicknameInput && nicknameInput.value.trim()) || 'NAME'}`;
+        if (crewNamePreviewWrap) crewNamePreviewWrap.hidden = !(hasCrew && crewIsListed !== null);
+      };
+      nicknameInput?.addEventListener('input', updateCrewNamePreview);
+      crewSelect?.addEventListener('change', updateCrewNamePreview);
+      crewNameInput?.addEventListener('input', () => {
+        crewNameInput.value = crewNameInput.value.replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase();
+        updateCrewNamePreview();
+      });
       belongOptions.forEach(button => button.addEventListener('click', () => {
         hasCrew = button.dataset.crewBelong === 'yes';
         belongOptions.forEach(item => item.classList.toggle('active', item === button));
@@ -2772,6 +2760,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           existingFields.hidden = true;
           createFields.hidden = true;
         }
+        updateCrewNamePreview();
         setCrewStatus('', '');
       }));
       listedOptions.forEach(button => button.addEventListener('click', () => {
@@ -2779,6 +2768,7 @@ function renderMediaComingSoonPage(appEl, opts) {
         listedOptions.forEach(item => item.classList.toggle('active', item === button));
         existingFields.hidden = !crewIsListed;
         createFields.hidden = crewIsListed;
+        updateCrewNamePreview();
         setCrewStatus('', '');
       }));
       document.querySelector('[data-crew-back]')?.addEventListener('click', () => showRegStep(1, 'prev'));
@@ -2794,12 +2784,13 @@ function renderMediaComingSoonPage(appEl, opts) {
             crew = crewsCache.find(item => item.crewId === crewSelect.value);
             if (!crew) { setCrewStatus('error', 'Select an available crew.'); return; }
           } else if (hasCrew && !crewIsListed) {
-            const name = String(crewNameInput.value || '').trim();
-            if (name.length < 2) { setCrewStatus('error', 'Enter a crew name with at least 2 characters.'); return; }
+            const name = String(crewNameInput.value || '').trim().toUpperCase();
+            if (!/^[A-Z]{1,4}$/.test(name)) { setCrewStatus('error', 'Crew names use up to 4 letters.'); return; }
             const response = await fetch(getApiUrl(), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'createCrew', event:'league2027', name }) });
             const payload = await response.json();
             if (!payload || !payload.ok || !payload.crew) { setCrewStatus('error', payload && payload.error || 'Could not create this crew.'); return; }
             crew = payload.crew;
+            updateCrewNamePreview();
             crewsCache = payload.crews || crewsCache.concat(crew);
             crewSelect.innerHTML = '<option value="">Select a crew...</option>' + crewsCache.map(item => `<option value="${escapeHtml(item.crewId)}">${escapeHtml(item.name)}</option>`).join('');
             crewSelect.value = crew.crewId;
@@ -3227,6 +3218,78 @@ function renderMediaComingSoonPage(appEl, opts) {
     mountCommunityWidget('khandestine-standings');
   }
 
+  function renderPeakSquadPage(appEl) {
+    const ev = cfg.EVENTS && cfg.EVENTS.league2027;
+    const root = getRootPrefix();
+    const linkBase = window.location.protocol.startsWith('http') ? '/' : root;
+    const art = (ev && ev.headerArt) || 'assets/header_league2027.jpg';
+    const logo = (ev && ev.logo) || 'assets/logo_khan.svg';
+    appEl.innerHTML = `
+      <div class="page-shell">
+        ${renderNav('league2027', root)}
+        <header class="hero-card peak-squad-hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}${art}')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap"><img src="${root}${logo}" alt="Peak Squad"></div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>PEAK SQUAD // CREW LEAGUE</span></div>
+              <h1 class="hero-title">PEAK <span class="accent">SQUAD</span></h1>
+              <p class="hero-sub">Season Points Based with Khandestine Runs</p>
+            </div>
+          </div>
+        </header>
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="stats-strip" aria-label="Peak Squad Standings">
+          <div class="stat-pill"><span class="stat-label">CREWS</span><span class="stat-val" id="peakCrewCount">0</span></div>
+          <div class="stat-pill"><span class="stat-label">PLATOONS</span><span class="stat-val" id="peakPlatoonCount">0</span></div>
+          <div class="stat-pill"><span class="stat-label">CREW RACERS</span><span class="stat-val" id="peakMemberCount">0</span></div>
+          <div class="stat-pill"><span class="stat-label">ROUNDS SCORED</span><span class="stat-val" id="peakRoundsCount">0</span></div>
+        </section>
+        <section class="hud-card" aria-label="Peak Squad Crew Standings">
+          <div class="hud-card-header"><span class="hud-header-accent">01 //</span> PEAK SQUAD CREW STANDINGS</div>
+          <div class="hud-card-body"><div class="roster-table-wrap">
+            <table class="roster-table standings-table"><thead><tr><th>POS</th><th>CREW</th><th>PLATOONS</th><th>MEMBERS</th><th>ROUNDS</th><th>PEAK POINTS</th></tr></thead>
+            <tbody id="peakSquadRows"><tr><td colspan="6" class="roster-empty">Loading Peak Squad standings...</td></tr></tbody></table>
+          </div></div>
+        </section>
+        <section class="hud-card" style="margin-top:22px;" aria-label="Peak Squad Past Winners">
+          <div class="hud-card-header"><span class="hud-header-accent">02 //</span> PEAK SQUAD PAST WINNERS</div>
+          <div class="hud-card-body"><div class="roster-table-wrap">
+            <table class="roster-table standings-table"><thead><tr><th>SEASON</th><th>CREW</th><th>WINNER</th><th>DATE</th></tr></thead>
+            <tbody id="peakWinnerRows"><tr><td colspan="4" class="roster-empty">Loading Peak Squad winners...</td></tr></tbody></table>
+          </div></div>
+        </section>
+        <section class="hud-card" style="margin-top:22px;" aria-label="Peak Squad Format">
+          <div class="hud-card-header"><span class="hud-header-accent">03 //</span> PEAK SQUAD FORMAT</div>
+          <div class="hud-card-body"><p class="peak-squad-format-copy">Each platoon has 10 crew members: 5 starters and 5 reserves. A crew adds another platoon for each additional 10 members. Peak Squad uses the same Khandestine runs. The three highest driver scores from each crew count toward its stage total.</p></div>
+        </section>
+        <div class="card-action-row"><a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}register/race/khandestine/">OPEN REGISTRATION &gt;&gt;&gt;</a></div>
+        ${renderFooter(root)}
+      </div>
+    `;
+    renderHeaderAuthSlot();
+    const tbody = document.getElementById('peakSquadRows');
+    const winnersBody = document.getElementById('peakWinnerRows');
+    const formatPeakWinnerDate = value => {
+      const date = value ? new Date(value) : null;
+      return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB', { day:'2-digit', month:'2-digit', year:'numeric', timeZone:'UTC' }) : '—';
+    };
+    fetchLeagueData().then(data => {
+      if (!document.body.contains(tbody)) return;
+      const crews = Array.isArray(data.peakStandings) ? data.peakStandings : [];
+      document.getElementById('peakCrewCount').textContent = crews.length;
+      document.getElementById('peakPlatoonCount').textContent = crews.reduce((n, crew) => n + Number(crew.platoons || 0), 0);
+      document.getElementById('peakMemberCount').textContent = crews.reduce((n, crew) => n + Number(crew.memberCount || 0), 0);
+      document.getElementById('peakRoundsCount').textContent = crews.reduce((n, crew) => n + Number(crew.roundsScored || 0), 0);
+      tbody.innerHTML = crews.length ? crews.map((crew, index) => `<tr><td>${index + 1}</td><td><strong>${escapeHtml(crew.crewName || '—')}</strong></td><td>${Number(crew.platoons || 0)}</td><td>${Number(crew.memberCount || 0)}</td><td>${Number(crew.roundsScored || 0)}</td><td><strong>${Number(crew.totalPoints || 0)}</strong></td></tr>`).join('') : '<tr><td colspan="6" class="roster-empty">No Peak Squad results recorded yet.</td></tr>';
+    });
+    fetchInfamousBook('peak-squad').then(data => {
+      if (!document.body.contains(winnersBody)) return;
+      const entries = data && Array.isArray(data.entries) ? data.entries : [];
+      winnersBody.innerHTML = entries.length ? entries.map(entry => `<tr><td>${escapeHtml(entry.season || ('Season ' + Number(entry.chapterNum || 1)))}</td><td><strong>${escapeHtml(entry.crewName || entry.teamName || '—')}</strong></td><td>${escapeHtml(entry.driverNick || entry.title || '—')}</td><td>${escapeHtml(formatPeakWinnerDate(entry.updatedAt || ''))}</td></tr>`).join('') : '<tr><td colspan="4" class="roster-empty">No Peak Squad winners recorded yet.</td></tr>';
+    }).catch(() => { if (winnersBody) winnersBody.innerHTML = '<tr><td colspan="4" class="roster-empty">Peak Squad winners are unavailable.</td></tr>'; });
+  }
+
   function getVaultPageCtx() {
     return {
       cfg: cfg,
@@ -3273,7 +3336,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208mobilefix12';
+      s.src = root + 'js/app_vault.js?v=20261208leaguehub1';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
@@ -3325,9 +3388,15 @@ function renderMediaComingSoonPage(appEl, opts) {
     const pageType = document.body.dataset.page || 'event';
     if (pageType === 'home') renderHome(appEl);
     else if (pageType === 'goat-cup') mountVaultPage('renderGoatCupPage', appEl);
+    else if (pageType === 'league-2027') mountVaultPage('renderLeague2027Page', appEl);
+    else if (pageType === 'peak-squad') renderPeakSquadPage(appEl);
     else if (pageType === 'past-winners-bayview' || pageType === 'infamous-bayview') renderPastWinnersPage(appEl, 'bayview');
     else if (pageType === 'past-winners-rockport' || pageType === 'infamous-rockport') renderPastWinnersPage(appEl, 'rockport');
     else if (pageType === 'past-winners-khandestine') renderPastWinnersPage(appEl, 'khandestine');
+    else if (pageType === 'standings' && new URLSearchParams(window.location.search).get('division') === 'peak') {
+      const pageRoot = window.location.protocol.startsWith('http') ? '/' : getRootPrefix();
+      window.location.replace(pageRoot + 'peak-squad/');
+    }
     else if (pageType === 'standings') renderStandingsPage(appEl);
     else if (pageType === 'admin') mountVaultPage('renderAdminPage', appEl);
     else if (pageType === 'dvds') renderDvdsPage(appEl);

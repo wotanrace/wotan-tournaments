@@ -2117,6 +2117,39 @@
       });
     }
 
+    function renderLeague2027Page(appEl) {
+      const root = getRootPrefix();
+      const league = cfg.EVENTS && cfg.EVENTS.league2027;
+      const logo = (league && league.logo) || 'assets/logo_khan.svg';
+      const art = (league && league.headerArt) || 'assets/WOTAN_RACE_KHANDESTINE_2027.jpg';
+      appEl.innerHTML = `
+        <div class="page-shell">
+          ${renderNav('league2027', root)}
+          <header class="hero-card goat-cup-hero-card league-2027-hero-card">
+            <div class="hero-bg-art goat-cup-hero-art" style="background-image:url('${root}${art}')"></div>
+            <div class="hero-inner">
+              <div class="hero-logo-wrap"><img src="${root}${logo}" alt="2027 League"></div>
+              <div class="hero-copy">
+                <div class="hero-badge"><span class="dot"></span><span>2027 LEAGUE</span></div>
+                <h1 class="hero-title">KHANDESTINE <span class="accent">//</span> LEAGUE</h1>
+                <p class="hero-sub">Khandestine and Peak Squad</p>
+              </div>
+            </div>
+          </header>
+          <div class="checkered-divider"></div>
+          <section class="goat-cup-choices league-2027-choices" aria-label="Choose a 2027 League division">
+            <a class="goat-cup-banner league-2027-banner league-2027-banner-khan" href="${root}register/race/khandestine/" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${art}')">
+              <span class="goat-cup-banner-mark">KHANDESTINE</span>
+            </a>
+            <a class="goat-cup-banner league-2027-banner league-2027-banner-peak" href="${root}peak-squad/" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${art}')">
+              <span class="goat-cup-banner-mark">PEAK SQUAD</span>
+            </a>
+          </section>
+          ${renderFooter(root)}
+        </div>
+      `;
+    }
+
     function renderPastWinnersPage(appEl, compKey) {
       const pwMap = cfg.PAST_WINNERS_PAGES || {};
       const pageData = pwMap[compKey] || pwMap.bayview;
@@ -2230,6 +2263,7 @@
       renderBvtvPage: renderBvtvPage,
       render404Page: render404Page,
       renderGoatCupPage: renderGoatCupPage,
+      renderLeague2027Page: renderLeague2027Page,
       renderPastWinnersPage: renderPastWinnersPage,
       renderInfamousBookPage: renderPastWinnersPage
     };
@@ -2256,6 +2290,9 @@
     },
     renderGoatCupPage: function (appEl, ctx) {
       return makeVaultPages(ctx).renderGoatCupPage(appEl);
+    },
+    renderLeague2027Page: function (appEl, ctx) {
+      return makeVaultPages(ctx).renderLeague2027Page(appEl);
     },
     renderPastWinnersPage: function (appEl, ctx, compKey) {
       return makeVaultPages(ctx).renderPastWinnersPage(appEl, compKey);
