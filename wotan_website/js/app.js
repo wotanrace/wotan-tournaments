@@ -1748,7 +1748,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       const presets = Array.isArray(cfg.CAR_TINT_PRESETS) ? cfg.CAR_TINT_PRESETS : [];
       return `<div class="car-tint-picker" data-tint-picker="${field}">
         <button type="button" class="car-tint-trigger" data-tint-open aria-label="Choose ${label}" title="Choose ${label}">
-          <span class="car-tint-dot" aria-hidden="true" style="background-color:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1">×</span>
+          <span class="car-tint-dot" aria-hidden="true" style="background-color:#000;color:#ff202f;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1">×</span>
         </button>
         <div class="car-tint-menu" role="group" aria-label="${escapeHtml(label)} presets">
           ${presets.map(color => `<button type="button" class="car-tint-swatch" data-tint-value="${escapeHtml(color.hex)}" aria-label="${escapeHtml(color.name)}" title="${escapeHtml(color.name)}" style="--swatch-color:${escapeHtml(color.hex)}"></button>`).join('')}
@@ -2261,7 +2261,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           picker.classList.remove('open');
           const trigger = picker.querySelector('[data-tint-open]');
           const dot = picker.querySelector('.car-tint-dot');
-          if (dot) { dot.style.backgroundColor = '#fff'; dot.textContent = '×'; }
+          if (dot) { dot.style.backgroundColor = '#000'; dot.textContent = '×'; }
           if (trigger) { trigger.setAttribute('aria-label', 'Choose ' + (picker.dataset.tintPicker === 'primaryCar' ? 'car' : 'backup car') + ' color'); trigger.title = trigger.getAttribute('aria-label'); }
           picker.querySelectorAll('.car-tint-swatch').forEach(item => item.classList.remove('selected'));
         });
