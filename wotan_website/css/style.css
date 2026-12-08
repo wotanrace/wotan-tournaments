@@ -5257,3 +5257,24 @@ input {
 .cockpit-grid .reg-card-header.mobile-collapsible-header .mobile-collapse-toggle { flex:0 0 30px; margin:0!important; }
 .car-tint-picker.open { z-index:1000; }
 .car-tint-picker.open .car-tint-menu { z-index:1001; }
+
+/* Center the home event heading and put desktop roster totals in its header. */
+.upcoming-events-heading { justify-content:center; }
+.roster-header-desktop-stats { display:none; }
+@media (min-width:641px) {
+  .roster-card-header { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:nowrap; }
+  .roster-header-title { flex:0 0 auto; min-width:0; flex-wrap:nowrap; gap:10px; }
+  .roster-header-title .roster-driver-count-badge { display:none; }
+  .roster-header-desktop-stats { display:flex; flex:1 1 auto; align-items:center; justify-content:center; gap:8px; min-width:0; margin-left:auto; }
+  .roster-header-desktop-stats .roster-header-stat { flex:0 0 auto; padding:4px 9px; color:var(--silver); font-family:var(--font-display); font-size:.62rem; font-weight:800; letter-spacing:.035em; white-space:nowrap; }
+  .roster-header-desktop-stats strong { color:var(--red-glow); font:900 .68rem var(--font-display); }
+  .roster-section > .hud-card-body > .roster-header-stats { display:none!important; }
+  .roster-card-header .roster-collapse-chevron { transform:rotate(-135deg); }
+  .roster-card-header .roster-collapse-toggle[aria-expanded="false"] .roster-collapse-chevron { transform:rotate(45deg); }
+}
+@media (max-width:640px) {
+  .roster-header-desktop-stats { display:none!important; }
+  .roster-header-title .roster-driver-count-badge { display:inline-flex; }
+  .roster-card-header .roster-collapse-chevron::before { transform:rotate(-135deg); }
+  .roster-card-header .roster-collapse-toggle[aria-expanded="false"] .roster-collapse-chevron::before { margin:0; transform:rotate(45deg); }
+}

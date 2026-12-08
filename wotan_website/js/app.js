@@ -2062,6 +2062,11 @@ function renderMediaComingSoonPage(appEl, opts) {
               <span id="rosterSeasonHeading">REGISTERED DRIVERS</span>
               <span id="rosterDriverCountBadge" class="roster-driver-count-badge" aria-label="Registered driver count">0</span>
             </div>
+            <div class="roster-header-desktop-stats" aria-label="Season and driver totals">
+              <span class="roster-header-stat">SEASON: <strong id="rosterDesktopSeason">${initialSeason}</strong></span>
+              <span class="roster-header-stat">TOTAL RACERS: <strong id="rosterDesktopRacers">0</strong></span>
+              <span class="roster-header-stat">COUNTRIES: <strong id="rosterDesktopCountries">0</strong></span>
+            </div>
             <button type="button" class="roster-collapse-toggle" id="rosterCollapseToggle" aria-expanded="true" aria-controls="rosterBodyContent" aria-label="Toggle registered drivers">
               <span class="roster-collapse-chevron" aria-hidden="true"></span>
             </button>
@@ -2288,6 +2293,8 @@ function renderMediaComingSoonPage(appEl, opts) {
       if (heroSeasonSub) heroSeasonSub.textContent = 'Registration & Historic - Season ' + selectedSeasonState;
       if (rosterSeasonHeading) rosterSeasonHeading.textContent = 'REGISTERED DRIVERS';
       if (rosterSeasonTag) rosterSeasonTag.textContent = 'SEASON: ' + selectedSeasonState;
+      const desktopSeasonTag = document.getElementById('rosterDesktopSeason');
+      if (desktopSeasonTag) desktopSeasonTag.textContent = selectedSeasonState;
 
       if (rosterSeasonTabs) {
         const seasonsList = (payload && Array.isArray(payload.availableSeasons) && payload.availableSeasons.length)
@@ -2313,6 +2320,12 @@ function renderMediaComingSoonPage(appEl, opts) {
       statDrivers.textContent = driverCount;
       if (rosterDriverCountBadge) rosterDriverCountBadge.textContent = driverCount;
       statNationalities.textContent = String((payload && payload.uniqueNationalities != null) ? payload.uniqueNationalities : 0);
+      const desktopRacers = document.getElementById('rosterDesktopRacers');
+      const desktopCountries = document.getElementById('rosterDesktopCountries');
+      const desktopSeason = document.getElementById('rosterDesktopSeason');
+      if (desktopRacers) desktopRacers.textContent = driverCount;
+      if (desktopCountries) desktopCountries.textContent = String((payload && payload.uniqueNationalities != null) ? payload.uniqueNationalities : 0);
+      if (desktopSeason) desktopSeason.textContent = selectedSeasonState;
 
       if (!entries.length) {
         rosterBody.innerHTML = `<tr><td colspan="7" class="roster-empty">No racers registered in Season ${selectedSeasonState} yet.</td></tr>`;
