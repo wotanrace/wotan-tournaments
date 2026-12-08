@@ -224,6 +224,8 @@ function getVaultSpreadsheet() {
   }
   ensureSheetHeaders(ss, 'PageLikes', ['TargetId', 'Email', 'Nickname', 'CreatedAt']);
   ensureSheetHeaders(ss, 'RaceLinks', ['EventKey', 'DriverNickname', 'AccountEmail', 'LinkedAt']);
+  ensureSheetHeaders(ss, 'Crews', ['CrewId', 'Name', 'LogoUrl', 'CreatedAt', 'CreatedBy', 'Status']);
+  ensureSheetHeaders(ss, 'CrewMemberships', ['EventKey', 'Season', 'CrewId', 'Nickname', 'Platoon', 'Role', 'JoinedAt']);
   ensureSheetHeaders(ss, 'Sessions', ['SessionToken', 'Email', 'Provider', 'ExpiresAt', 'CreatedAt']);
   ensureSheetHeaders(ss, 'LeagueRounds', ['RoundId', 'Season', 'RoundNum', 'Title', 'KhanLocation', 'TotalParticipants', 'RaceDate', 'Status', 'Format', 'Notes', 'UpdatedAt', 'UpdatedBy']);
   ensureSheetHeaders(ss, 'LeagueResults', ['ResultId', 'RoundId', 'Position', 'DriverNick', 'TeamOrClan', 'PrimaryCar', 'Points', 'BonusPoints', 'TotalPoints', 'Status', 'Notes', 'UpdatedAt']);
@@ -237,6 +239,79 @@ function getVaultSpreadsheet() {
 
   seedTestOwnerAccount(ss);
   return ss;
+}
+
+function getCrewList_(vault, eventKey) {
+  var sh = vault.getSheetByName('Crews');
+  var last = sh ? sh.getLastRow() : 1;
+  var crews = [];
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, 6).getDisplayValues();
+    var members = vault.getSheetByName('CrewMemberships');
+    var memberRows = members && members.getLastRow() >= 2 ? members.getRange(2, 1, members.getLastRow() - 1, 7).getDisplayValues() : [];
+    var countMap = {};
+    for (var i = 0; i < memberRows.length; i++) {
+      if (String(memberRows[i][0]) === String(eventKey || 'league2027')) {
+        var key = String(memberRows[i][2] || '');
+        countMap[key] = (countMap[key] || 0) + 1;
+      }
+    }
+    for (var j = 0; j < rows.length; j++) {
+      if (String(rows[j][5] || 'ACTIVE').toUpperCase() === 'ACTIVE' && rows[j][0] && rows[j][1]) {
+        crews.push({ crewId: String(rows[j][0]), name: String(rows[j][1]), logoUrl: String(rows[j][2] || ''), memberCount: countMap[String(rows[j][0])] || 0 });
+      }
+    }
+  }
+  crews.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  return crews;
+}
+
+function handleCreateCrew(data) {
+  var eventKey = String(data.event || '').trim();
+  if (eventKey !== 'league2027') return jsonResponse({ ok:false, error:'Crews are available for the 2027 League.' });
+  var name = String(data.name || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+  if (name.length < 2) return jsonResponse({ ok:false, error:'Crew name must have at least 2 characters.' });
+  if (!checkRateLimit_('crew_create_' + name.toLowerCase(), 3, 300)) return jsonResponse({ ok:false, error:'This crew name was created recently. Please choose it from the list.' });
+  var vault = getVaultSpreadsheet();
+  var sh = vault.getSheetByName('Crews');
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var existing = sh.getRange(2, 1, last - 1, 2).getDisplayValues();
+    for (var i = 0; i < existing.length; i++) {
+      if (String(existing[i][1] || '').trim().toLowerCase() === name.toLowerCase()) {
+        return jsonResponse({ ok:false, error:'This crew already exists. Select it from the list.' });
+      }
+    }
+  }
+  var creator = 'RACER';
+  if (data.sessionToken) {
+    var user = resolveSession(vault, data.sessionToken);
+    if (user) creator = String(user.nickname || user.email || 'RACER');
+  }
+  var crew = { crewId:'crew_' + Utilities.getUuid().replace(/-/g,''), name:name, logoUrl:'', memberCount:0 };
+  sh.appendRow([crew.crewId, safeText(crew.name), '', nowIso(), safeText(creator), 'ACTIVE']);
+  return jsonResponse({ ok:true, crew:crew, crews:getCrewList_(vault, eventKey) });
+}
+
+function handleSaveCrewLogo(data) {
+  var vault = getVaultSpreadsheet();
+  var guard = requireAdminUser(vault, data.sessionToken);
+  if (!guard.ok) return guard.response;
+  var crewId = String(data.crewId || '').trim();
+  var logoUrl = String(data.logoUrl || '').trim();
+  if (logoUrl && !/^https:\/\//i.test(logoUrl)) return jsonResponse({ ok:false, error:'Crew logo must use an HTTPS URL.' });
+  var sh = vault.getSheetByName('Crews');
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0] || '') === crewId) {
+        sh.getRange(i + 2, 3).setValue(logoUrl);
+        return jsonResponse({ ok:true, crewId:crewId, logoUrl:logoUrl });
+      }
+    }
+  }
+  return jsonResponse({ ok:false, error:'Crew not found.' });
 }
 
 function seedTestOwnerAccount(ss) {
@@ -808,6 +883,21 @@ function getEntriesPayload(eventKey, requestedSeason) {
 
   var entries = [];
   var nationalities = {};
+  var crewLookup = {};
+  if (eventKey === 'league2027') {
+    var crewDefs = getCrewList_(vault, eventKey);
+    for (var cd = 0; cd < crewDefs.length; cd++) crewLookup[crewDefs[cd].crewId] = crewDefs[cd];
+  }
+  var memberSh = vault.getSheetByName('CrewMemberships');
+  var memberLast = memberSh ? memberSh.getLastRow() : 1;
+  var memberByNick = {};
+  if (eventKey === 'league2027' && memberLast >= 2) {
+    var memberData = memberSh.getRange(2, 1, memberLast - 1, 7).getDisplayValues();
+    for (var cm = 0; cm < memberData.length; cm++) {
+      var member = memberData[cm];
+      if (String(member[0]) === eventKey && Number(member[1]) === selectedSeason) memberByNick[String(member[3] || '').trim().toLowerCase()] = member;
+    }
+  }
 
   if (sheet) {
     var lastRow = Math.max(sheet.getLastRow(), 7);
@@ -837,6 +927,8 @@ function getEntriesPayload(eventKey, requestedSeason) {
           pointsMap: pointsMap,
           invMap: invMap
         });
+        var membership = memberByNick[nickLower] || null;
+        var crew = membership ? (crewLookup[String(membership[2] || '')] || null) : null;
         entries.push({
           nickname: nick,
           discord: String(r[1] || '').trim(),
@@ -846,6 +938,11 @@ function getEntriesPayload(eventKey, requestedSeason) {
           primaryCarTint: String(r[6] || '').trim(),
           backupCarTint: String(r[7] || '').trim(),
           bestUtc: String(r[5] || '').trim(),
+          crewId: crew ? crew.crewId : '',
+          crewName: crew ? crew.name : '',
+          crewLogoUrl: crew ? crew.logoUrl : '',
+          platoon: membership ? Number(membership[4] || 1) : 0,
+          crewRole: membership ? String(membership[5] || '') : '',
           linkedAccount: vis.linkedAccount,
           eloRank: vis.eloRank,
           avatarUrl: vis.avatarUrl,
@@ -1205,6 +1302,10 @@ function doGet(e) {
       var lPayload = getLeagueDataPayload(lVault);
       lPayload.leagueSeason = getEventCurrentSeason_(lVault, 'league2027');
       return jsonResponse(lPayload);
+    }
+
+    if (action === 'crews') {
+      return jsonResponse({ ok:true, crews:getCrewList_(getVaultSpreadsheet(), String(params.event || 'league2027').trim()) });
     }
 
     if (action === 'infamousBook') {
@@ -1843,11 +1944,59 @@ function getLeagueDataPayload(vault) {
     if (rounds[rIdx].totalParticipants > peakParticipants) peakParticipants = rounds[rIdx].totalParticipants;
   }
 
+  var peakCrewMap = {};
+  var crewSheet = vault.getSheetByName('Crews');
+  var crewRows = crewSheet && crewSheet.getLastRow() >= 2 ? crewSheet.getRange(2, 1, crewSheet.getLastRow() - 1, 6).getDisplayValues() : [];
+  var crewById = {};
+  for (var pc = 0; pc < crewRows.length; pc++) crewById[String(crewRows[pc][0] || '')] = { crewId:String(crewRows[pc][0] || ''), name:String(crewRows[pc][1] || ''), logoUrl:String(crewRows[pc][2] || '') };
+  var memberSheet = vault.getSheetByName('CrewMemberships');
+  var peakMembers = memberSheet && memberSheet.getLastRow() >= 2 ? memberSheet.getRange(2, 1, memberSheet.getLastRow() - 1, 7).getDisplayValues() : [];
+  var crewByDriver = {};
+  var crewCountById = {};
+  for (var pm = 0; pm < peakMembers.length; pm++) {
+    var memberRow = peakMembers[pm];
+    if (String(memberRow[0]) !== 'league2027') continue;
+    var memberCrewId = String(memberRow[2] || '');
+    var memberNick = String(memberRow[3] || '').trim().toLowerCase();
+    if (!crewById[memberCrewId] || !memberNick) continue;
+    crewByDriver[memberNick] = memberCrewId;
+    if (!crewCountById[memberCrewId]) crewCountById[memberCrewId] = { count:0, platoons:0 };
+    crewCountById[memberCrewId].count++;
+    crewCountById[memberCrewId].platoons = Math.max(crewCountById[memberCrewId].platoons, Number(memberRow[4] || 1));
+  }
+  var crewRoundResults = {};
+  for (var pr = 0; pr < results.length; pr++) {
+    var peakResult = results[pr];
+    var resultCrewId = crewByDriver[String(peakResult.driverNick || '').trim().toLowerCase()];
+    if (!resultCrewId || peakResult.status !== 'FINISHED') continue;
+    var roundCrewKey = resultCrewId + '|' + peakResult.roundId;
+    if (!crewRoundResults[roundCrewKey]) crewRoundResults[roundCrewKey] = [];
+    crewRoundResults[roundCrewKey].push({ driverNick:peakResult.driverNick, points:Number(peakResult.totalPoints || 0), position:Number(peakResult.position || 999) });
+  }
+  for (var crewRoundKey in crewRoundResults) {
+    var splitKey = crewRoundKey.split('|');
+    var crewIdForRound = splitKey[0];
+    var roundIdForCrew = splitKey.slice(1).join('|');
+    var roundDrivers = crewRoundResults[crewRoundKey].sort(function(a,b){ return b.points - a.points || a.position - b.position; }).slice(0,3);
+    var roundPoints = roundDrivers.reduce(function(sum,item){ return sum + item.points; },0);
+    if (!peakCrewMap[crewIdForRound]) {
+      var metaCrew = crewById[crewIdForRound];
+      var counts = crewCountById[crewIdForRound] || {count:0,platoons:0};
+      peakCrewMap[crewIdForRound] = { crewId:crewIdForRound, crewName:metaCrew.name, logoUrl:metaCrew.logoUrl, memberCount:counts.count, platoons:counts.platoons, totalPoints:0, roundsScored:0, roundBreakdown:{} };
+    }
+    peakCrewMap[crewIdForRound].totalPoints += roundPoints;
+    peakCrewMap[crewIdForRound].roundsScored++;
+    peakCrewMap[crewIdForRound].roundBreakdown[roundIdForCrew] = { points:roundPoints, countedDrivers:roundDrivers.map(function(item){return item.driverNick;}) };
+  }
+  var peakStandings = Object.keys(peakCrewMap).map(function(key){return peakCrewMap[key];}).sort(function(a,b){return b.totalPoints-a.totalPoints || a.crewName.localeCompare(b.crewName);});
+  for (var ps = 0; ps < peakStandings.length; ps++) peakStandings[ps].rank = ps + 1;
+
   return {
     ok: true,
     rounds: rounds,
     results: results,
     standings: standings,
+    peakStandings: peakStandings,
     parallaxRig: getParallaxRigConfig(vault),
     summary: {
       totalRounds: rounds.length,
@@ -2068,13 +2217,12 @@ function handleSaveLeagueRoundResults(data) {
     var nick = String(item.driverNick || '').trim().slice(0, 60);
     if (!nick) continue;
     var pos = Number(item.position || (toInsert.length + 1)) || (toInsert.length + 1);
-    var pts = Number(item.points || 0);
-    if (isNaN(pts)) pts = 0;
-    var bonus = Number(item.bonusPoints || 0);
-    if (isNaN(bonus)) bonus = 0;
-    var total = pts + bonus;
     var st = String(item.status || 'FINISHED').trim().toUpperCase();
     if (['FINISHED', 'DNF', 'DQ', 'DNS'].indexOf(st) === -1) st = 'FINISHED';
+    var f1Points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+    var pts = st === 'FINISHED' && pos >= 1 && pos <= 10 ? f1Points[pos - 1] : 0;
+    var bonus = 0;
+    var total = pts;
     toInsert.push([
       'res_' + Date.now() + '_' + k + '_' + Math.floor(Math.random() * 1000),
       roundId,
@@ -2157,8 +2305,8 @@ function handleSaveInfamousEntry(data) {
   if (!guard.ok) return guard.response;
 
   var bookKey = String(data.bookKey || '').trim().toLowerCase();
-  if (bookKey !== 'bayview' && bookKey !== 'rockport' && bookKey !== 'khandestine') {
-    return jsonResponse({ ok: false, error: 'Competition key must be "bayview", "rockport", or "khandestine".' });
+  if (bookKey !== 'bayview' && bookKey !== 'rockport' && bookKey !== 'khandestine' && bookKey !== 'peak-squad') {
+    return jsonResponse({ ok: false, error: 'Select a valid competition.' });
   }
   var title = String(data.title || '').trim().slice(0, 140);
   var driverNick = String(data.driverNick || '').trim().slice(0, 60);
@@ -2677,6 +2825,8 @@ function doPost(e) {
     var data = JSON.parse(raw);
     var action = String(data.action || 'registerRace').trim();
 
+    if (action === 'createCrew') return handleCreateCrew(data);
+    if (action === 'saveCrewLogo') return handleSaveCrewLogo(data);
     if (action === 'pollAuth') return handlePollAuthPost(data);
     if (action === 'oauthCallback') return handleOAuthCallbackPost(data);
     if (action === 'googleLogin') return handleGoogleLoginPost(data);
@@ -2720,9 +2870,17 @@ function doPost(e) {
     var primaryCarTint = String(data.primaryCarTint || '').trim().toLowerCase();
     var backupCarTint = String(data.backupCarTint || '').trim().toLowerCase();
     var bestUtc = String(data.bestUtc || '').trim();
+    var crewId = String(data.crewId || '').trim();
 
     if (!nickname || !discord || !nationality || !primaryCar || !backupCar || !primaryCarTint || !backupCarTint || !bestUtc) {
       return jsonResponse({ ok: false, error: 'All registration fields, including both car colors, are required.' });
+    }
+    if (eventKey === 'league2027' && !crewId) return jsonResponse({ ok:false, error:'Select or create a crew to register in the 2027 League.' });
+    var selectedCrew = null;
+    if (eventKey === 'league2027') {
+      var publicCrews = getCrewList_(getVaultSpreadsheet(), eventKey);
+      for (var ci = 0; ci < publicCrews.length; ci++) if (publicCrews[ci].crewId === crewId) selectedCrew = publicCrews[ci];
+      if (!selectedCrew) return jsonResponse({ ok:false, error:'Select an available crew.' });
     }
     if (ALLOWED_CARS.indexOf(primaryCar) === -1 || ALLOWED_CARS.indexOf(backupCar) === -1) {
       return jsonResponse({ ok: false, error: 'Invalid car selection.' });
@@ -2777,6 +2935,19 @@ function doPost(e) {
       primaryCarTint,
       backupCarTint
     ]]);
+
+    if (selectedCrew) {
+      var membersSheet = vault.getSheetByName('CrewMemberships');
+      var memberLast = membersSheet.getLastRow();
+      var existingMembers = memberLast >= 2 ? membersSheet.getRange(2, 1, memberLast - 1, 7).getDisplayValues() : [];
+      var crewSlot = 0;
+      for (var mi = 0; mi < existingMembers.length; mi++) {
+        if (String(existingMembers[mi][0]) === eventKey && Number(existingMembers[mi][1]) === activeSeason && String(existingMembers[mi][2]) === crewId) crewSlot++;
+      }
+      var platoon = Math.floor(crewSlot / 10) + 1;
+      var role = (crewSlot % 10) < 5 ? 'STARTER' : 'RESERVE';
+      membersSheet.appendRow([eventKey, activeSeason, crewId, safeText(nickname), platoon, role, nowIso()]);
+    }
 
     if (data.sessionToken && data.linkAccount !== false) {
       var authUser = resolveSession(vault, data.sessionToken);

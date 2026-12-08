@@ -696,6 +696,17 @@
         if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (mobileOpen || mobileClose) return;
       }
+      const leagueTrigger = ev.target.closest('.nav-league-trigger');
+      if (leagueTrigger) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const wrap = leagueTrigger.closest('.nav-league-dropdown');
+        const open = !wrap.classList.contains('open');
+        document.querySelectorAll('.nav-league-dropdown.open').forEach(item => item.classList.remove('open'));
+        wrap.classList.toggle('open', open);
+        leagueTrigger.setAttribute('aria-expanded', String(open));
+        return;
+      }
       const trigger = ev.target.closest('#navGoatCupBtn');
       if (trigger) {
         ev.preventDefault();
@@ -714,6 +725,13 @@
           if (btn) btn.setAttribute('aria-expanded', 'false');
         });
       }
+      if (!ev.target.closest('.nav-league-dropdown')) {
+        document.querySelectorAll('.nav-league-dropdown.open').forEach(el => {
+          el.classList.remove('open');
+          const btn = el.querySelector('.nav-league-trigger');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
     });
     document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') {
@@ -723,6 +741,11 @@
         document.querySelectorAll('.nav-cup-dropdown.open').forEach(el => {
           el.classList.remove('open');
           const btn = el.querySelector('#navGoatCupBtn');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+        document.querySelectorAll('.nav-league-dropdown.open').forEach(el => {
+          el.classList.remove('open');
+          const btn = el.querySelector('.nav-league-trigger');
           if (btn) btn.setAttribute('aria-expanded', 'false');
         });
       }
@@ -746,7 +769,6 @@
       href: linkBase + 'goat_cup/'
     });
     const itemsAfterCup = [
-      { key: 'league2027', label: 'KHANDESTINE LEAGUE', href: linkBase + 'register/race/khandestine/' },
       { key: 'dvds', label: 'DVD', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAG', href: linkBase + 'magazines/' },
       { key: 'bvtv', label: 'LIVE', href: linkBase + 'bvtv/', live: true },
@@ -764,6 +786,13 @@
           <button type="button" id="navMobileClose" class="nav-mobile-close" aria-label="Close menu"><span class="nav-close-icon" aria-hidden="true">×</span></button>
           ${renderItemHtml({ key: 'home', label: 'PORTAL', href: homeHref })}
           ${goatCupLinkHtml}
+          <div class="nav-league-dropdown ${effectiveKey === 'league2027' || effectiveKey === 'standings' ? 'active' : ''}">
+            <button type="button" class="nav-pill nav-league-trigger" aria-haspopup="true" aria-expanded="false">2027 LEAGUE</button>
+            <div class="nav-league-menu" role="menu">
+              <a role="menuitem" href="${linkBase}register/race/khandestine/">KHANDESTINE</a>
+              <a role="menuitem" href="${linkBase}standings/?division=peak">PEAK SQUAD</a>
+            </div>
+          </div>
           ${itemsAfterCup.map(renderItemHtml).join('')}
         </div>
         <div id="navAuthSlot" class="nav-auth-slot"></div>
@@ -1066,10 +1095,12 @@
         </a>
       `;
     };
-    const goatEntries = eventEntries.filter(([eventKey]) => eventKey !== 'league2027');
+    const goatEntries = eventEntries.filter(([eventKey]) => eventKey === 'bayview' || eventKey === 'mw' || eventKey === 'rockport');
     const leagueEntries = eventEntries.filter(([eventKey]) => eventKey === 'league2027');
     const sealLogo = (goatEntries.find(([eventKey]) => eventKey === 'bayview') || goatEntries[0])?.[1]?.logo;
-    const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}${leagueEntries.map(renderPortalCard).join('')}`;
+    const peakArt = leagueEntries[0]?.[1]?.headerArt || 'assets/header_league2027.jpg';
+    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}standings/?division=peak"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">PEAK SQUAD</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD</h2><p class="portal-card-prize">KHANDESTINE CREW POINTS</p><span class="portal-card-btn">PEAK SQUAD WINNERS &gt;&gt;&gt;</span></div></a>`;
+    const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}${leagueEntries.map(renderPortalCard).join('')}${peakCard}`;
 
     appEl.innerHTML = `
       <div class="page-shell">
@@ -1091,7 +1122,11 @@
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
         <div class="upcoming-events-heading"><span>UPCOMING EVENTS</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>CLANDESTINE STREET SERIES</span></div>
-        <section class="portal-grid">${cards}</section>
+        <section class="portal-carousel" aria-label="Upcoming events">
+          <button type="button" class="portal-carousel-arrow portal-carousel-prev" aria-label="Previous events">‹</button>
+          <section class="portal-grid">${cards}</section>
+          <button type="button" class="portal-carousel-arrow portal-carousel-next" aria-label="Next events">›</button>
+        </section>
         <section class="portal-hub-strip" aria-label="Series Sections">
           <a class="hub-tile" href="${root}dvds/">
             <span class="hub-tile-icon" aria-hidden="true">
@@ -1125,6 +1160,9 @@
         ${renderFooter(root)}
       </div>
     `;
+    const portalGrid = appEl.querySelector('.portal-grid');
+    appEl.querySelector('.portal-carousel-prev')?.addEventListener('click', () => portalGrid?.scrollBy({ left: -portalGrid.clientWidth, behavior: 'smooth' }));
+    appEl.querySelector('.portal-carousel-next')?.addEventListener('click', () => portalGrid?.scrollBy({ left: portalGrid.clientWidth, behavior: 'smooth' }));
     schedulePortalCardJustify();
     renderHeaderAuthSlot();
   }
@@ -1885,11 +1923,19 @@ function renderMediaComingSoonPage(appEl, opts) {
     const goatRoute = eventKey === 'bayview' ? 'register/goat/bayview/' : (eventKey === 'mw' || eventKey === 'rockport' ? 'register/goat/rockport/' : '');
     const competitionHref = linkBase + (goatRoute || ev.route || ('register/race/' + eventKey + '/'));
     const initialSeason = getClientCurrentSeason(ev);
-    const rosterLocationTag = eventKey === 'bayview' ? 'BAYVIEW' : ((ev.trackSpecs || []).find(item => item.title === 'LOCATION')?.sub || '');
+    const rosterLocationTag = eventKey === 'bayview' ? 'BAYVIEW' : (eventKey === 'mw' || eventKey === 'rockport' ? 'ROCKPORT' : '');
     const rosterDateTag = (ev.trackSpecs || []).find(item => item.title === 'DATE')?.sub || '';
     const isGoatCupEvent = eventKey === 'bayview' || eventKey === 'mw' || eventKey === 'rockport';
     const eventHeroArt = isGoatCupEvent ? 'assets/goat_cup_test_bg.png' : ev.headerArt;
     const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
+    const isCrewLeague = eventKey === 'league2027' || eventKey === 'khandestine';
+    const leagueDivision = new URLSearchParams(window.location.search).get('division') === 'peak' ? 'peak' : 'khandestine';
+    const activeRulesConfig = leagueDivision === 'peak' ? Object.assign({}, ev, { fullRulesHtml: `
+      <div class="rules-doc">
+        <div class="rules-doc-hero"><h3>PEAK SQUAD</h3><p class="rules-doc-sub">KHANDESTINE LEAGUE • SQUAD POINTS</p></div>
+        <section class="rules-doc-sec"><h4>CREW PLATOONS</h4><p>Each platoon contains ten registered crew members: five starters and five reserves. When a crew registers more than ten members, an additional platoon is formed, following the same 5 starter / 5 reserve structure.</p></section>
+        <section class="rules-doc-sec"><h4>STAGE SCORING</h4><p>Peak Squad runs within the Khandestine stages and uses the same circuits and lap counts. For each stage, the crew’s three highest-scoring driver results are added to its Peak Squad total.</p><p>Driver points follow the Khandestine Formula 1 scale: 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 for positions one through ten. Crew standings accumulate those three results across the season.</p></section>
+      </div>` }) : ev;
     const eventHeroImpact = isLeagueEvent ? 'Only one Khan, above all, annual season.' : 'A new GOAT rises every month.';
     const eventTitleHeading = isLeagueEvent
       ? '<span>KHANDESTINE LEAGUE</span>'
@@ -1912,7 +1958,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               <img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)}">
             </div>
             <div class="hero-copy">
-              <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(ev.seasonBadge)} • SEASON ${initialSeason}</span></div>
+              <div class="hero-badge"><span class="dot"></span><span id="regHeroBadgeText">${escapeHtml(isGoatCupEvent ? `WOTAN_RACE ${rosterLocationTag || 'BAYVIEW'} • SEASON ${initialSeason}` : ev.seasonBadge + ' • SEASON ' + initialSeason)}</span></div>
               <p class="hero-sub event-registration-impact">${escapeHtml(eventHeroImpact)}</p>
             </div>
           </div>
@@ -1947,7 +1993,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           <section id="regWizardCard" class="hud-card reg-wizard-card mobile-collapsible-card" aria-label="Registration Form">
             <div class="hud-card-header reg-card-header mobile-collapsible-header">
               <span><span class="hud-header-accent">02 //</span> REGISTRATION</span>
-              <span id="regStepBadge" class="reg-step-badge">STEP 1 / 2</span>
+              <span id="regStepBadge" class="reg-step-badge">STEP 1 / ${isCrewLeague ? '3' : '2'}</span>
               <button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Registration"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div class="hud-card-body reg-card-body">
@@ -2028,11 +2074,34 @@ function renderMediaComingSoonPage(appEl, opts) {
                     <div id="regSlide1Banner" class="reg-inline-status" role="status" aria-live="polite"></div>
 
                     <div class="reg-form-actions card-action-row">
-                      <button id="submitBtn" class="submit-btn reg-submit-inside" type="submit">REGISTER &gt;&gt;&gt;</button>
+                      <button id="submitBtn" class="submit-btn reg-submit-inside" type="submit">${isCrewLeague ? 'CONTINUE' : 'REGISTER'} &gt;&gt;&gt;</button>
                     </div>
                   </form>
                 </div>
-                <div id="regSlide2" class="reg-slide reg-slide-2" aria-live="polite"></div>
+                <div id="regSlide2" class="reg-slide reg-slide-2 ${isCrewLeague ? 'crew-step-slide' : ''}" aria-live="polite">${isCrewLeague ? `
+                  <div class="crew-registration-step">
+                    <h3>CREW</h3>
+                    <p>Does the player belong to a crew?</p>
+                    <div class="crew-mode-options" role="group" aria-label="Crew registration choice">
+                      <button type="button" class="crew-mode-btn active" data-crew-mode="existing">YES — SELECT CREW</button>
+                      <button type="button" class="crew-mode-btn" data-crew-mode="create">NO — CREATE CREW</button>
+                    </div>
+                    <div class="crew-existing-fields">
+                      <label for="crewSelect">AVAILABLE CREWS</label>
+                      <select id="crewSelect" class="pill-input"><option value="">Loading crews...</option></select>
+                    </div>
+                    <div class="crew-create-fields" hidden>
+                      <label for="crewNameInput">NEW CREW</label>
+                      <input id="crewNameInput" class="pill-input" type="text" maxlength="32" placeholder="Crew name">
+                    </div>
+                    <div class="crew-roster-note">PEAK SQUAD: 5 STARTERS + 5 RESERVES PER PLATOON</div>
+                    <div id="crewStepStatus" class="reg-inline-status" role="status" aria-live="polite"></div>
+                    <div class="crew-step-actions">
+                      <button type="button" class="nav-pill" data-crew-back>BACK</button>
+                      <button type="button" class="submit-btn" data-crew-continue>CONTINUE &gt;&gt;&gt;</button>
+                    </div>
+                  </div>` : ''}</div>
+                ${isCrewLeague ? '<div id="regSlide3" class="reg-slide reg-slide-3" aria-live="polite"></div>' : ''}
               </div>
             </div>
           </section>
@@ -2150,10 +2219,10 @@ function renderMediaComingSoonPage(appEl, opts) {
 
     const rulesModalBtn = document.getElementById('openRulesModalBtn');
     if (rulesModalBtn) {
-      rulesModalBtn.addEventListener('click', () => openRulesModal(ev, competitionHref));
+      rulesModalBtn.addEventListener('click', () => openRulesModal(activeRulesConfig, competitionHref));
     }
     if (new URLSearchParams(window.location.search).get('rules') === '1') {
-      openRulesModal(ev, competitionHref);
+      openRulesModal(activeRulesConfig, competitionHref);
     }
 
     function prefillNicknameFromSession() {
@@ -2311,7 +2380,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       }
       if (payload && Number(payload.currentSeason) >= 1) activeSeasonState = Number(payload.currentSeason);
       if (payload && Number(payload.selectedSeason) >= 1) selectedSeasonState = Number(payload.selectedSeason);
-      if (heroBadgeText) heroBadgeText.textContent = ev.seasonBadge + ' • SEASON ' + activeSeasonState;
+      if (heroBadgeText) heroBadgeText.textContent = isGoatCupEvent ? `WOTAN_RACE ${rosterLocationTag} • SEASON ${activeSeasonState}` : ev.seasonBadge + ' • SEASON ' + activeSeasonState;
       if (heroSeasonSub) heroSeasonSub.textContent = eventKey === 'league2027' ? '' : 'Registration & Historic - Season ' + selectedSeasonState;
       if (rosterSeasonHeading) rosterSeasonHeading.textContent = 'REGISTERED DRIVERS';
       if (rosterSeasonTag) rosterSeasonTag.textContent = 'SEASON: ' + selectedSeasonState;
@@ -2423,6 +2492,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const regStepBadge = document.getElementById('regStepBadge');
     const regSlide1 = document.getElementById('regSlide1');
     const regSlide2 = document.getElementById('regSlide2');
+    const regSlide3 = document.getElementById('regSlide3');
     const regSlide1Banner = document.getElementById('regSlide1Banner');
     let pendingEntry = null;
 
@@ -2434,13 +2504,12 @@ function renderMediaComingSoonPage(appEl, opts) {
 
     function showRegStep(stepNum, dir) {
       if (!regWizardCard || !regSlide1 || !regSlide2) return;
-      const isStep2 = stepNum === 2;
-      regWizardCard.classList.toggle('is-step-2', isStep2);
-      regSlide1.classList.remove('active', 'anim-next', 'anim-prev');
-      regSlide2.classList.remove('active', 'anim-next', 'anim-prev');
-      const target = isStep2 ? regSlide2 : regSlide1;
+      [regSlide1, regSlide2, regSlide3].filter(Boolean).forEach(slide => slide.classList.remove('active', 'anim-next', 'anim-prev'));
+      regWizardCard.classList.toggle('is-step-2', stepNum >= 2);
+      const target = isCrewLeague ? (stepNum === 1 ? regSlide1 : stepNum === 2 ? regSlide2 : regSlide3) : (stepNum === 1 ? regSlide1 : regSlide2);
+      if (!target) return;
       target.classList.add('active', dir === 'prev' ? 'anim-prev' : 'anim-next');
-      if (regStepBadge) regStepBadge.textContent = isStep2 ? 'STEP 2 / 2' : 'STEP 1 / 2';
+      if (regStepBadge) regStepBadge.textContent = 'STEP ' + stepNum + ' / ' + (isCrewLeague ? '3' : '2');
     }
 
     async function finalizeEntrySubmission(entryObj, opts) {
@@ -2467,6 +2536,7 @@ function renderMediaComingSoonPage(appEl, opts) {
             primaryCarTint: entryObj.primaryCarTint,
             backupCarTint: entryObj.backupCarTint,
             bestUtc: entryObj.bestUtc,
+            crewId: entryObj.crewId || '',
             sessionToken: tokenToSend,
             linkAccount: useAccount
           })
@@ -2542,6 +2612,13 @@ function renderMediaComingSoonPage(appEl, opts) {
         bestUtc: state.bestUtc
       };
 
+      if (isCrewLeague) {
+        pendingEntry = entryObj;
+        setSlide1Banner('', '');
+        showRegStep(2, 'next');
+        return;
+      }
+
       const isSignedPilot = Boolean(vaultState.user && vaultState.sessionToken && !vaultState.user.needsNickname);
       if (isSignedPilot) {
         submitBtn.disabled = true;
@@ -2603,6 +2680,90 @@ function renderMediaComingSoonPage(appEl, opts) {
         submitBtn.textContent = 'REGISTER >>>';
       }
     });
+
+    if (isCrewLeague) {
+      const crewSelect = document.getElementById('crewSelect');
+      const crewNameInput = document.getElementById('crewNameInput');
+      const crewStatus = document.getElementById('crewStepStatus');
+      const setCrewStatus = (type, message) => {
+        if (!crewStatus) return;
+        crewStatus.className = 'reg-inline-status' + (message ? ' show ' + type : '');
+        crewStatus.textContent = message || '';
+      };
+      let crewMode = 'existing';
+      let crewsCache = [];
+      const loadCrews = async () => {
+        const apiUrl = getApiUrl();
+        if (!apiUrl || !crewSelect) return;
+        try {
+          const response = await fetch(apiUrl + '?action=crews&event=league2027');
+          const payload = await response.json();
+          crewsCache = payload && Array.isArray(payload.crews) ? payload.crews : [];
+          crewSelect.innerHTML = '<option value="">Select a crew...</option>' + crewsCache.map(crew => `<option value="${escapeHtml(crew.crewId)}">${escapeHtml(crew.name)}</option>`).join('');
+        } catch (err) {
+          crewSelect.innerHTML = '<option value="">Crew list unavailable</option>';
+        }
+      };
+      loadCrews();
+      document.querySelectorAll('[data-crew-mode]').forEach(button => button.addEventListener('click', () => {
+        crewMode = button.dataset.crewMode;
+        document.querySelectorAll('[data-crew-mode]').forEach(item => item.classList.toggle('active', item === button));
+        document.querySelector('.crew-existing-fields').hidden = crewMode !== 'existing';
+        document.querySelector('.crew-create-fields').hidden = crewMode !== 'create';
+        setCrewStatus('', '');
+      }));
+      document.querySelector('[data-crew-back]')?.addEventListener('click', () => showRegStep(1, 'prev'));
+      document.querySelector('[data-crew-continue]')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+        if (!pendingEntry) { showRegStep(1, 'prev'); return; }
+        button.disabled = true;
+        try {
+          let crew;
+          if (crewMode === 'existing') {
+            crew = crewsCache.find(item => item.crewId === crewSelect.value);
+            if (!crew) { setCrewStatus('error', 'Select an available crew.'); return; }
+          } else {
+            const name = String(crewNameInput.value || '').trim();
+            if (name.length < 2) { setCrewStatus('error', 'Enter a crew name with at least 2 characters.'); return; }
+            const response = await fetch(getApiUrl(), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'createCrew', event:'league2027', name }) });
+            const payload = await response.json();
+            if (!payload || !payload.ok || !payload.crew) { setCrewStatus('error', payload && payload.error || 'Could not create this crew.'); return; }
+            crew = payload.crew;
+            crewsCache = payload.crews || crewsCache.concat(crew);
+            crewSelect.innerHTML = '<option value="">Select a crew...</option>' + crewsCache.map(item => `<option value="${escapeHtml(item.crewId)}">${escapeHtml(item.name)}</option>`).join('');
+            crewSelect.value = crew.crewId;
+          }
+          pendingEntry.crewId = crew.crewId;
+          pendingEntry.crewName = crew.name;
+          const signed = Boolean(vaultState.user && vaultState.sessionToken && !vaultState.user.needsNickname);
+          if (signed) {
+            setCrewStatus('info', 'Saving registration...');
+            await finalizeEntrySubmission(pendingEntry, { linkAccount:true, sessionToken:vaultState.sessionToken, setStatus:(t,m)=>{setCrewStatus(t,m);setStatus(t,m);} });
+            return;
+          }
+          await ensureVaultModule();
+          window.WotanVaultPages.renderRegAuthSlide(regSlide3, {
+            pendingEntry,
+            onBack: () => showRegStep(2, 'prev'),
+            onFinalize: async ({ linkAccount, sessionToken, setStatus: authStatus }) => pendingEntry ? finalizeEntrySubmission(pendingEntry, { linkAccount, sessionToken, setStatus: authStatus }) : false,
+            onOAuth: (provider, authStatus) => {
+              const afterOAuth = async () => {
+                if (!pendingEntry) return;
+                authStatus('info', 'Account connected! Saving your registration...');
+                await finalizeEntrySubmission(pendingEntry, { linkAccount:true, sessionToken:vaultState.sessionToken, setStatus:authStatus });
+              };
+              openAuthModal(afterOAuth, 'Sign in to finish your registration.');
+              if (provider === 'google') startGoogleSignInFlow(); else startGitHubSignInFlow();
+            }
+          }, getVaultPageCtx());
+          showRegStep(3, 'next');
+        } catch (err) {
+          setCrewStatus('error', 'Could not continue registration. Try again.');
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
 
     const urlSeasonParam = Number(new URLSearchParams(window.location.search).get('season') || 0);
     loadLiveRoster(urlSeasonParam >= 1 ? urlSeasonParam : 0);

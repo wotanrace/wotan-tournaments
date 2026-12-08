@@ -2,7 +2,7 @@
   function makeVaultPages(ctx) {
     const {
       cfg, vaultState, OWNER_ADMIN_EMAIL,
-      getRootPrefix, escapeHtml, renderNav, renderFooter, renderHeaderAuthSlot,
+      getRootPrefix, getApiUrl, escapeHtml, renderNav, renderFooter, renderHeaderAuthSlot,
       onAuthChange, clearSession, openAuthModal, openNicknameModal,
       startGoogleSignInFlow, startGitHubSignInFlow, apiPostAction,
       fetchLeagueData, fetchInfamousBook, fetchDvdsConfig, fetchEventRosterList, extractYouTubeId,
@@ -80,9 +80,10 @@
               ? 'parallax'
               : (window.location.hash.indexOf('#magazines') === 0
                 ? 'magazines'
-                : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : 'rounds'))))),
+                : (window.location.hash.indexOf('#dvds') === 0 ? 'dvds' : (window.location.hash.indexOf('#crews') === 0 ? 'crews' : 'rounds')))))),
         league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
         books: { entries: [], legacyBackend: false },
+        crews: [],
         dvds: (cfg.DVDS || []).slice(0, 3),
         roster: [],
         registrations: { event: 'bayview', season: 1, availableSeasons: [1], entries: [] },
@@ -90,7 +91,7 @@
         suggestions: [],
         selectedRoundId: '',
         scoreRows: [],
-        selectedBookKey: window.location.hash === '#books-rockport' ? 'rockport' : 'bayview',
+        selectedBookKey: window.location.hash === '#books-rockport' ? 'rockport' : (window.location.hash === '#books-peak-squad' ? 'peak-squad' : 'bayview'),
         loaded: false,
         loading: false
       };
@@ -128,16 +129,18 @@
       async function refreshAdminData() {
         if (adminState.loading) return;
         adminState.loading = true;
-        const [lData, bData, rData, dData, registrationData, suggestionData] = await Promise.all([
+        const [lData, bData, rData, crewData, dData, registrationData, suggestionData] = await Promise.all([
           fetchLeagueData(),
           fetchInfamousBook('all'),
           fetchEventRosterList('league2027'),
+          fetch(getApiUrl() + '?action=crews&event=league2027').then(res => res.json()).catch(() => ({ crews:[] })),
           typeof fetchDvdsConfig === 'function' ? fetchDvdsConfig() : Promise.resolve({ ok: true, dvds: (cfg.DVDS || []).slice(0, 3) }),
           fetchEventRosterList('bayview'),
           apiPostAction({ action: 'listSuggestions', sessionToken: vaultState.sessionToken }).catch(() => ({ ok: false, suggestions: [] }))
         ]);
         adminState.league = lData;
         adminState.books = bData;
+        adminState.crews = crewData && Array.isArray(crewData.crews) ? crewData.crews : [];
         if (dData && Array.isArray(dData.dvds) && dData.dvds.length) adminState.dvds = dData.dvds;
         adminState.roster = (rData && Array.isArray(rData.entries)) ? rData.entries : [];
         if (registrationData && registrationData.ok) {
@@ -237,6 +240,7 @@
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'rounds' ? 'active' : ''}" data-adm-tab="rounds">01 // RODADAS &amp; KHAN</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'scores' ? 'active' : ''}" data-adm-tab="scores">02 // LANÇAR PONTUAÇÕES</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'books' ? 'active' : ''}" data-adm-tab="books">03 // PAST WINNERS CMS</button>
+            <button type="button" class="admin-tab-btn ${adminState.activeTab === 'crews' ? 'active' : ''}" data-adm-tab="crews">04 // CREW LOGOS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'parallax' ? 'active' : ''}" data-adm-tab="parallax">04 // PARALLAX RIG (WEB / MOBILE)</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'magazines' ? 'active' : ''}" data-adm-tab="magazines">05 // MAGAZINES STUDIO CMS</button>
             <button type="button" class="admin-tab-btn ${adminState.activeTab === 'dvds' ? 'active' : ''}" data-adm-tab="dvds">06 // DVDS YOUTUBE</button>
@@ -250,6 +254,7 @@
           ${adminState.activeTab === 'rounds' ? renderAdminRoundsTab(rounds, khanPresets) : ''}
           ${adminState.activeTab === 'scores' ? renderAdminScoresTab(rounds, selectedRound, pointSystems) : ''}
           ${adminState.activeTab === 'books' ? renderAdminBooksTab() : ''}
+          ${adminState.activeTab === 'crews' ? renderAdminCrewsTab() : ''}
           ${adminState.activeTab === 'parallax' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminParallaxStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'magazines' ? '<section class="hud-card"><div class="hud-card-body"><div id="adminMagazinesStudioRoot"></div></div></section>' : ''}
           ${adminState.activeTab === 'dvds' ? renderAdminDvdsTab() : ''}
@@ -301,6 +306,10 @@
                 </div>`}
             </div>
           </section>`;
+      }
+
+      function renderAdminCrewsTab() {
+        return `<section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">CREWS //</span> ADMIN LOGO ASSIGNMENT</div><div class="hud-card-body"><div class="roster-table-wrap"><table class="roster-table"><thead><tr><th>CREW</th><th>MEMBERS</th><th>LOGO URL</th><th></th></tr></thead><tbody>${adminState.crews.length ? adminState.crews.map((crew,idx) => `<tr><td><span class="crew-logo-placeholder">${crew.logoUrl ? `<img src="${escapeHtml(crew.logoUrl)}" alt="">` : ''}</span> ${escapeHtml(crew.name)}</td><td>${Number(crew.memberCount || 0)}</td><td><input class="pill-input" type="url" data-crew-logo-url="${idx}" value="${escapeHtml(crew.logoUrl || '')}" placeholder="https://..."></td><td><button type="button" class="admin-btn-sm" data-save-crew-logo="${idx}">SAVE</button></td></tr>`).join('') : '<tr><td colspan="4" class="roster-empty">No crews registered yet.</td></tr>'}</tbody></table></div></div></section>`;
       }
 
       function renderAdminSuggestionsTab() {
@@ -519,8 +528,7 @@
                       <th>PILOTO</th>
                       <th>CLÃ / TAG</th>
                       <th>CARRO</th>
-                      <th style="width:82px;">PONTOS</th>
-                      <th style="width:82px;">BÔNUS</th>
+                      <th style="width:82px;">PONTOS F1</th>
                       <th style="width:74px;">TOTAL</th>
                       <th style="width:112px;">STATUS</th>
                       <th>NOTAS</th>
@@ -528,15 +536,14 @@
                     </tr>
                   </thead>
                   <tbody id="admScoreTableBody">
-                    ${!gridRows.length ? '<tr><td colspan="10" class="roster-empty">Grid vazio. Clique em "+ ADICIONAR PILOTO" ou importe os pilotos inscritos acima.</td></tr>' : gridRows.map((row, idx) => `
+                    ${!gridRows.length ? '<tr><td colspan="9" class="roster-empty">Grid vazio. Clique em "+ ADICIONAR PILOTO" ou importe os pilotos inscritos acima.</td></tr>' : gridRows.map((row, idx) => `
                       <tr data-row-idx="${idx}">
                         <td><input class="admin-mini-input" data-field="position" type="number" min="1" max="999" value="${Number(row.position || (idx + 1))}"></td>
                         <td><input class="admin-mini-input" data-field="driverNick" type="text" maxlength="60" value="${escapeHtml(row.driverNick)}"></td>
                         <td><input class="admin-mini-input" data-field="teamOrClan" type="text" maxlength="60" value="${escapeHtml(row.teamOrClan)}"></td>
                         <td><input class="admin-mini-input" data-field="primaryCar" list="adminCarsList" type="text" maxlength="60" value="${escapeHtml(row.primaryCar)}"></td>
-                        <td><input class="admin-mini-input" data-field="points" type="number" step="0.5" value="${Number(row.points || 0)}"></td>
-                        <td><input class="admin-mini-input" data-field="bonusPoints" type="number" step="0.5" value="${Number(row.bonusPoints || 0)}"></td>
-                        <td><strong class="adm-row-total" style="color:#39ff14;">${Number(row.points || 0) + Number(row.bonusPoints || 0)}</strong></td>
+                        <td><input class="admin-mini-input" data-field="points" type="number" value="${Number(row.points || 0)}" readonly></td>
+                        <td><strong class="adm-row-total" style="color:#39ff14;">${Number(row.points || 0)}</strong></td>
                         <td>
                           <select class="admin-mini-input" data-field="status">
                             <option value="FINISHED" ${row.status === 'FINISHED' ? 'selected' : ''}>FINISHED</option>
@@ -545,7 +552,7 @@
                             <option value="DNS" ${row.status === 'DNS' ? 'selected' : ''}>DNS</option>
                           </select>
                         </td>
-                        <td><input class="admin-mini-input" data-field="notes" type="text" maxlength="200" value="${escapeHtml(row.notes)}" placeholder="Fastest lap..."></td>
+                        <td><input class="admin-mini-input" data-field="notes" type="text" maxlength="200" value="${escapeHtml(row.notes)}"></td>
                         <td><button type="button" class="admin-btn-sm danger" data-remove-row="${idx}">✕</button></td>
                       </tr>
                     `).join('')}
@@ -602,6 +609,7 @@
                         <option value="bayview" ${bookKey === 'bayview' ? 'selected' : ''}>GOAT CUP - BAYVIEW // PAST WINNERS</option>
                         <option value="rockport" ${bookKey === 'rockport' ? 'selected' : ''}>GOAT CUP - ROCKPORT // PAST WINNERS</option>
                         <option value="khandestine" ${bookKey === 'khandestine' ? 'selected' : ''}>KHANDESTINE LEAGUE // PAST WINNERS</option>
+                        <option value="peak-squad" ${bookKey === 'peak-squad' ? 'selected' : ''}>PEAK SQUAD // WINNERS</option>
                       </select>
                     </div>
                     <div>
@@ -754,6 +762,24 @@
               btn.textContent = 'APAGAR';
               setAdminStatus('error', 'Falha de rede ao apagar inscrição.');
             }
+          }));
+        }
+
+        if (adminState.activeTab === 'crews') {
+          wsRoot.querySelectorAll('[data-save-crew-logo]').forEach(btn => btn.addEventListener('click', async () => {
+            const crew = adminState.crews[Number(btn.dataset.saveCrewLogo)];
+            const input = wsRoot.querySelector(`[data-crew-logo-url="${btn.dataset.saveCrewLogo}"]`);
+            if (!crew || !input) return;
+            btn.disabled = true;
+            try {
+              const result = await apiPostAction({ action:'saveCrewLogo', sessionToken:vaultState.sessionToken, crewId:crew.crewId, logoUrl:input.value.trim() });
+              if (!result || !result.ok) { setAdminStatus('error', result && result.error || 'Could not save crew logo.'); return; }
+              crew.logoUrl = result.logoUrl;
+              renderAdminView();
+              setAdminStatus('success', 'Crew logo saved.');
+            } catch (err) {
+              setAdminStatus('error', 'Network error saving crew logo.');
+            } finally { btn.disabled = false; }
           }));
         }
 
@@ -916,11 +942,16 @@
               if (!field || !adminState.scoreRows[idx]) return;
               const val = e.target.value;
               adminState.scoreRows[idx][field] = (field === 'position' || field === 'points' || field === 'bonusPoints') ? Number(val || 0) : val;
-              if (field === 'points' || field === 'bonusPoints') {
+              if (field === 'position') {
+                const f1Table = [25,18,15,12,10,8,6,4,2,1];
+                adminState.scoreRows[idx].points = Number(val) >= 1 && Number(val) <= 10 ? f1Table[Number(val)-1] : 0;
+                adminState.scoreRows[idx].bonusPoints = 0;
+                const pointsInput = tr.querySelector('[data-field="points"]');
+                if (pointsInput) pointsInput.value = String(adminState.scoreRows[idx].points);
+              }
+              if (field === 'points' || field === 'bonusPoints' || field === 'position') {
                 const totalCell = tr.querySelector('.adm-row-total');
-                if (totalCell) {
-                  totalCell.textContent = String(Number(adminState.scoreRows[idx].points || 0) + Number(adminState.scoreRows[idx].bonusPoints || 0));
-                }
+                if (totalCell) totalCell.textContent = String(Number(adminState.scoreRows[idx].points || 0));
               }
             });
             tbody.addEventListener('change', e => {

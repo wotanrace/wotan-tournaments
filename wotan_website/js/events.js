@@ -212,9 +212,7 @@ window.WOTAN_CONFIG = {
       'Silverton Outer Belt Khan'
     ],
     POINTS_SYSTEMS: [
-      { id: 'wotan-top10', label: 'WOTAN TOP 10 (25-18-15-12-10-8-6-4-2-1)', table: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] },
-      { id: 'outlaw-8', label: 'OUTLAW TOP 8 (15-12-10-8-6-4-2-1)', table: [15, 12, 10, 8, 6, 4, 2, 1] },
-      { id: 'khan-crown', label: 'KHAN SHOWDOWN (30-20-15-12-9-7-5-3-2-1)', table: [30, 20, 15, 12, 9, 7, 5, 3, 2, 1] }
+      { id: 'f1-top10', label: 'F1 TOP 10 (25-18-15-12-10-8-6-4-2-1)', table: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] }
     ]
   },
 
@@ -489,58 +487,13 @@ window.WOTAN_CONFIG = {
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       fullRulesHtml: `
         <div class="rules-doc">
-          <div class="rules-doc-hero">
-            <h3>GOAT CUP — BAYVIEW</h3>
-            <p class="rules-doc-sub">OFFICIAL REGULATIONS • 2027 • NEED FOR SPEED UNDERGROUND 2</p>
-          </div>
+          <div class="rules-doc-hero"><h3>KHANDESTINE LEAGUE</h3><p class="rules-doc-sub">2027 SEASON • POINTS REGULATIONS</p></div>
           <section class="rules-doc-sec">
-            <h4>1. COMPETITION OVERVIEW</h4>
-            <p>The GOAT CUP — BAYVIEW is a monthly underground racing competition held in the city of Bayview.</p>
-            <p>Each edition is an independent seasonal event, with its own winner, prize package, and official recognition.</p>
-            <ul class="rules-doc-list">
-              <li><strong>Frequency:</strong> Once per month.</li>
-              <li><strong>Location:</strong> Bayview.</li>
-            </ul>
-          </section>
-          <section class="rules-doc-sec">
-            <h4>2. WINNER'S PRIZE PACKAGE</h4>
-            <p>The winner of each edition will receive:</p>
-            <ul class="rules-doc-list">
-              <li><strong>500,000 Coins</strong></li>
-              <li><strong>1 DVD</strong> (approximately 30 seconds)</li>
-              <li><strong>1 Magazine Edition</strong></li>
-              <li><strong>GOAT Crew Tag</strong></li>
-            </ul>
-            <p>The DVD will serve as an audiovisual record of the victory, while the magazine edition will commemorate the winner and their achievement.</p>
-            <p>The GOAT Crew Tag represents official recognition of excellence in the Bayview underground racing scene.</p>
-            <p>Each GOAT CUP event is independent of the KHANDESTINE LEAGUE. Winning a GOAT CUP does not directly affect the annual league standings or final results.</p>
-          </section>
-          <section class="rules-doc-sec">
-            <h4>3. COMPETITIVE INTEGRITY</h4>
-            <p>The use of cheats, hacks, external tools providing unfair advantages, or exploitation of Dyno bugs is strictly prohibited.</p>
-            <p>Any proven violation may result in immediate disqualification and forfeiture of the title and associated prizes.</p>
-            <p>The community may participate in investigations by submitting recordings, screenshots, and other evidence. The organization may appoint community members as judges to review suspected violations.</p>
-            <p>The accused participant must be given an opportunity to present their defense before a disciplinary decision is made.</p>
-          </section>
-          <section class="rules-doc-sec">
-            <h4>4. SAFETY CAR</h4>
-            <p>At least one Safety Car must be present to provide operational support, monitor races, and assist with maintaining order.</p>
-            <p>The Safety Car must not interfere with race results or provide competitive advantages.</p>
-          </section>
-          <section class="rules-doc-sec">
-            <h4>5. VEHICLE REGISTRATION</h4>
-            <p>Every participant must register two vehicles:</p>
-            <ul class="rules-doc-list">
-              <li>One primary vehicle.</li>
-              <li>One secondary vehicle.</li>
-            </ul>
-            <p>During the official lineup presentation, the competitor must be driving one of these two registered vehicles, maintaining its registered color and visual identification.</p>
-          </section>
-          <section class="rules-doc-sec">
-            <h4>6. GENERAL PROVISIONS</h4>
-            <p>Participation implies full acceptance of these regulations.</p>
-            <p>The organization reserves the right to review exceptional situations and enforce disciplinary measures when necessary.</p>
-            <p class="rules-doc-motto">GOAT is earned monthly.</p>
+            <h4>CHAMPIONSHIP POINTS</h4>
+            <p>Points are awarded by final race position at each Khandestine stage:</p>
+            <p class="rules-doc-motto">1st 25 • 2nd 18 • 3rd 15 • 4th 12 • 5th 10 • 6th 8 • 7th 6 • 8th 4 • 9th 2 • 10th 1</p>
+            <p>Positions outside the top ten receive no points. Season standings are the sum of a driver’s points across all completed stages.</p>
+            <p>For a tie, compare the number of first places, then second places, then third places, continuing through the finishing positions.</p>
           </section>
         </div>
       `,
