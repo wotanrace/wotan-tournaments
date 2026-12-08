@@ -1150,7 +1150,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/BANNER_HOME.jpg')"></div>
+          <div class="hero-bg-art" style="background-image:none;background-color:#000"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
