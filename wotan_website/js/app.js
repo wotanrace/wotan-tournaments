@@ -1647,7 +1647,7 @@
     return Math.max(1, (yr - 2026) * 12 + (mo - 11));
   }
 
-  function openRulesModal(ev) {
+  function openRulesModal(ev, competitionHref) {
     if (!ev) return;
     const existing = document.getElementById('wotanRulesModal');
     if (existing) existing.remove();
@@ -1666,6 +1666,9 @@
         </div>
         <div class="rules-modal-scroll">
           ${ev.fullRulesHtml || `<p>${escapeHtml(ev.rulesPreview || ev.trackNote || '')}</p>`}
+          <div class="card-action-row" style="margin-top:14px;padding-top:12px;">
+            <a class="submit-btn card-action-link" href="${escapeHtml(competitionHref)}">BACK TO COMPETITION &gt;&gt;&gt;</a>
+          </div>
         </div>
       </div>
     `;
@@ -1692,6 +1695,7 @@
     const root = getRootPrefix();
     const isHttp = window.location.protocol.startsWith('http');
     const linkBase = isHttp ? '/' : root;
+    const competitionHref = linkBase + (ev.route || ('register/race/' + eventKey + '/'));
     const initialSeason = getClientCurrentSeason(ev);
     const isLeagueEvent = eventKey === 'league2027' || eventKey === 'khandestine';
     const lastWinnersSlug = eventKey === 'bayview' ? 'bayview' : (eventKey === 'mw' || eventKey === 'rockport' ? 'rockport' : 'khandestine');
@@ -1741,8 +1745,9 @@
                 `).join('')}
               </div>
               ${ev.rulesPreview ? `<div class="rules-preview-box"><p class="rules-preview-text">${escapeHtml(ev.rulesPreview)}</p></div>` : ''}
-              <div class="card-action-row">
-                <button type="button" id="openRulesModalBtn" class="submit-btn reg-submit-inside">READ RULES &gt;&gt;&gt;</button>
+              <div class="card-action-row" style="gap:8px;flex-wrap:wrap;">
+                <button type="button" id="openRulesModalBtn" class="submit-btn reg-submit-inside" style="width:auto;flex:1 1 150px;">READ RULES &gt;&gt;&gt;</button>
+                <button type="button" id="copyRulesLinkBtn" class="social-btn-secondary" style="flex:1 1 150px;min-height:44px;display:flex;align-items:center;justify-content:center;">COPY RULES LINK</button>
               </div>
             </div>
           </section>
@@ -1905,7 +1910,24 @@
 
     const rulesModalBtn = document.getElementById('openRulesModalBtn');
     if (rulesModalBtn) {
-      rulesModalBtn.addEventListener('click', () => openRulesModal(ev));
+      rulesModalBtn.addEventListener('click', () => openRulesModal(ev, competitionHref));
+    }
+    const copyRulesLinkBtn = document.getElementById('copyRulesLinkBtn');
+    if (copyRulesLinkBtn) {
+      copyRulesLinkBtn.addEventListener('click', async () => {
+        const rulesUrl = new URL(competitionHref, window.location.href);
+        rulesUrl.searchParams.set('rules', '1');
+        try {
+          await navigator.clipboard.writeText(rulesUrl.href);
+          copyRulesLinkBtn.textContent = 'RULES LINK COPIED';
+          setTimeout(() => { copyRulesLinkBtn.textContent = 'COPY RULES LINK'; }, 1800);
+        } catch (err) {
+          window.prompt('Copy rules link:', rulesUrl.href);
+        }
+      });
+    }
+    if (new URLSearchParams(window.location.search).get('rules') === '1') {
+      openRulesModal(ev, competitionHref);
     }
 
     function prefillNicknameFromSession() {
