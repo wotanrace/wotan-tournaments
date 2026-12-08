@@ -1149,24 +1149,19 @@
     };
     appEl.querySelector('.portal-carousel-prev')?.addEventListener('click', () => scrollPortalCarousel(-1));
     appEl.querySelector('.portal-carousel-next')?.addEventListener('click', () => scrollPortalCarousel(1));
-    const portalCarousel = appEl.querySelector('.portal-carousel');
-    const alignPortalCarouselArrows = () => {
-      if (!portalGrid || !portalCarousel) return;
-      const gridRect = portalGrid.getBoundingClientRect();
-      const carouselRect = portalCarousel.getBoundingClientRect();
-      portalCarousel.style.setProperty('--portal-arrow-center-y', `${gridRect.top - carouselRect.top + gridRect.height / 2}px`);
-    };
-    if (portalGrid && window.ResizeObserver) {
-      portalCarousel._arrowResizeObserver = new ResizeObserver(alignPortalCarouselArrows);
-      portalCarousel._arrowResizeObserver.observe(portalGrid);
-    }
-    requestAnimationFrame(alignPortalCarouselArrows);
     if (portalGrid) {
       let dragStartX = 0;
       let dragStartScroll = 0;
       let pointerId = null;
       let didDrag = false;
       let suppressDragClick = false;
+      portalGrid.addEventListener('wheel', ev => {
+        const maxScroll = Math.max(0, portalGrid.scrollWidth - portalGrid.clientWidth);
+        if (!maxScroll) return;
+        const horizontalDelta = ev.deltaX || (ev.shiftKey ? ev.deltaY : 0);
+        if (horizontalDelta > 0 && portalGrid.scrollLeft >= maxScroll - 2) portalGrid.scrollLeft = 0;
+        else if (horizontalDelta < 0 && portalGrid.scrollLeft <= 2) portalGrid.scrollLeft = maxScroll;
+      }, { passive:true });
       portalGrid.addEventListener('pointerdown', ev => {
         if (ev.button !== 0 || ev.target.closest('.portal-card-btn')) return;
         pointerId = ev.pointerId;
@@ -1182,7 +1177,13 @@
           didDrag = true;
           portalGrid.classList.add('is-dragging');
         }
-        if (didDrag) portalGrid.scrollLeft = dragStartScroll - delta;
+        if (didDrag) {
+          const maxScroll = Math.max(0, portalGrid.scrollWidth - portalGrid.clientWidth);
+          const nextScroll = dragStartScroll - delta;
+          if (maxScroll > 0 && nextScroll > maxScroll) portalGrid.scrollLeft = nextScroll - maxScroll;
+          else if (maxScroll > 0 && nextScroll < 0) portalGrid.scrollLeft = maxScroll + nextScroll;
+          else portalGrid.scrollLeft = nextScroll;
+        }
       });
       const endDrag = ev => {
         if (pointerId !== ev.pointerId) return;
