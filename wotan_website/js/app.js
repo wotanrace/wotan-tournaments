@@ -1027,9 +1027,9 @@
     if (ev.prizeCashText) {
       const rewardText = String(ev.prizeRestText || '').trim().replace(/^\+\s*/, '');
       if (/^STREET REWARDS$/i.test(rewardText)) {
-        return `<span class="portal-prize-value"><span class="cash-glow">${escapeHtml(ev.prizeCashText)}</span><span class="portal-prize-plus"> + </span></span><span class="portal-prize-rewards">${escapeHtml(rewardText)}</span>`;
+        return `<span class="portal-prize-value"><span class="${ev.key === 'league2027' ? 'prize-cash-white' : 'cash-glow'}">${escapeHtml(ev.prizeCashText)}</span><span class="portal-prize-plus"> + </span></span><span class="portal-prize-rewards">${escapeHtml(rewardText)}</span>`;
       }
-      return `<span class="cash-glow">${escapeHtml(ev.prizeCashText)}</span>${escapeHtml(ev.prizeRestText || '')}`;
+      return `<span class="${ev.key === 'league2027' ? 'prize-cash-white' : 'cash-glow'}">${escapeHtml(ev.prizeCashText)}</span>${escapeHtml(ev.prizeRestText || '')}`;
     }
     const headline = String(ev.prizeHeadline || '');
     const rewardMatch = headline.match(/^(.*?)\s*\+\s*(STREET REWARDS)$/i);
@@ -2640,7 +2640,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               <div class="hero-badge"><span class="dot"></span><span>KHANDESTINE LEAGUE // OFFICIAL POINTS TABLE</span></div>
               <h1 class="hero-title">LEAGUE <span class="accent">STANDINGS</span></h1>
               <div class="hero-kicker">POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN</div>
-              <p class="hero-sub">Season prize: <span class="cash-glow">$50 USD CASH</span> + DVD + MAG. Track every Khan race round, participant count, and driver point total.</p>
+              <p class="hero-sub">Season prize: <span class="prize-cash-white">$50 USD CASH</span> + DVD + MAG. Track every Khan race round, participant count, and driver point total.</p>
             </div>
           </div>
         </header>

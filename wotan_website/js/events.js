@@ -805,7 +805,7 @@ window.WOTAN_CONFIG = {
       headerArt: 'assets/WOTAN_RACE_KHANDESTINE.webp',
       rewardsArt: 'assets/rewards_league2027.png',
       rewardsList: [
-        { kicker: 'WINNER OF', value: '$50 USD CASH', accent: 'cash' },
+        { kicker: 'WINNER OF', value: '$50 USD CASH', accent: 'white' },
         { kicker: 'WINNER OF', value: '10,000,000 COINS', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'DVD & MAG EDITION', accent: 'white' },
         { kicker: 'WINNER OF 1x', value: 'CREW TAG #KHAN', accent: 'white' }
