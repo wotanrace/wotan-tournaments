@@ -1157,7 +1157,6 @@
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL HUB // @wotan_race</span></div>
-              <h1 class="hero-title home-brand-title" aria-label="WOTAN_RACE">WOTAN<span class="hero-title-checker" aria-hidden="true"></span><span class="accent">RACE</span></h1>
               <p class="hero-sub home-hero-sub-justified">Hear the racing hearts. Roaring engines.</p>
             </div>
           </div>
@@ -3030,7 +3029,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208mobilefix11';
+      s.src = root + 'js/app_vault.js?v=20261208mobilefix12';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

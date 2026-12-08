@@ -5352,12 +5352,16 @@ input {
 .home-hero-card .hero-logo-wrap img { display:block; width:100%; height:100%; object-fit:contain!important; border-radius:0!important; }
 
 
-/* Desktop home banner: enlarge only the logo image within its existing slot */
-@media (min-width:641px) {
-  .home-hero-card .hero-inner { min-height:216px; padding:28px; gap:20px; }
-  .home-hero-card .hero-logo-wrap { position:relative; width:160px; height:160px; flex-basis:160px; overflow:visible!important; }
-  .home-hero-card .hero-logo-wrap img { position:absolute; top:50%; left:50%; width:200px!important; height:200px!important; max-width:none; transform:translate(-50%,-50%); object-fit:contain!important; }
-  .home-hero-card .hero-copy { flex:0 1 auto; width:fit-content; max-width:min(650px,100%); min-width:0; }
-  .home-brand-title { width:max-content; max-width:100%; min-width:0; white-space:nowrap; }
-  .hero-title-checker { flex:0 0 1.15em; width:1.15em; min-width:1.15em; }
+/* Home hero overlay: logo centered, badge above, tagline below */
+.home-hero-card .hero-inner { position:relative; display:block; min-height:216px; padding:0; overflow:hidden; }
+.home-hero-card .hero-logo-wrap { position:absolute; top:50%; left:50%; z-index:3; width:200px; height:200px; transform:translate(-50%,-50%); overflow:visible!important; }
+.home-hero-card .hero-logo-wrap img { position:absolute; inset:0; width:100%!important; height:100%!important; max-width:none; object-fit:contain!important; }
+.home-hero-card .hero-copy { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:14px 16px; text-align:center; pointer-events:none; }
+.home-hero-card .hero-badge { position:relative; z-index:5; align-self:center; margin:0 auto; pointer-events:auto; }
+.home-hero-card .hero-sub.home-hero-sub-justified { position:relative; z-index:5; width:auto; max-width:100%; margin:0 auto; text-align:center!important; text-align-last:center!important; white-space:normal; pointer-events:auto; }
+@media (max-width:640px) {
+  .home-hero-card .hero-inner { min-height:216px; padding:0; }
+  .home-hero-card .hero-logo-wrap { width:min(160px,48vw); height:min(160px,48vw); }
+  .home-hero-card .hero-copy { padding:12px 12px; }
+  .home-hero-card .hero-sub.home-hero-sub-justified { font-size:.78rem; }
 }
