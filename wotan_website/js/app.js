@@ -1130,14 +1130,14 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
             </span>
             <span class="hub-tile-title">DVD COVERS</span>
-            <span class="hub-tile-sub">COMING SOON</span>
+            <span class="hub-tile-sub">DVD ARCHIVE</span>
           </a>
           <a class="hub-tile" href="${root}magazines/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
             </span>
             <span class="hub-tile-title">MAGAZINES</span>
-            <span class="hub-tile-sub">COMING SOON</span>
+            <span class="hub-tile-sub">MAGAZINE ARCHIVE</span>
           </a>
           <a class="hub-tile" href="${root}bvtv/">
             <span class="hub-tile-icon" aria-hidden="true">
@@ -1226,8 +1226,12 @@
 
   function renderMediaShowcasePage(appEl, opts) {
     const root = getRootPrefix();
-    const cards = (opts.items || []).map(item => `
-      <article class="media-card media-card-coming" tabindex="0" role="button" data-edition-id="${escapeHtml(item.id)}" aria-label="Open ${escapeHtml(opts.kindLabel + ' ' + item.edition)}">
+    const cards = (opts.items || []).map(item => {
+      const locked = /coming soon/i.test(String(item.status || ''));
+      const cardRole = locked ? 'aria-disabled="true"' : 'tabindex="0" role="button"';
+      const cardLabel = locked ? (opts.kindLabel + ' ' + item.edition + ' — Coming soon') : ('Open ' + opts.kindLabel + ' ' + item.edition);
+      return `
+      <article class="media-card media-card-coming ${locked ? 'media-card-locked' : ''}" ${cardRole} data-edition-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(cardLabel)}">
         <div class="media-cover-wrap">
           <img src="${root}${item.cover}" alt="${escapeHtml(item.alt || (opts.kindLabel + ' ' + item.edition))}">
           <div class="media-coming-overlay" aria-hidden="true">
@@ -1244,10 +1248,10 @@
         </div>
         <div class="media-edition-footer">
           <span class="media-edition-stats" data-stats-for="${escapeHtml(item.id)}">♥ 0 • 0 COMMENTS</span>
-          <span class="media-edition-open">OPEN EDITION &gt;&gt;&gt;</span>
+          <span class="media-edition-open">${locked ? 'COMING SOON' : 'OPEN EDITION &gt;&gt;&gt;'}</span>
         </div>
       </article>
-    `).join('');
+    `; }).join('');
 
     appEl.innerHTML = `
       <div class="page-shell compact-viewport">
@@ -1261,7 +1265,7 @@
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(opts.badge)}</span></div>
               <h1 class="hero-title">${opts.titleHtml}</h1>
-              <div class="hero-kicker">BAYVIEW STREET RECORDS</div>
+              <div class="hero-kicker">${escapeHtml(opts.kicker || '')}</div>
               <p class="hero-sub">${escapeHtml(opts.subtitle)}</p>
             </div>
           </div>
@@ -1300,7 +1304,7 @@
       document.querySelectorAll('.media-card[data-edition-id]').forEach(cardEl => {
         const openFn = () => {
           const item = itemsById[cardEl.dataset.editionId];
-          if (item) openMediaEditionModal(item, opts, root, applyCardStats);
+          if (item && !/coming soon/i.test(String(item.status || ''))) openMediaEditionModal(item, opts, root, applyCardStats);
         };
         cardEl.addEventListener('click', openFn);
         cardEl.addEventListener('keydown', e => {
@@ -1354,7 +1358,7 @@
 
     try {
       const initialId = new URLSearchParams(window.location.search).get('edition');
-      if (initialId && itemsById[initialId]) {
+      if (initialId && itemsById[initialId] && !/coming soon/i.test(String(itemsById[initialId].status || ''))) {
         openMediaEditionModal(itemsById[initialId], opts, root, applyCardStats);
       }
     } catch (e) {}
@@ -1393,16 +1397,18 @@ function renderMediaComingSoonPage(appEl, opts) {
   }
 
       function renderDvdsPage(appEl) {
-    renderMediaComingSoonPage(appEl, {
+    renderMediaShowcasePage(appEl, {
       navKey: 'dvds',
+      kindLabel: 'DVD',
+      kindLabelPlural: 'DVDs',
+      items: cfg.DVDS || [],
       headerArt: 'assets/header_bayview.jpg',
       logo: 'assets/logo_bayview.jpg',
       logoAlt: 'Wotan Race DVDs',
       badge: 'CHAMPIONSHIP COLLECTION // @wotan_race',
       titleHtml: 'DVD <span class="accent">COVERS</span>',
       kicker: 'BAYVIEW STREET RECORDS',
-      subtitle: 'Official championship DVD video editions.',
-      sectionTitle: 'DVD ARCHIVE'
+      subtitle: 'Official championship DVD video editions.'
     });
   }
 
@@ -1419,16 +1425,18 @@ function renderMediaComingSoonPage(appEl, opts) {
   }
 
   function renderMagazinesPage(appEl) {
-    renderMediaComingSoonPage(appEl, {
+    renderMediaShowcasePage(appEl, {
       navKey: 'magazines',
+      kindLabel: 'MAGAZINE',
+      kindLabelPlural: 'Magazines',
+      items: cfg.MAGAZINES || [],
       headerArt: 'assets/header_mw.jpg',
       logo: 'assets/logo_mw.jpg',
       logoAlt: 'Wotan Race Magazines',
       badge: 'PRINT // STREET ZINE // WOTANRACE.ORG',
       titleHtml: 'STREET <span class="accent">MAGAZINES</span>',
       kicker: 'The Infamous Book of the Streets',
-      subtitle: 'Official street magazine editions awarded to championship winners.',
-      sectionTitle: 'MAGAZINE ARCHIVE'
+      subtitle: 'Official street magazine editions awarded to championship winners.'
     });
   }
 
@@ -1795,8 +1803,8 @@ function renderMediaComingSoonPage(appEl, opts) {
         <div class="checkered-strip" aria-hidden="true"></div>
 
         <main class="cockpit-grid">
-          <section class="hud-card" aria-label="Circuit and Rules">
-            <div class="hud-card-header"><span class="hud-header-accent">01 //</span> CIRCUIT &amp; RULES</div>
+          <section class="hud-card mobile-collapsible-card" aria-label="Circuit and Rules">
+            <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">01 //</span> CIRCUIT &amp; RULES</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Circuit and Rules"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
             <div class="hud-card-body">
               <div class="rewards-img-wrap" id="trackImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} map">
                 <img src="${root}${ev.trackArt || ev.headerArt}" alt="${escapeHtml(ev.name + ' Map')}">
@@ -1820,10 +1828,11 @@ function renderMediaComingSoonPage(appEl, opts) {
             </div>
           </section>
 
-          <section id="regWizardCard" class="hud-card reg-wizard-card" aria-label="Registration Form">
-            <div class="hud-card-header reg-card-header">
+          <section id="regWizardCard" class="hud-card reg-wizard-card mobile-collapsible-card" aria-label="Registration Form">
+            <div class="hud-card-header reg-card-header mobile-collapsible-header">
               <span><span class="hud-header-accent">02 //</span> REGISTRATION</span>
               <span id="regStepBadge" class="reg-step-badge">STEP 1 / 2</span>
+              <button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Registration"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div class="hud-card-body reg-card-body">
               <div class="reg-slider-viewport">
@@ -1912,8 +1921,8 @@ function renderMediaComingSoonPage(appEl, opts) {
             </div>
           </section>
 
-          <aside class="hud-card" aria-label="Winner Rewards">
-            <div class="hud-card-header"><span class="hud-header-accent">03 //</span> WINNER REWARDS</div>
+          <aside class="hud-card mobile-collapsible-card" aria-label="Winner Rewards">
+            <div class="hud-card-header mobile-collapsible-header"><span><span class="hud-header-accent">03 //</span> WINNER REWARDS</span><button type="button" class="mobile-collapse-toggle" aria-expanded="false" aria-label="Expand Winner Rewards"><svg class="mobile-collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
             <div class="hud-card-body">
               <div class="rewards-img-wrap" id="rewardsImgTrigger" role="button" tabindex="0" aria-label="Click to zoom ${escapeHtml(ev.name)} rewards">
                 <img src="${root}${ev.rewardsArt}" alt="${escapeHtml(ev.name)} Rewards">
@@ -2043,6 +2052,32 @@ function renderMediaComingSoonPage(appEl, opts) {
         document.querySelectorAll('.car-tint-picker.open').forEach(el => el.classList.remove('open'));
       }
     });
+
+    const eventCardQuery = window.matchMedia('(max-width: 640px)');
+    const collapsibleCards = Array.from(document.querySelectorAll('.mobile-collapsible-card'));
+    function syncEventCardCollapse() {
+      const mobile = eventCardQuery.matches;
+      collapsibleCards.forEach(card => {
+        const toggle = card.querySelector('.mobile-collapse-toggle');
+        card.classList.toggle('mobile-collapsed', mobile);
+        if (toggle) {
+          toggle.setAttribute('aria-expanded', mobile ? 'false' : 'true');
+          const label = card.getAttribute('aria-label') || 'section';
+          toggle.setAttribute('aria-label', (mobile ? 'Expand ' : 'Collapse ') + label);
+        }
+      });
+    }
+    collapsibleCards.forEach(card => {
+      const toggle = card.querySelector('.mobile-collapse-toggle');
+      if (toggle) toggle.addEventListener('click', () => {
+        if (!eventCardQuery.matches) return;
+        const expanded = card.classList.toggle('mobile-collapsed') === false;
+        toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        toggle.setAttribute('aria-label', (expanded ? 'Collapse ' : 'Expand ') + (card.getAttribute('aria-label') || 'section'));
+      });
+    });
+    syncEventCardCollapse();
+    eventCardQuery.addEventListener('change', syncEventCardCollapse);
 
     const trackTrigger = document.getElementById('trackImgTrigger');
     if (trackTrigger && ev.trackArt) {
