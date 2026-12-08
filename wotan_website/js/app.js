@@ -1524,7 +1524,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     appEl.innerHTML = `
       <div class="page-shell compact-viewport">
         ${renderNav('socials', root)}
-        <header class="hero-card socials-hero-card">
+        <header class="hero-card socials-hero-card portal-page-hero">
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
@@ -1532,16 +1532,17 @@ function renderMediaComingSoonPage(appEl, opts) {
             </div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>OFFICIAL LINKS // @wotan_race</span></div>
-              <h1 class="hero-title socials-hero-title">WOTAN RACE <span class="accent">// SOCIALS</span></h1>
-              <p class="hero-sub">Clandestine Social Links</p>
+              <p class="hero-sub portal-page-tagline">Clandestine Social Links</p>
             </div>
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
-        <section class="socials-grid">${cards}</section>
+        <div class="upcoming-events-heading"><span>WOTAN RACE</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>SOCIALS</span></div>
+        <section class="socials-grid portal-page-content">${cards}</section>
         ${renderFooter(root)}
       </div>
     `;
+    renderHeaderAuthSlot();
   }
 
   function renderSuggestionsPage(appEl) {
@@ -1550,20 +1551,19 @@ function renderMediaComingSoonPage(appEl, opts) {
     appEl.innerHTML = `
       <div class="page-shell compact-viewport">
         ${renderNav('suggestions', root)}
-        <header class="hero-card">
+        <header class="hero-card portal-page-hero">
           <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap"><img src="${root}assets/logo_league2027.jpg" alt="Wotan Race"></div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>COMMUNITY FEEDBACK // WOTAN RACE</span></div>
-              <h1 class="hero-title">RACE <span class="accent">SUGGESTIONS</span></h1>
-              <div class="hero-kicker">YOUR IDEA CAN SHAPE THE NEXT EDITION</div>
-              <p class="hero-sub">Send your suggestion to the Wotan Race team.</p>
+              <div class="portal-page-tagline portal-page-tagline-stack"><span>YOUR IDEA CAN SHAPE THE NEXT EDITION</span><span>Send your suggestion to the Wotan Race team.</span></div>
             </div>
           </div>
         </header>
         <div class="checkered-strip" aria-hidden="true"></div>
-        <section class="hud-card suggestion-card">
+        <div class="upcoming-events-heading"><span>RACE</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>SUGGESTIONS</span></div>
+        <section class="hud-card suggestion-card portal-page-content">
           <div class="hud-card-header"><span class="hud-header-accent">COMMUNITY //</span> SUGGESTION BOX</div>
           <div class="hud-card-body">
             ${signedIn ? `
@@ -3365,7 +3365,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208portalbanners1';
+      s.src = root + 'js/app_vault.js?v=20261208portalsync2';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

@@ -1934,7 +1934,7 @@
       appEl.innerHTML = `
         <div class="page-shell compact-viewport">
           ${renderNav('bvtv', root)}
-          <header class="hero-card">
+          <header class="hero-card portal-page-hero">
             <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
@@ -1942,15 +1942,13 @@
               </div>
               <div class="hero-copy">
                 <div class="hero-badge"><span class="dot"></span><span># BVTV // LIVE</span></div>
-                <div class="hero-bvtv-stack hero-bvtv-stack-justified">
-                  <h1 class="hero-title hero-bvtv-title">CLANDESTINE <span class="accent">BROADCAST SIGNAL</span></h1>
-                </div>
-                <p class="hero-sub hero-sub-justified" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER"><span>WHISKEY</span> <span>OSCAR</span> <span class="hero-sub-tango">TANGO</span> <span>ALFA</span> <span>NOVEMBER</span></p>
+                <p class="hero-sub hero-sub-justified portal-page-tagline" aria-label="WHISKEY OSCAR TANGO ALFA NOVEMBER"><span>WHISKEY</span> <span>OSCAR</span> <span class="hero-sub-tango">TANGO</span> <span>ALFA</span> <span>NOVEMBER</span></p>
               </div>
             </div>
           </header>
           <div class="checkered-strip" aria-hidden="true"></div>
-          <section class="hud-card">
+          <div class="upcoming-events-heading"><span>CLANDESTINE</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>BROADCAST SIGNAL</span></div>
+          <section class="hud-card portal-page-content">
             <div class="hud-card-header bvtv-feed-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
               <span>BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</span>
               <div class="bvtv-feed-actions" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
@@ -2071,6 +2069,8 @@
           ${renderFooter(root)}
         </div>
       `;
+
+      renderHeaderAuthSlot();
 
       const rowsEl = document.getElementById('goatWinnersRows');
       const dateValue = value => {
