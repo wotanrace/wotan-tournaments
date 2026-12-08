@@ -5402,3 +5402,9 @@ input {
 @media (max-width:390px) {
   .portal-goat-seal { width:52px!important; height:52px!important; }
 }
+
+/* Details are available only in the compact mobile roster. */
+@media (min-width: 641px) {
+  .roster-table th.roster-details-col,
+  .roster-table td.roster-details-cell { display:none !important; }
+}
