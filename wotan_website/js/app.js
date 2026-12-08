@@ -2123,13 +2123,21 @@ function renderMediaComingSoonPage(appEl, opts) {
                 </div>
                 <div id="regSlide2" class="reg-slide reg-slide-2 ${isCrewLeague ? 'crew-step-slide' : ''}" aria-live="polite">${isCrewLeague ? `
                   <div class="crew-registration-step">
-                    <h3>CREW</h3>
-                    <p>Does the player belong to a crew?</p>
-                    <div class="crew-mode-options" role="group" aria-label="Crew registration choice">
-                      <button type="button" class="crew-mode-btn active" data-crew-mode="existing">YES — SELECT CREW</button>
-                      <button type="button" class="crew-mode-btn" data-crew-mode="create">NO — CREATE CREW</button>
+                    <h3>PEAK SQUAD // CREW LEAGUE</h3>
+                    <p class="crew-intro">Season Points Based with Khandestine Runs</p>
+                    <p>Do you have a crew?</p>
+                    <div class="crew-mode-options" role="group" aria-label="Crew membership choice">
+                      <button type="button" class="crew-mode-btn" data-crew-belong="yes">YES</button>
+                      <button type="button" class="crew-mode-btn" data-crew-belong="no">NO — REGISTER INDIVIDUALLY</button>
                     </div>
-                    <div class="crew-existing-fields">
+                    <div class="crew-listed-step" hidden>
+                      <p>Is your crew already listed?</p>
+                      <div class="crew-mode-options" role="group" aria-label="Crew list choice">
+                        <button type="button" class="crew-mode-btn" data-crew-listed="yes">YES — SELECT CREW</button>
+                        <button type="button" class="crew-mode-btn" data-crew-listed="no">NO — CREATE NEW CREW</button>
+                      </div>
+                    </div>
+                    <div class="crew-existing-fields" hidden>
                       <label for="crewSelect">AVAILABLE CREWS</label>
                       <select id="crewSelect" class="pill-input"><option value="">Loading crews...</option></select>
                     </div>
@@ -2733,7 +2741,8 @@ function renderMediaComingSoonPage(appEl, opts) {
         crewStatus.className = 'reg-inline-status' + (message ? ' show ' + type : '');
         crewStatus.textContent = message || '';
       };
-      let crewMode = 'existing';
+      let hasCrew = null;
+      let crewIsListed = null;
       let crewsCache = [];
       const loadCrews = async () => {
         const apiUrl = getApiUrl();
@@ -2748,11 +2757,28 @@ function renderMediaComingSoonPage(appEl, opts) {
         }
       };
       loadCrews();
-      document.querySelectorAll('[data-crew-mode]').forEach(button => button.addEventListener('click', () => {
-        crewMode = button.dataset.crewMode;
-        document.querySelectorAll('[data-crew-mode]').forEach(item => item.classList.toggle('active', item === button));
-        document.querySelector('.crew-existing-fields').hidden = crewMode !== 'existing';
-        document.querySelector('.crew-create-fields').hidden = crewMode !== 'create';
+      const belongOptions = document.querySelectorAll('[data-crew-belong]');
+      const listedStep = document.querySelector('.crew-listed-step');
+      const existingFields = document.querySelector('.crew-existing-fields');
+      const createFields = document.querySelector('.crew-create-fields');
+      const listedOptions = document.querySelectorAll('[data-crew-listed]');
+      belongOptions.forEach(button => button.addEventListener('click', () => {
+        hasCrew = button.dataset.crewBelong === 'yes';
+        belongOptions.forEach(item => item.classList.toggle('active', item === button));
+        listedStep.hidden = !hasCrew;
+        if (!hasCrew) {
+          crewIsListed = null;
+          listedOptions.forEach(item => item.classList.remove('active'));
+          existingFields.hidden = true;
+          createFields.hidden = true;
+        }
+        setCrewStatus('', '');
+      }));
+      listedOptions.forEach(button => button.addEventListener('click', () => {
+        crewIsListed = button.dataset.crewListed === 'yes';
+        listedOptions.forEach(item => item.classList.toggle('active', item === button));
+        existingFields.hidden = !crewIsListed;
+        createFields.hidden = crewIsListed;
         setCrewStatus('', '');
       }));
       document.querySelector('[data-crew-back]')?.addEventListener('click', () => showRegStep(1, 'prev'));
@@ -2761,11 +2787,13 @@ function renderMediaComingSoonPage(appEl, opts) {
         if (!pendingEntry) { showRegStep(1, 'prev'); return; }
         button.disabled = true;
         try {
-          let crew;
-          if (crewMode === 'existing') {
+          if (hasCrew === null) { setCrewStatus('error', 'Choose YES or NO to continue.'); return; }
+          let crew = null;
+          if (hasCrew && crewIsListed === null) { setCrewStatus('error', 'Choose whether your crew is already listed.'); return; }
+          if (hasCrew && crewIsListed) {
             crew = crewsCache.find(item => item.crewId === crewSelect.value);
             if (!crew) { setCrewStatus('error', 'Select an available crew.'); return; }
-          } else {
+          } else if (hasCrew && !crewIsListed) {
             const name = String(crewNameInput.value || '').trim();
             if (name.length < 2) { setCrewStatus('error', 'Enter a crew name with at least 2 characters.'); return; }
             const response = await fetch(getApiUrl(), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'createCrew', event:'league2027', name }) });
@@ -2776,8 +2804,8 @@ function renderMediaComingSoonPage(appEl, opts) {
             crewSelect.innerHTML = '<option value="">Select a crew...</option>' + crewsCache.map(item => `<option value="${escapeHtml(item.crewId)}">${escapeHtml(item.name)}</option>`).join('');
             crewSelect.value = crew.crewId;
           }
-          pendingEntry.crewId = crew.crewId;
-          pendingEntry.crewName = crew.name;
+          pendingEntry.crewId = crew ? crew.crewId : '';
+          pendingEntry.crewName = crew ? crew.name : '';
           const signed = Boolean(vaultState.user && vaultState.sessionToken && !vaultState.user.needsNickname);
           if (signed) {
             setCrewStatus('info', 'Saving registration...');

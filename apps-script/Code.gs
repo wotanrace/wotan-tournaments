@@ -2875,9 +2875,8 @@ function doPost(e) {
     if (!nickname || !discord || !nationality || !primaryCar || !backupCar || !primaryCarTint || !backupCarTint || !bestUtc) {
       return jsonResponse({ ok: false, error: 'All registration fields, including both car colors, are required.' });
     }
-    if (eventKey === 'league2027' && !crewId) return jsonResponse({ ok:false, error:'Select or create a crew to register in the 2027 League.' });
     var selectedCrew = null;
-    if (eventKey === 'league2027') {
+    if (eventKey === 'league2027' && crewId) {
       var publicCrews = getCrewList_(getVaultSpreadsheet(), eventKey);
       for (var ci = 0; ci < publicCrews.length; ci++) if (publicCrews[ci].crewId === crewId) selectedCrew = publicCrews[ci];
       if (!selectedCrew) return jsonResponse({ ok:false, error:'Select an available crew.' });
