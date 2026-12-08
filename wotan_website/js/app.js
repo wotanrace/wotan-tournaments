@@ -1090,9 +1090,11 @@
 
   function renderHome(appEl) {
     const root = getRootPrefix();
-    const cards = Object.entries(cfg.EVENTS).map(([eventKey, ev]) => `
+    const cards = Object.entries(cfg.EVENTS).map(([eventKey, ev]) => {
+      const cardArt = eventKey === 'bayview' ? 'assets/header_bayview.jpg?v=20261208m' : ev.headerArt;
+      return `
       <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
-        <div class="portal-card-art" style="background-image:url('${root}${ev.headerArt}')">
+        <div class="portal-card-art" style="background-image:url('${root}${cardArt}')">
           <span class="portal-format-tag">${escapeHtml(ev.formatLabel)}</span>
           <div class="portal-card-logo">
             <img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo">
@@ -1104,13 +1106,13 @@
           <span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span>
         </div>
       </a>
-    `).join('');
+    `; }).join('');
 
     appEl.innerHTML = `
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_bayview.jpg?v=20261208m')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}assets/header_league2027.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
