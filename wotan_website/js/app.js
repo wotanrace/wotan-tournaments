@@ -1070,7 +1070,7 @@
     const leagueEntries = eventEntries.filter(([eventKey]) => eventKey === 'league2027');
     const sealLogo = (goatEntries.find(([eventKey]) => eventKey === 'bayview') || goatEntries[0])?.[1]?.logo;
     const peakArt = leagueEntries[0]?.[1]?.headerArt || 'assets/header_league2027.jpg';
-    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">PEAK SQUAD</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD</h2><p class="portal-card-prize">KHANDESTINE CREW POINTS</p><span class="portal-card-btn">PEAK SQUAD WINNERS &gt;&gt;&gt;</span></div></a>`;
+    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">POINTS</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD 2027</h2><p class="portal-card-prize">KHANDESTINE CREW POINTS</p><span class="portal-card-btn">PEAK SQUAD WINNERS &gt;&gt;&gt;</span></div></a>`;
     const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}${leagueEntries.map(renderPortalCard).join('')}${peakCard}`;
 
     appEl.innerHTML = `
@@ -1132,8 +1132,23 @@
       </div>
     `;
     const portalGrid = appEl.querySelector('.portal-grid');
-    appEl.querySelector('.portal-carousel-prev')?.addEventListener('click', () => portalGrid?.scrollBy({ left: -portalGrid.clientWidth, behavior: 'smooth' }));
-    appEl.querySelector('.portal-carousel-next')?.addEventListener('click', () => portalGrid?.scrollBy({ left: portalGrid.clientWidth, behavior: 'smooth' }));
+    const scrollPortalCarousel = direction => {
+      if (!portalGrid) return;
+      const maxScroll = Math.max(0, portalGrid.scrollWidth - portalGrid.clientWidth);
+      const currentScroll = portalGrid.scrollLeft;
+      const edgeTolerance = Math.max(8, portalGrid.clientWidth * 0.02);
+      if (direction > 0 && maxScroll - currentScroll <= edgeTolerance) {
+        portalGrid.scrollTo({ left: 0, behavior: 'smooth' });
+        return;
+      }
+      if (direction < 0 && currentScroll <= edgeTolerance) {
+        portalGrid.scrollTo({ left: maxScroll, behavior: 'smooth' });
+        return;
+      }
+      portalGrid.scrollBy({ left: direction * portalGrid.clientWidth, behavior: 'smooth' });
+    };
+    appEl.querySelector('.portal-carousel-prev')?.addEventListener('click', () => scrollPortalCarousel(-1));
+    appEl.querySelector('.portal-carousel-next')?.addEventListener('click', () => scrollPortalCarousel(1));
     const portalCarousel = appEl.querySelector('.portal-carousel');
     const alignPortalCarouselArrows = () => {
       if (!portalGrid || !portalCarousel) return;
