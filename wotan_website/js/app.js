@@ -1024,9 +1024,18 @@
 
   function renderPrizeHeadline(ev) {
     if (ev.prizeCashText) {
+      const rewardText = String(ev.prizeRestText || '').trim().replace(/^\+\s*/, '');
+      if (/^STREET REWARDS$/i.test(rewardText)) {
+        return `<span class="portal-prize-value"><span class="cash-glow">${escapeHtml(ev.prizeCashText)}</span></span><span class="portal-prize-rewards"><span class="portal-prize-plus"> + </span><span>${escapeHtml(rewardText)}</span></span>`;
+      }
       return `<span class="cash-glow">${escapeHtml(ev.prizeCashText)}</span>${escapeHtml(ev.prizeRestText || '')}`;
     }
-    return escapeHtml(ev.prizeHeadline || '');
+    const headline = String(ev.prizeHeadline || '');
+    const rewardMatch = headline.match(/^(.*?)\s*\+\s*(STREET REWARDS)$/i);
+    if (rewardMatch) {
+      return `<span class="portal-prize-value">${escapeHtml(rewardMatch[1])}</span><span class="portal-prize-rewards"><span class="portal-prize-plus"> + </span><span>${escapeHtml(rewardMatch[2])}</span></span>`;
+    }
+    return escapeHtml(headline);
   }
 
   let portalJustifyResizeBound = false;
@@ -1131,7 +1140,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/header_khandestine_2027.webp')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}assets/banner_home.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
