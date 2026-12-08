@@ -1116,7 +1116,7 @@
     const root = getRootPrefix();
     const eventEntries = Object.entries(cfg.EVENTS);
     const renderPortalCard = ([eventKey, ev]) => {
-      const cardArt = eventKey === 'bayview' ? 'assets/header_bayview.jpg?v=20261208m' : ev.headerArt;
+      const cardArt = eventKey === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208m' : ev.headerArt;
       const logo = `<div class="portal-card-logo ${eventKey === 'league2027' ? '' : 'portal-card-logo-goat'}"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>`;
       return `
         <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}" href="${root}${ev.route || (ev.slug + '/')}">
@@ -1140,7 +1140,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art" style="background-image:url('${root}assets/banner_home.jpg')"></div>
+          <div class="hero-bg-art" style="background-image:url('${root}assets/BANNER_HOME.jpg')"></div>
           <div class="hero-inner">
             <div class="hero-logo-wrap">
               <img src="${root}assets/logo_league2027.jpg" alt="Wotan Race Logo">
