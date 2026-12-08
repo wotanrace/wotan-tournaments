@@ -1130,14 +1130,14 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
             </span>
             <span class="hub-tile-title">DVD COVERS</span>
-            <span class="hub-tile-sub">Championship edition DVD archive</span>
+            <span class="hub-tile-sub">COMING SOON</span>
           </a>
           <a class="hub-tile" href="${root}magazines/">
             <span class="hub-tile-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
             </span>
             <span class="hub-tile-title">MAGAZINES</span>
-            <span class="hub-tile-sub">Interactive 3D street magazines</span>
+            <span class="hub-tile-sub">COMING SOON</span>
           </a>
           <a class="hub-tile" href="${root}bvtv/">
             <span class="hub-tile-icon" aria-hidden="true">
@@ -1360,17 +1360,49 @@
     } catch (e) {}
   }
 
-    function renderDvdsPage(appEl) {
-    renderMediaShowcasePage(appEl, {
+function renderMediaComingSoonPage(appEl, opts) {
+    const root = getRootPrefix();
+    appEl.innerHTML = `
+      <div class="page-shell compact-viewport">
+        ${renderNav(opts.navKey, root)}
+        <header class="hero-card">
+          <div class="hero-bg-art" style="background-image:url('${root}${opts.headerArt}')"></div>
+          <div class="hero-inner">
+            <div class="hero-logo-wrap">
+              <img src="${root}${opts.logo}" alt="${escapeHtml(opts.logoAlt)}">
+            </div>
+            <div class="hero-copy">
+              <div class="hero-badge"><span class="dot"></span><span>${escapeHtml(opts.badge)}</span></div>
+              <h1 class="hero-title">${opts.titleHtml}</h1>
+              <div class="hero-kicker">${escapeHtml(opts.kicker)}</div>
+              <p class="hero-sub">${escapeHtml(opts.subtitle)}</p>
+            </div>
+          </div>
+        </header>
+        <div class="checkered-strip" aria-hidden="true"></div>
+        <section class="hud-card" aria-label="${escapeHtml(opts.sectionTitle)}">
+          <div class="hud-card-header">${escapeHtml(opts.sectionTitle)} <span class="hud-header-accent">//</span> COMING SOON</div>
+          <div class="hud-card-body" style="min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;">
+            <h2 class="hero-title"><span class="accent">COMING SOON</span></h2>
+          </div>
+        </section>
+        ${renderFooter(root)}
+      </div>
+    `;
+    renderHeaderAuthSlot();
+  }
+
+      function renderDvdsPage(appEl) {
+    renderMediaComingSoonPage(appEl, {
       navKey: 'dvds',
-      kindLabel: 'VOLUME',
-      items: (cfg.DVDS || []),
       headerArt: 'assets/header_bayview.jpg',
       logo: 'assets/logo_bayview.jpg',
       logoAlt: 'Wotan Race DVDs',
       badge: 'CHAMPIONSHIP COLLECTION // @wotan_race',
       titleHtml: 'DVD <span class="accent">COVERS</span>',
-      subtitle: 'Official championship DVD video editions.'
+      kicker: 'BAYVIEW STREET RECORDS',
+      subtitle: 'Official championship DVD video editions.',
+      sectionTitle: 'DVD ARCHIVE'
     });
   }
 
@@ -1387,30 +1419,17 @@
   }
 
   function renderMagazinesPage(appEl) {
-    const root = getRootPrefix();
-    const cssId = 'wotanMagazinesStudioCss';
-    if (!document.getElementById(cssId)) {
-      const lnk = document.createElement('link');
-      lnk.id = cssId;
-      lnk.rel = 'stylesheet';
-      lnk.href = root + 'css/magazines_studio.css?v=20261207g';
-      document.head.appendChild(lnk);
-    }
-    const invoke = () => {
-      if (window.WotanMagazinesStudio && typeof window.WotanMagazinesStudio.mountReaderPage === 'function') {
-        window.WotanMagazinesStudio.mountReaderPage(appEl, getVaultPageCtx());
-        return true;
-      }
-      return false;
-    };
-    if (invoke()) return;
-    const s = document.createElement('script');
-    s.src = root + 'js/magazines_studio.js?v=20261207c';
-    s.onload = invoke;
-    s.onerror = () => {
-      appEl.innerHTML = `<div class="page-shell">${renderNav('magazines', root)}<div class="status-banner show error">Failed to load Magazines Studio module.</div>${renderFooter(root)}</div>`;
-    };
-    document.head.appendChild(s);
+    renderMediaComingSoonPage(appEl, {
+      navKey: 'magazines',
+      headerArt: 'assets/header_mw.jpg',
+      logo: 'assets/logo_mw.jpg',
+      logoAlt: 'Wotan Race Magazines',
+      badge: 'PRINT // STREET ZINE // WOTANRACE.ORG',
+      titleHtml: 'STREET <span class="accent">MAGAZINES</span>',
+      kicker: 'The Infamous Book of the Streets',
+      subtitle: 'Official street magazine editions awarded to championship winners.',
+      sectionTitle: 'MAGAZINE ARCHIVE'
+    });
   }
 
   function renderBvtvPage(appEl) {
