@@ -5281,3 +5281,26 @@ input {
 }
 
 @media (max-width:640px) { .portal-goat-seal { top:20%; } }
+
+
+/* Mobile roster: one compact row per driver, with details anchored at the right. */
+@media (max-width:640px) {
+  .roster-table-wrap { overflow:visible!important; }
+  .roster-table { width:100%; min-width:0!important; table-layout:fixed!important; }
+  .roster-table th, .roster-table td { padding:8px 4px; overflow:hidden; text-overflow:ellipsis; }
+  .roster-table th:nth-child(1), .roster-table td:nth-child(1) { width:28%; min-width:0; }
+  .roster-table th:nth-child(2), .roster-table td:nth-child(2) { width:22px; min-width:22px; text-align:center; }
+  .roster-table th:nth-child(3), .roster-table td:nth-child(3) { width:18%; min-width:0; }
+  .roster-table th:nth-child(4), .roster-table td:nth-child(4) { width:auto; min-width:0; }
+  .roster-table th:nth-child(n+5), .roster-table tbody tr:not(.roster-mobile-details-row) td:nth-child(n+5) { display:none!important; }
+  .roster-table th.roster-details-col, .roster-table td.roster-details-cell { display:table-cell!important; width:76px; min-width:76px; overflow:visible!important; text-align:right; }
+  .roster-table .roster-nick-wrap { display:flex; flex-wrap:nowrap; min-width:0; gap:4px; }
+  .roster-table .roster-nick-wrap > strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .roster-table .flag-dot-wrap, .roster-table .flag-dot-img { width:14px; height:14px; }
+  .roster-flag-label { display:inline!important; width:100%; text-align:center; }
+  .roster-details-cell { position:relative; }
+  .roster-driver-details { position:relative; width:max-content; max-width:100%; margin-left:auto; }
+  .roster-driver-details summary { width:max-content; margin-left:auto; padding:4px 5px; border:1px solid var(--border-subtle); border-radius:6px; color:var(--silver); font:700 .52rem var(--font-display); white-space:nowrap; list-style:none; cursor:pointer; }
+  .roster-driver-details summary::-webkit-details-marker { display:none; }
+  .roster-driver-details[open] .roster-driver-details-content { position:absolute; top:calc(100% + 5px); right:0; z-index:40; width:min(250px, calc(100vw - 64px)); padding:9px 10px; border:1px solid var(--red); border-radius:8px; background:var(--bg-panel); box-shadow:0 8px 22px rgba(0,0,0,.7); }
+}

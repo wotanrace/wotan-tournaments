@@ -2087,17 +2087,18 @@ function renderMediaComingSoonPage(appEl, opts) {
               <table class="roster-table">
                 <thead>
                   <tr>
-                    <th>NICKNAME</th>
-                    <th class="flag-col">FLAG</th>
+                    <th><span class="roster-desktop-label">NICKNAME</span><span class="roster-mobile-label">@NICK</span></th>
+                    <th class="flag-col"><span class="roster-desktop-label">FLAG</span><span class="roster-mobile-label roster-flag-label">.</span></th>
                     <th>COUNTRY</th>
                     <th>CAR 1</th>
                     <th>DISCORD</th>
                     <th>BACKUP</th>
                     <th>BEST UTC</th>
+                    <th class="roster-details-col">DETAILS</th>
                   </tr>
                 </thead>
                 <tbody id="rosterBody">
-                  <tr><td colspan="7" class="roster-empty">Loading registrations...</td></tr>
+                  <tr><td colspan="8" class="roster-empty">Loading registrations...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2344,7 +2345,8 @@ function renderMediaComingSoonPage(appEl, opts) {
       rosterBody.innerHTML = entries.map((item, idx) => {
         const nickname = String(item.nickname || '');
         const nationality = String(item.nationality || '');
-        const mobileNickname = Array.from(nickname).slice(0, 5).join('');
+        const cleanMobileNickname = nickname.replace(/^@/, '');
+        const mobileNickname = '@' + Array.from(cleanMobileNickname).slice(0, 4).join('');
         const mobileNationality = Array.from(nationality).slice(0, 5).join('');
         return `
         <tr>
@@ -2355,15 +2357,15 @@ function renderMediaComingSoonPage(appEl, opts) {
           <td>${escapeHtml(item.discord)}</td>
           <td>${escapeHtml(item.backupCar)}</td>
           <td>${escapeHtml(item.bestUtc)}</td>
-        </tr>
-        <tr class="roster-mobile-details-row"><td colspan="7"><details class="roster-driver-details">
-          <summary>+ DETAILS</summary>
-          <div class="roster-driver-details-content">
-            <span><strong>DISCORD</strong>${escapeHtml(item.discord)}</span>
-            <span><strong>BACKUP</strong>${escapeHtml(item.backupCar)}</span>
-            <span><strong>BEST UTC</strong>${escapeHtml(item.bestUtc)}</span>
-          </div>
-        </details></td></tr>`;
+          <td class="roster-details-cell"><details class="roster-driver-details">
+            <summary>+ DETAILS</summary>
+            <div class="roster-driver-details-content">
+              <span><strong>DISCORD</strong>${escapeHtml(item.discord)}</span>
+              <span><strong>BACKUP</strong>${escapeHtml(item.backupCar)}</span>
+              <span><strong>BEST UTC</strong>${escapeHtml(item.bestUtc)}</span>
+            </div>
+          </details></td>
+        </tr>`;
       }).join('');;
 
       rosterMobile.innerHTML = '';
