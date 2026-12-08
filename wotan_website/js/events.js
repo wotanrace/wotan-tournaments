@@ -481,10 +481,10 @@ window.WOTAN_CONFIG = {
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_bayview.svg',
       trackSpecs: [
-        { title: 'OUTER RING', sub: 'BAYVIEW MAP', accent: 'red' },
-        { title: '3.92 KM / 3.92 MI', sub: 'LENGTH', accent: 'white' },
-        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
-        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
+        { title: 'LOCATION', sub: 'BV HIGHWAY', accent: 'muted' },
+        { title: 'DATE', sub: '20 DEC 2026 • 20 JAN 2027 • 20 FEB 2027', accent: 'muted' },
+        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
+        { title: 'LENGTH', sub: '3 LAPS • 3.92 KM', accent: 'muted' }
       ],
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       rulesPreview: '',
@@ -575,10 +575,10 @@ window.WOTAN_CONFIG = {
       trackSectionTitle: 'CIRCUIT & RULES',
       trackArt: 'assets/track_mw.svg',
       trackSpecs: [
-        { title: 'ROSEWOOD LOOP', sub: 'HIGHWAY 99', accent: 'red' },
-        { title: '7.00 KM / 4.35 MI', sub: 'LENGTH', accent: 'white' },
-        { title: 'ELIMINATION', sub: 'MONTHLY', accent: 'white' },
-        { title: '2 CARS REQUIRED', sub: 'MAIN & BACKUP', accent: 'white' }
+        { title: 'LOCATION', sub: 'ROSEWOOD LOOP • HIGHWAY 99', accent: 'muted' },
+        { title: 'DATE', sub: '20 DEC 2026 • 20 JAN 2027 • 20 FEB 2027', accent: 'muted' },
+        { title: 'FORMAT', sub: 'ELIMINATION', accent: 'muted' },
+        { title: 'LENGTH', sub: '3 LAPS • 7.00 KM', accent: 'muted' }
       ],
       trackNote: 'Highway 99 loop in Rockport. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       rulesPreview: '',
