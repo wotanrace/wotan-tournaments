@@ -5464,7 +5464,6 @@ input {
 .portal-grid > .portal-goat-pair { display:contents; }
 .portal-grid .portal-card { min-width:0; scroll-snap-align:start; }
 .portal-grid .portal-card-title,.portal-grid .portal-card-prize { text-align:center; }
-.portal-grid .portal-card-title,.portal-grid .portal-card-prize { text-align:justify!important; text-align-last:justify!important; }
 .portal-grid .portal-card-league .portal-card-title { text-align:center!important; text-align-last:center!important; letter-spacing:.04em!important; word-spacing:normal!important; }
 .portal-grid.is-dragging { cursor:grabbing; scroll-snap-type:none; user-select:none; }
 .portal-grid { cursor:grab; touch-action:pan-y; }
