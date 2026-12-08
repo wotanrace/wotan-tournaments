@@ -2003,7 +2003,7 @@
         <div class="page-shell">
           ${renderNav('goat-cup', root)}
           <header class="hero-card">
-            <div class="hero-bg-art" style="background-image:url('${root}${(bayview && bayview.headerArt) || 'assets/header_bayview.jpg'}')"></div>
+            <div class="hero-bg-art" style="background-image:url('${root}assets/header_goatcup.jpg?v=20261208p')"></div>
             <div class="hero-inner">
               <div class="hero-logo-wrap">
                 <img src="${root}${(bayview && bayview.logo) || 'assets/logo_goat.jpg'}" alt="GOAT CUP">
@@ -2020,8 +2020,9 @@
           <section class="goat-cup-choices" aria-label="Choose a GOAT CUP race">
             ${cups.map(({ key, event, label }) => {
               const raceRoute = event && (event.route || (event.slug + '/'));
+              const raceArt = key === 'bayview' ? 'assets/header_bayview.jpg?v=20261208m' : ((event && event.headerArt) || ('assets/header_' + (key === 'rockport' ? 'mw' : 'bayview') + '.jpg'));
               return `
-                <a class="goat-cup-banner goat-cup-banner-${key}" href="${root}${raceRoute || ('register/race/' + key + '/')}" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${(event && event.headerArt) || ('assets/header_' + (key === 'rockport' ? 'mw' : 'bayview') + '.jpg')}')">
+                <a class="goat-cup-banner goat-cup-banner-${key}" href="${root}${raceRoute || ('register/race/' + key + '/')}" style="background-image:linear-gradient(90deg,rgba(5,5,7,.92),rgba(5,5,7,.25)),url('${root}${raceArt}')">
                   <span class="goat-cup-banner-mark">${escapeHtml(label)}</span>
                 </a>
               `;
