@@ -65,10 +65,12 @@
       window.WotanHomeHeroConfig = homeHero;
       if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(homeHero);
       document.querySelectorAll('.home-hero-card, .hero-card:not(.home-hero-card)').forEach(hero => {
-        const pageKey = document.body && document.body.dataset.page;
+        const pageKey = window.WotanGetPageHeaderKey ? window.WotanGetPageHeaderKey() : document.body && document.body.dataset.page;
         const override = rig.pageHeroes && rig.pageHeroes[pageKey];
         const previewConfig = hero.classList.contains('admin-home-hero-preview') ? (window.WotanAdminHomeHeroDraft || homeHero) : (override || homeHero);
         if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(hero,previewConfig);
+        const headerCopy = rig.pageHeaders && rig.pageHeaders[pageKey];
+        if (!hero.classList.contains('admin-home-hero-preview') && window.WotanApplyPageHeaderCopy && headerCopy) window.WotanApplyPageHeaderCopy(hero,headerCopy);
       });
     }
 
@@ -147,6 +149,7 @@
         parallaxRig: null,
         parallaxRigLoaded: false,
         headerPage: 'home',
+        pageHeaderTextDraft: {},
         homeHero: normalizeHomeHeroConfig(null),
         books: { entries: [], legacyBackend: false },
         crews: [],
@@ -456,12 +459,36 @@
           const n = c.neon[device];
           return `<div class="admin-home-hero-neon-handles" data-neon-handles="${device}"><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftStart" style="left:${n.leftStartX}%;top:${n.leftStartY}%">A</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftEnd" style="left:${n.leftEndX}%;top:${n.leftEndY}%">B</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightStart" style="left:${n.rightStartX}%;top:${n.rightStartY}%">C</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightEnd" style="left:${n.rightEndX}%;top:${n.rightEndY}%">D</button></div>`;
         };
-        const pageOptions = [['home','PORTAL / HOME'],['goat-cup','GOAT CUP'],['league-2027','2027 LEAGUE'],['peak-squad','PEAK SQUAD'],['standings','KHANDESTINE STANDINGS'],['dvds','DVDS'],['magazines','MAGS'],['bvtv','LIVE'],['socials','LINKS'],['suggestions','SUGGESTIONS']].map(([value,label]) => `<option value="${value}" ${pageKey===value?'selected':''}>${label}</option>`).join('');
+        const pageOptions = [['home','PORTAL / HOME'],['goat-cup','GOAT CUP'],['league-2027','2027 LEAGUE'],['peak-squad','PEAK SQUAD'],['standings','KHANDESTINE STANDINGS'],['dvds','DVDS'],['magazines','MAGS'],['bvtv','LIVE'],['socials','LINKS'],['suggestions','SUGGESTIONS'],['event-bayview','GOAT CUP / BAYVIEW REGISTRATION'],['event-rockport','GOAT CUP / ROCKPORT REGISTRATION'],['event-league2027','KHANDESTINE REGISTRATION'],['past-winners-bayview','BAYVIEW WINNERS'],['past-winners-rockport','ROCKPORT WINNERS'],['past-winners-khandestine','KHANDESTINE WINNERS'],['infamous-bayview','BAYVIEW BOOK'],['infamous-rockport','ROCKPORT BOOK'],['profile','PROFILE'],['inventory','INVENTORY']].map(([value,label]) => `<option value="${value}" ${pageKey===value?'selected':''}>${label}</option>`).join('');
         const headerAssets = [['wallpaper','BACKGROUND'],['smoke','SMOKE'],['hummer','HUMMER H2'],['flag','FLAGS'],['serpent','SERPENT'],['cards','RACE CARDS'],['skull','SKULL'],['wordmark','WORDMARK']];
         const pageHeaderConfig = ((adminState.parallaxRig || {}).pageHeaders || {})[pageKey] || {};
         const headerAssetRows = headerAssets.map(([key,label]) => `<label class="admin-page-header-asset"><span>${label}</span><input type="file" accept="image/png,image/jpeg,image/webp,image/avif" data-header-asset="${key}"><small>${pageHeaderConfig[key] ? 'ASSET SAVED • UPLOAD TO REPLACE' : 'INHERITING HOME ASSET'}</small></label>`).join('');
+        const defaultHeaderCopy = {
+          home:{upperText:'',upperEnabled:false,lowerText:'Racing hearts. Roaring engines.',lowerEnabled:true},
+          'goat-cup':{upperText:'The streets crown the GOATED',upperEnabled:true,lowerText:'A new GOAT rises every month.',lowerEnabled:true},
+          'league-2027':{upperText:'2027 LEAGUE',upperEnabled:true,lowerText:'Khandestine and Peak Squad',lowerEnabled:true},
+          'peak-squad':{upperText:'PEAK SQUAD // CREW LEAGUE',upperEnabled:true,lowerText:'Season Points Based with Khandestine Runs',lowerEnabled:true},
+          standings:{upperText:'KHANDESTINE LEAGUE // OFFICIAL POINTS TABLE',upperEnabled:true,lowerText:'POINTS FORMAT • NO CLAN WITHOUT A KHAN — CLAN-DESTINED FOR ONE CROWN',lowerEnabled:true},
+          dvds:{upperText:'DVD COVERS // WOTAN RACE',upperEnabled:true,lowerText:'BAYVIEW STREET RECORDS',lowerEnabled:true},
+          magazines:{upperText:'STREET MAGAZINES // WOTAN RACE',upperEnabled:true,lowerText:'THE INFAMOUS BOOK OF THE STREETS',lowerEnabled:true},
+          bvtv:{upperText:'# BVTV // LIVE',upperEnabled:true,lowerText:'WHISKEY OSCAR TANGO ALFA NOVEMBER',lowerEnabled:true},
+          socials:{upperText:'OFFICIAL LINKS // @wotan_race',upperEnabled:true,lowerText:'Clandestine Social Links',lowerEnabled:true},
+          suggestions:{upperText:'COMMUNITY FEEDBACK // WOTAN RACE',upperEnabled:true,lowerText:'YOUR IDEA CAN SHAPE THE NEXT EDITION',lowerEnabled:true},
+          'event-bayview':{upperText:'WOTAN_RACE BAYVIEW • SEASON 1',upperEnabled:true,lowerText:'A new GOAT rises every month.',lowerEnabled:true},
+          'event-rockport':{upperText:'WOTAN_RACE ROCKPORT • SEASON 1',upperEnabled:true,lowerText:'A new GOAT rises every month.',lowerEnabled:true},
+          'event-league2027':{upperText:'ANNUAL POINTS • SEASON 1',upperEnabled:true,lowerText:'Only one Khan, above all, annual season.',lowerEnabled:true},
+          'past-winners-bayview':{upperText:'BAYVIEW STREET RECORDS',upperEnabled:true,lowerText:'GOAT CUP HALL OF FAME',lowerEnabled:true},
+          'past-winners-rockport':{upperText:'ROCKPORT STREET RECORDS',upperEnabled:true,lowerText:'GOAT CUP HALL OF FAME',lowerEnabled:true},
+          'past-winners-khandestine':{upperText:'KHANDESTINE LEAGUE',upperEnabled:true,lowerText:'PAST SEASON WINNERS',lowerEnabled:true},
+          'infamous-bayview':{upperText:'BAYVIEW STREET RECORDS',upperEnabled:true,lowerText:'THE INFAMOUS BOOK OF THE STREETS',lowerEnabled:true},
+          'infamous-rockport':{upperText:'ROCKPORT STREET RECORDS',upperEnabled:true,lowerText:'THE INFAMOUS BOOK OF THE STREETS',lowerEnabled:true},
+          profile:{upperText:'PILOT PROFILE // AVATAR & GARAGE',upperEnabled:true,lowerText:'Configure your driver profile and garage.',lowerEnabled:true},
+          inventory:{upperText:'PILOT VAULT // INVENTORY',upperEnabled:true,lowerText:'Your race items and rewards.',lowerEnabled:true}
+        };
+        const pageHeaderText = Object.assign({}, defaultHeaderCopy[pageKey] || {upperText:'',upperEnabled:false,lowerText:'',lowerEnabled:false}, pageHeaderConfig, adminState.pageHeaderTextDraft[pageKey] || {});
+        const headerTextControls = `<div class="admin-page-header-copy"><h3>HEADER TEXT // ADD, EDIT OR REMOVE</h3><div class="admin-page-header-copy-grid">${[['upper','UPPER TEXT'],['lower','LOWER TEXT']].map(([key,label]) => `<label class="admin-page-header-copy-field"><span>${label}</span><input type="text" maxlength="120" value="${escapeHtml(pageHeaderText[key+'Text'] || '')}" data-header-copy-text="${key}" placeholder="Leave blank to remove"><span class="admin-page-header-copy-actions"><label><input type="checkbox" data-header-copy-enabled="${key}" ${pageHeaderText[key+'Enabled'] !== false ? 'checked' : ''}> SHOW</label><button type="button" class="admin-btn-sm" data-header-copy-clear="${key}">REMOVE</button></span></label>`).join('')}</div><small>Blank or uncheck a line to remove it. Text saves for this page and updates the preview immediately.</small></div>`;
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
-          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Desktop and mobile transforms stay independent. Uploaded layers override Home assets for the selected page.</p><div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
+          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Desktop and mobile transforms stay independent. Uploaded layers override Home assets for the selected page.</p>${headerTextControls}<div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
           <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview" data-home-hero-preview-mode="desktop"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap"><div class="home-hero-logo-stack" role="img" aria-label="Wotan Race logo"><img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp?v=20261209layeredlogo2" alt=""><div class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards"><img class="home-hero-logo-cards-image" src="${root}assets/wotan_race_cards.webp?v=20261209layeredlogo2" alt=""></div><img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp?v=20261209layeredlogo2" alt=""><img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp?v=20261209layeredlogo2" alt=""></div></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header><div class="admin-home-hero-canvas-tabs"><button type="button" class="admin-action-btn is-active" data-home-hero-canvas-tab="desktop">DESKTOP CANVAS</button><button type="button" class="admin-action-btn" data-home-hero-canvas-tab="mobile">MOBILE CANVAS</button></div></div></section>
           <div class="admin-home-hero-canvas-panel" data-home-hero-canvas-panel="desktop">
             <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">DESKTOP CANVAS //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${flagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${flagColumns.right.map(item => field(...item)).join('')}</div></div><div class="admin-home-hero-neon">${neonRows('desktop')}</div></div></section>
@@ -1381,6 +1408,40 @@
           const form = document.getElementById('admHomeHeroForm');
           const preview = form && form.querySelector('.admin-home-hero-preview');
           const savedHeaderAssets = ((adminState.parallaxRig || {}).pageHeaders || {})[adminState.headerPage || 'home'] || {};
+          const readHeaderCopyControls = () => ({
+            upperText:(form.querySelector('[data-header-copy-text="upper"]') || {}).value || '',
+            upperEnabled:Boolean((form.querySelector('[data-header-copy-enabled="upper"]') || {}).checked),
+            lowerText:(form.querySelector('[data-header-copy-text="lower"]') || {}).value || '',
+            lowerEnabled:Boolean((form.querySelector('[data-header-copy-enabled="lower"]') || {}).checked)
+          });
+          const applyHeaderCopyPreview = config => {
+            if (!preview || !config) return;
+            const copy = preview.querySelector('.hero-copy');
+            if (!copy) return;
+            let badge = copy.querySelector('.hero-badge');
+            if (!badge && config.upperEnabled && String(config.upperText || '').trim()) {
+              badge = document.createElement('div');
+              badge.className = 'hero-badge portal-page-custom-upper';
+              badge.innerHTML = '<span class="dot" aria-hidden="true"></span><span></span>';
+              copy.prepend(badge);
+            }
+            if (badge) {
+              let label = badge.querySelector('span:not(.dot)');
+              if (!label) { label = document.createElement('span'); badge.appendChild(label); }
+              label.textContent = String(config.upperText || '');
+              badge.hidden = !config.upperEnabled || !String(config.upperText || '').trim();
+            }
+            let tagline = copy.querySelector('.hero-sub');
+            if (!tagline && config.lowerEnabled && String(config.lowerText || '').trim()) {
+              tagline = document.createElement('p');
+              tagline.className = 'hero-sub home-hero-sub-justified';
+              copy.appendChild(tagline);
+            }
+            if (tagline) {
+              tagline.textContent = String(config.lowerText || '');
+              tagline.hidden = !config.lowerEnabled || !String(config.lowerText || '').trim();
+            }
+          };
           const applyPreviewHeaderAssets = assets => {
             Object.entries(assets || {}).forEach(([layer,value]) => {
               if (!value || typeof value !== 'string' || value.startsWith('media:')) return;
@@ -1402,6 +1463,7 @@
               applyPreviewHeaderAssets(resolved);
             }).catch(() => {});
             else applyPreviewHeaderAssets(savedHeaderAssets);
+            applyHeaderCopyPreview(pageHeaderText);
           }
           const readHomeHeroControls = () => {
             const next = normalizeHomeHeroConfig(adminState.homeHero);
@@ -1417,6 +1479,7 @@
           if (pageSelect) pageSelect.addEventListener('change', () => {
             const next = readHomeHeroControls();
             const currentPage = adminState.headerPage || 'home';
+            adminState.pageHeaderTextDraft[currentPage] = readHeaderCopyControls();
             const pageHeroes = Object.assign({}, (adminState.parallaxRig && adminState.parallaxRig.pageHeroes) || {});
             if (currentPage === 'home') adminState.parallaxRig = Object.assign({}, adminState.parallaxRig, { homepageHero: next });
             else pageHeroes[currentPage] = next;
@@ -1427,6 +1490,28 @@
               : (pageHeroes[adminState.headerPage] || adminState.parallaxRig.homepageHero || HOME_HERO_DEFAULTS));
             renderAdminView();
           });
+          form.querySelectorAll('[data-header-copy-text],[data-header-copy-enabled]').forEach(control => {
+            control.addEventListener('input', () => {
+              const copy = readHeaderCopyControls();
+              adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
+              applyHeaderCopyPreview(copy);
+            });
+            control.addEventListener('change', () => {
+              const copy = readHeaderCopyControls();
+              adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
+              applyHeaderCopyPreview(copy);
+            });
+          });
+          form.querySelectorAll('[data-header-copy-clear]').forEach(button => button.addEventListener('click', () => {
+            const key = button.dataset.headerCopyClear;
+            const input = form.querySelector(`[data-header-copy-text="${key}"]`);
+            const enabled = form.querySelector(`[data-header-copy-enabled="${key}"]`);
+            if (input) input.value = '';
+            if (enabled) enabled.checked = false;
+            const copy = readHeaderCopyControls();
+            adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
+            applyHeaderCopyPreview(copy);
+          }));
           form.querySelectorAll('[data-header-asset]').forEach(input => input.addEventListener('change', async () => {
             const file = input.files && input.files[0];
             if (!file) return;
@@ -1445,7 +1530,7 @@
               if (!mediaResult || !mediaResult.ok) throw new Error((mediaResult && mediaResult.error) || 'Header image upload failed.');
               const previousRig = adminState.parallaxRig || {};
               const pageHeaders = Object.assign({}, previousRig.pageHeaders || {});
-              pageHeaders[pageKey] = Object.assign({}, pageHeaders[pageKey] || {}, { [input.dataset.headerAsset]:`media:${mediaKey}` });
+              pageHeaders[pageKey] = Object.assign({}, pageHeaders[pageKey] || {}, adminState.pageHeaderTextDraft[pageKey] || {}, { [input.dataset.headerAsset]:`media:${mediaKey}` });
               const payload = Object.assign({}, previousRig, { pageHeaders, cacheRevision:Date.now() });
               const saved = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
               if (!saved || !saved.ok) throw new Error((saved && saved.error) || 'Header image uploaded but its page configuration did not save.');
@@ -1658,6 +1743,8 @@
               return;
             }
             const targetPage = adminState.headerPage || 'home';
+            const headerCopy = readHeaderCopyControls();
+            adminState.pageHeaderTextDraft[targetPage] = headerCopy;
             const btn = document.getElementById('admSaveHomeHeroBtn');
             if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
             const previousRig = adminState.parallaxRig || {};
@@ -1667,6 +1754,9 @@
               const payload = Object.assign({}, adminState.parallaxRig || {}, { cacheRevision:Date.now() });
               if (targetPage === 'home') payload.homepageHero = next;
               else payload.pageHeroes = Object.assign({}, payload.pageHeroes || {}, { [targetPage]: next });
+              payload.pageHeaders = Object.assign({}, payload.pageHeaders || {}, {
+                [targetPage]:Object.assign({}, (payload.pageHeaders || {})[targetPage] || {}, headerCopy)
+              });
               publishCanvasRigDraft(payload);
               const result = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
               if (!result || !result.ok) {
@@ -1679,6 +1769,13 @@
               const verifiedHero = targetPage === 'home' ? verified && verified.parallaxRig && verified.parallaxRig.homepageHero : verified && verified.parallaxRig && verified.parallaxRig.pageHeroes && verified.parallaxRig.pageHeroes[targetPage];
               if (!verified || !verified.ok || !verified.parallaxRig || !verifiedHero) {
                 setAdminStatus('error', 'Save returned success, but the selected page header could not be verified.');
+                return;
+              }
+              const verifiedHeaderCopy = verified.parallaxRig.pageHeaders && verified.parallaxRig.pageHeaders[targetPage];
+              if (!verifiedHeaderCopy || ['upperText','upperEnabled','lowerText','lowerEnabled'].some(key => verifiedHeaderCopy[key] !== headerCopy[key])) {
+                adminState.parallaxRig = verified.parallaxRig;
+                publishCanvasRigDraft(verified.parallaxRig);
+                setAdminStatus('error', 'Saved header text does not match the values entered; cache refresh was not accepted.');
                 return;
               }
               const verifiedHomeHero = normalizeHomeHeroConfig(verifiedHero);

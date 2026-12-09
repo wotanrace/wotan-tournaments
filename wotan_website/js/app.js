@@ -1284,12 +1284,57 @@
     });
   }
 
+  function getPageHeaderKey() {
+    const body = document.body;
+    const page = body && body.dataset.page || '';
+    if (page === 'event') return `event-${body.dataset.event || 'bayview'}`;
+    return page;
+  }
+  window.WotanGetPageHeaderKey = getPageHeaderKey;
+
+  function applyPageHeaderCopy(hero, config) {
+    if (!hero || !config || typeof config !== 'object') return;
+    const copy = hero.querySelector('.hero-copy');
+    if (!copy) return;
+    if (Object.prototype.hasOwnProperty.call(config, 'upperText') || Object.prototype.hasOwnProperty.call(config, 'upperEnabled')) {
+      let badge = copy.querySelector('.hero-badge');
+      if (!badge && config.upperEnabled && String(config.upperText || '').trim()) {
+        badge = document.createElement('div');
+        badge.className = 'hero-badge portal-page-custom-upper';
+        badge.innerHTML = '<span class="dot" aria-hidden="true"></span><span></span>';
+        copy.prepend(badge);
+      }
+      if (badge) {
+        let label = badge.querySelector('span:not(.dot)');
+        if (!label) { label = document.createElement('span'); badge.appendChild(label); }
+        label.textContent = String(config.upperText || '');
+        badge.hidden = config.upperEnabled === false || !String(config.upperText || '').trim();
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(config, 'lowerText') || Object.prototype.hasOwnProperty.call(config, 'lowerEnabled')) {
+      let tagline = copy.querySelector('.hero-sub');
+      if (!tagline && config.lowerEnabled && String(config.lowerText || '').trim()) {
+        tagline = document.createElement('p');
+        tagline.className = 'hero-sub portal-page-tagline';
+        copy.appendChild(tagline);
+      }
+      if (tagline) {
+        tagline.textContent = String(config.lowerText || '');
+        tagline.hidden = config.lowerEnabled === false || !String(config.lowerText || '').trim();
+      }
+    }
+  }
+  window.WotanApplyPageHeaderCopy = applyPageHeaderCopy;
+
   async function applyPageHeaderAssetsToPage(rig = window.WotanParallaxRigConfig) {
-    const pageKey = document.body && document.body.dataset.page;
-    const assets = rig && rig.pageHeaders && rig.pageHeaders[pageKey];
-    if (!assets || !document.querySelector('.hero-card')) return;
+    const pageKey = getPageHeaderKey();
+    const headerConfig = rig && rig.pageHeaders && (rig.pageHeaders[pageKey] || rig.pageHeaders[document.body && document.body.dataset.page]);
+    const hero = document.querySelector('.hero-card');
+    if (!hero) return;
+    if (!headerConfig) return;
     const apiUrl = getApiUrl();
-    const mediaKeys = Object.values(assets).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
+    const assetKeys = ['wallpaper','smoke','hummer','flag','serpent','cards','skull','wordmark'];
+    const mediaKeys = assetKeys.map(key => headerConfig[key]).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
     let media = {};
     if (apiUrl && mediaKeys.length) {
       try {
@@ -1300,8 +1345,7 @@
       } catch (_) {}
     }
     const resolveAsset = value => typeof value === 'string' && value.startsWith('media:') ? (media[value.slice(6)] || '') : value;
-    const hero = document.querySelector('.hero-card');
-    Object.entries(assets).forEach(([layer, rawValue]) => {
+    Object.entries(headerConfig).filter(([layer]) => assetKeys.includes(layer)).forEach(([layer, rawValue]) => {
       const value = resolveAsset(rawValue);
       if (!value) return;
       if (layer === 'wallpaper') hero.querySelectorAll('.home-hero-wallpaper,.hero-bg-art').forEach(node => { node.style.backgroundImage = `url("${value}")`; });
@@ -1313,6 +1357,7 @@
         if (selector) hero.querySelectorAll(selector).forEach(node => { node.src = value; });
       }
     });
+    applyPageHeaderCopy(hero, headerConfig);
   }
 
   function renderHome(appEl) {
@@ -3904,7 +3949,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.v20261209fullfix1.js';
+      s.src = root + 'js/app_vault.v20261209heroText1.js';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;

@@ -5806,6 +5806,17 @@ input {
 @keyframes shared-home-card-fall { 0% { opacity:0; transform:translate3d(0,-8px,0) rotateZ(-18deg) scale(.72); } 8% { opacity:1; } 92% { opacity:1; } 100% { opacity:0; transform:translate3d(var(--card-drift),270px,0) rotateZ(35deg) scale(1.02); } }
 @keyframes shared-home-card-tumble { 0% { transform:rotateX(18deg) rotateY(0deg) rotateZ(-16deg); } 100% { transform:rotateX(378deg) rotateY(1080deg) rotateZ(32deg); } }
 .admin-page-header-assets { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:14px; }
+.admin-page-header-copy { display:grid; gap:10px; margin:16px 0 14px; padding:12px; border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,.02); }
+.admin-page-header-copy h3 { margin:0; color:var(--red-glow); font:800 .74rem var(--font-display); letter-spacing:.05em; }
+.admin-page-header-copy-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.admin-page-header-copy-field { display:grid; gap:7px; min-width:0; color:var(--muted); font:700 .68rem var(--font-display); }
+.admin-page-header-copy-field > input[type="text"] { width:100%; min-width:0; box-sizing:border-box; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:#090a0e; color:var(--white); font:600 .86rem var(--font-body); }
+.admin-page-header-copy-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.admin-page-header-copy-actions > label { display:inline-flex; align-items:center; gap:6px; color:var(--silver); }
+.admin-page-header-copy-actions input[type="checkbox"] { accent-color:var(--red); }
+.admin-page-header-copy > small { color:var(--muted); font-size:.72rem; }
+.hero-badge[hidden], .hero-copy .hero-sub[hidden] { display:none!important; }
 .admin-page-header-asset { display:grid; gap:6px; min-width:0; padding:10px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(255,255,255,.02); color:var(--silver); font:700 .62rem var(--font-display); letter-spacing:.045em; }
 .admin-page-header-asset input { width:100%; min-width:0; color:var(--silver); font:500 .7rem var(--font-body); }
 .admin-page-header-asset small { color:var(--muted); font:500 .62rem var(--font-body); }
+@media (max-width:540px) { .admin-page-header-copy-grid { grid-template-columns:minmax(0,1fr); } }
