@@ -5705,6 +5705,24 @@ input {
 /* Desktop competition cards: one title row, two prize rows. */
 @media (min-width:641px) {
   .portal-grid .portal-title-mobile-break { display:none; }
+  .portal-grid .portal-card-title {
+    width:100%;
+    margin-inline:auto;
+    text-align:center!important;
+    text-align-last:center!important;
+    white-space:nowrap;
+  }
+  .portal-grid .portal-card-prize {
+    width:100%;
+    box-sizing:border-box;
+    margin:7px auto auto;
+    padding:7px 0 10px;
+    border-top:1px solid #45454e;
+    font-size:.82rem;
+    line-height:1.18;
+    text-align:justify!important;
+    text-align-last:justify!important;
+  }
   .portal-grid .portal-card-prize .portal-prize-value,
   .portal-grid .portal-card-prize .portal-prize-rewards { display:block!important; }
 }
