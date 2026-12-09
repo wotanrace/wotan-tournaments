@@ -1332,6 +1332,7 @@
     const hero = document.querySelector('.hero-card');
     if (!hero) return;
     if (!headerConfig) return;
+    applyPageHeaderCopy(hero, headerConfig);
     const apiUrl = getApiUrl();
     const assetKeys = ['wallpaper','smoke','hummer','flag','serpent','cards','skull','wordmark'];
     const mediaKeys = assetKeys.map(key => headerConfig[key]).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
@@ -1357,7 +1358,6 @@
         if (selector) hero.querySelectorAll(selector).forEach(node => { node.src = value; });
       }
     });
-    applyPageHeaderCopy(hero, headerConfig);
   }
 
   function renderHome(appEl) {
