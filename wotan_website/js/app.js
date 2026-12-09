@@ -165,8 +165,9 @@
     const apiUrl = getApiUrl();
     if (!apiUrl) return null;
     try {
-      const qs = '?action=vault' + (vaultState.sessionToken ? ('&session=' + encodeURIComponent(vaultState.sessionToken)) : '');
-      const res = await fetch(apiUrl + qs);
+      const query = new URLSearchParams({ action:'vault', _:String(Date.now()) });
+      if (vaultState.sessionToken) query.set('session', vaultState.sessionToken);
+      const res = await fetch(apiUrl + '?' + query.toString(), { cache:'no-store' });
       const data = await res.json();
       if (data && data.ok) {
         if (Array.isArray(data.shopItems) && data.shopItems.length) {

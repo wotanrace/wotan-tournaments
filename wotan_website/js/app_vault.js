@@ -168,7 +168,7 @@
           typeof fetchDvdsConfig === 'function' ? fetchDvdsConfig() : Promise.resolve({ ok: true, dvds: (cfg.DVDS || []).slice(0, 3) }),
           fetchEventRosterList('bayview'),
           apiPostAction({ action: 'listSuggestions', sessionToken: vaultState.sessionToken }).catch(() => ({ ok: false, suggestions: [] })),
-          fetch(getApiUrl() + '?action=parallaxRig').then(res => res.json()).catch(() => ({ ok:false, parallaxRig:null }))
+          fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(res => res.json()).catch(() => ({ ok:false, parallaxRig:null }))
         ]);
         adminState.league = lData;
         adminState.parallaxRigLoaded = Boolean(rigData && rigData.ok);
@@ -1422,9 +1422,23 @@
                 setAdminStatus('error', (result && result.error) || 'Unable to save Home Hero settings.');
                 return;
               }
-              adminState.parallaxRig = result.parallaxRig || payload;
-              adminState.homeHero = normalizeHomeHeroConfig(adminState.parallaxRig.homepageHero);
+              const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(res => res.json());
+              if (!verified || !verified.ok || !verified.parallaxRig || !verified.parallaxRig.homepageHero) {
+                setAdminStatus('error', 'Save returned success, but the saved Home Hero settings could not be verified.');
+                return;
+              }
+              const verifiedHomeHero = normalizeHomeHeroConfig(verified.parallaxRig.homepageHero);
+              const flagsMatch = Object.entries(next.flags).every(([key,value]) => Number(verifiedHomeHero.flags[key]) === Number(value));
+              if (!flagsMatch) {
+                adminState.parallaxRig = verified.parallaxRig;
+                adminState.homeHero = verifiedHomeHero;
+                setAdminStatus('error', 'The saved flag settings do not match the values entered.');
+                return;
+              }
+              adminState.parallaxRig = verified.parallaxRig;
+              adminState.homeHero = verifiedHomeHero;
               window.WotanHomeHeroConfig = adminState.homeHero;
+              if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(document.querySelector('.admin-home-hero-preview'), adminState.homeHero);
               setAdminStatus('success', 'Home Hero settings saved to the shared Google Sheets configuration.');
             } catch (err) {
               setAdminStatus('error', 'Network error saving Home Hero settings.');
@@ -1440,10 +1454,11 @@
             window.WotanParallaxStudio.mountAdminStudio(pxRoot, {
               onSaveRig: async (rigPayload, statusEl) => {
                 try {
+                  const payload = Object.assign({}, adminState.parallaxRig || {}, rigPayload || {});
                   const res = await apiPostAction({
                     action: 'saveParallaxRig',
                     sessionToken: vaultState.sessionToken,
-                    parallaxRig: rigPayload
+                    parallaxRig: payload
                   });
                   if (!res || !res.ok) {
                     const errMsg = (res && res.error) || 'Erro ao salvar Rig no Google Sheets (atualize Code.gs).';
@@ -1451,6 +1466,16 @@
                     setAdminStatus('error', errMsg);
                     return false;
                   }
+                  const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(response => response.json());
+                  if (!verified || !verified.ok || !verified.parallaxRig) {
+                    const errMsg = 'Rig save returned success, but the saved configuration could not be reloaded.';
+                    if (statusEl) statusEl.textContent = errMsg;
+                    setAdminStatus('error', errMsg);
+                    return false;
+                  }
+                  adminState.parallaxRig = verified.parallaxRig;
+                  adminState.homeHero = normalizeHomeHeroConfig(verified.parallaxRig.homepageHero);
+                  window.WotanHomeHeroConfig = adminState.homeHero;
                   setAdminStatus('success', 'Parallax Rig Web & Mobile + Noir salvo no Google Sheets!');
                   return true;
                 } catch (err) {
