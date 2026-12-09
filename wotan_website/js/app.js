@@ -1227,7 +1227,7 @@
     const leagueEntries = eventEntries.filter(([eventKey]) => eventKey === 'league2027');
     const sealLogo = (goatEntries.find(([eventKey]) => eventKey === 'bayview') || goatEntries[0])?.[1]?.logo;
     const peakArt = leagueEntries[0]?.[1]?.headerArt || 'assets/header_league2027.jpg';
-    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">POINTS</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD 2027</h2><p class="portal-card-prize">KHANDESTINE CREW POINTS</p><span class="portal-card-btn">PEAK SQUAD WINNERS &gt;&gt;&gt;</span></div></a>`;
+    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">POINTS</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD 2027</h2><p class="portal-card-prize">KHANDESTINE CREW POINTS</p><span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span></div></a>`;
     const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}<div class="portal-league-pair">${leagueEntries.map(renderPortalCard).join('')}${peakCard}</div>`;
 
     appEl.innerHTML = `
@@ -3555,10 +3555,6 @@ function renderMediaComingSoonPage(appEl, opts) {
         <header class="hero-card peak-squad-hero-card">
           <div class="hero-bg-art" style="background-image:url('${root}${art}')"></div>
           <div class="hero-inner">
-            <div class="home-hero-flags" aria-hidden="true">
-              <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroadminxyz3" alt="">
-              <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroadminxyz3" alt="">
-            </div>
             <div class="hero-logo-wrap"><img src="${root}${logo}" alt="Peak Squad"></div>
             <div class="hero-copy">
               <div class="hero-badge"><span class="dot"></span><span>PEAK SQUAD // CREW LEAGUE</span></div>
