@@ -150,6 +150,7 @@
         parallaxRigLoaded: false,
         headerPage: 'home',
         pageHeaderTextDraft: {},
+        pageHeroDrafts: {},
         homeHero: normalizeHomeHeroConfig(null),
         books: { entries: [], legacyBackend: false },
         crews: [],
@@ -489,7 +490,7 @@
         const headerTextControls = `<div class="admin-page-header-copy"><h3>HEADER TEXT // ADD, EDIT OR REMOVE</h3><div class="admin-page-header-copy-grid">${[['upper','UPPER TEXT'],['lower','LOWER TEXT']].map(([key,label]) => `<label class="admin-page-header-copy-field"><span>${label}</span><input type="text" maxlength="120" value="${escapeHtml(pageHeaderText[key+'Text'] || '')}" data-header-copy-text="${key}" placeholder="Leave blank to remove"><span class="admin-page-header-copy-actions"><label><input type="checkbox" data-header-copy-enabled="${key}" ${pageHeaderText[key+'Enabled'] !== false ? 'checked' : ''}> SHOW</label><button type="button" class="admin-btn-sm" data-header-copy-clear="${key}">REMOVE</button></span></label>`).join('')}</div><small>Blank or uncheck a line to remove it. Text saves for this page and updates the preview immediately.</small></div>`;
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Desktop and mobile transforms stay independent. Uploaded layers override Home assets for the selected page.</p>${headerTextControls}<div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
-          <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview" data-home-hero-preview-mode="desktop"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap"><div class="home-hero-logo-stack" role="img" aria-label="Wotan Race logo"><img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp?v=20261209layeredlogo2" alt=""><div class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards"><img class="home-hero-logo-cards-image" src="${root}assets/wotan_race_cards.webp?v=20261209layeredlogo2" alt=""></div><img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp?v=20261209layeredlogo2" alt=""><img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp?v=20261209layeredlogo2" alt=""></div></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header><div class="admin-home-hero-canvas-tabs"><button type="button" class="admin-action-btn is-active" data-home-hero-canvas-tab="desktop">DESKTOP CANVAS</button><button type="button" class="admin-action-btn" data-home-hero-canvas-tab="mobile">MOBILE CANVAS</button></div></div></section>
+          <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card ${pageKey === 'home' ? 'home-hero-card' : 'portal-page-hero'} admin-home-hero-preview" data-home-hero-preview-mode="desktop"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left shared-home-hero-wheel-neon" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right shared-home-hero-wheel-neon" aria-hidden="true"></div><div class="home-hero-hummers shared-home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke shared-home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.v20261209sharedhero.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.v20261209sharedhero.png" alt=""></div><div class="home-card-particles shared-home-card-particles" aria-hidden="true"><span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroadminxyz3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroadminxyz3" alt=""></span></span><span class="home-falling-card" style="--card-left:24%;--fall-delay:-7s;--fall-time:11s;--spin-time:4.1s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroadminxyz3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroadminxyz3" alt=""></span></span><span class="home-falling-card" style="--card-left:41%;--fall-delay:-4.5s;--fall-time:10.2s;--spin-time:3.8s;--card-drift:20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroadminxyz3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroadminxyz3" alt=""></span></span><span class="home-falling-card" style="--card-left:61%;--fall-delay:-9s;--fall-time:12s;--spin-time:4.4s;--card-drift:-24px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroadminxyz3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroadminxyz3" alt=""></span></span><span class="home-falling-card" style="--card-left:78%;--fall-delay:-5.8s;--fall-time:9.8s;--spin-time:3.7s;--card-drift:16px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroadminxyz3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroadminxyz3" alt=""></span></span><span class="home-falling-card" style="--card-left:91%;--fall-delay:-1.2s;--fall-time:11.4s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroadminxyz3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroadminxyz3" alt=""></span></span></div><div class="home-hero-flags shared-home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png?v=20261208heroadminxyz3" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroadminxyz3" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap home-hero-logo-master shared-home-hero-logo"><div class="home-hero-logo-stack" role="img" aria-label="Wotan Race logo"><img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp?v=20261209layeredlogo2" alt=""><div class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards"><img class="home-hero-logo-cards-image" src="${root}assets/wotan_race_cards.webp?v=20261209layeredlogo2" alt=""></div><img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp?v=20261209layeredlogo2" alt=""><img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp?v=20261209layeredlogo2" alt=""></div></div><div class="hero-copy"><p class="hero-sub ${pageKey === 'home' ? 'home-hero-sub-justified' : 'portal-page-tagline'}">Racing hearts. Roaring engines.</p></div></div></header><div class="admin-home-hero-canvas-tabs"><button type="button" class="admin-action-btn is-active" data-home-hero-canvas-tab="desktop">DESKTOP CANVAS</button><button type="button" class="admin-action-btn" data-home-hero-canvas-tab="mobile">MOBILE CANVAS</button></div></div></section>
           <div class="admin-home-hero-canvas-panel" data-home-hero-canvas-panel="desktop">
             <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">DESKTOP CANVAS //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${flagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${flagColumns.right.map(item => field(...item)).join('')}</div></div><div class="admin-home-hero-neon">${neonRows('desktop')}</div></div></section>
             ${logoLayerControls('desktop')}
@@ -1434,10 +1435,12 @@
             let tagline = copy.querySelector('.hero-sub');
             if (!tagline && config.lowerEnabled && String(config.lowerText || '').trim()) {
               tagline = document.createElement('p');
-              tagline.className = 'hero-sub home-hero-sub-justified';
+              tagline.className = 'hero-sub ' + (adminState.headerPage === 'home' ? 'home-hero-sub-justified' : 'portal-page-tagline');
               copy.appendChild(tagline);
             }
             if (tagline) {
+              tagline.classList.toggle('home-hero-sub-justified', adminState.headerPage === 'home');
+              tagline.classList.toggle('portal-page-tagline', adminState.headerPage !== 'home');
               tagline.textContent = String(config.lowerText || '');
               tagline.hidden = !config.lowerEnabled || !String(config.lowerText || '').trim();
             }
@@ -1456,13 +1459,15 @@
             });
           };
           if (preview) {
-            const previewKeys = Object.values(savedHeaderAssets).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
+            const inheritedHeaderAssets = ((adminState.parallaxRig || {}).pageHeaders || {}).home || {};
+            const previewAssets = Object.assign({},inheritedHeaderAssets,savedHeaderAssets);
+            const previewKeys = Object.values(previewAssets).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
             if (previewKeys.length) fetch(getApiUrl() + '?action=magazineMedia&keys=' + encodeURIComponent(previewKeys.join(',')) + '&_=' + Date.now(), { cache:'no-store' }).then(response => response.json()).then(result => {
               if (!result || !result.ok || !result.media || !document.body.contains(preview)) return;
-              const resolved = Object.fromEntries(Object.entries(savedHeaderAssets).map(([key,value]) => [key, typeof value === 'string' && value.startsWith('media:') ? result.media[value.slice(6)] : value]));
+              const resolved = Object.fromEntries(Object.entries(previewAssets).map(([key,value]) => [key, typeof value === 'string' && value.startsWith('media:') ? result.media[value.slice(6)] : value]));
               applyPreviewHeaderAssets(resolved);
             }).catch(() => {});
-            else applyPreviewHeaderAssets(savedHeaderAssets);
+            else applyPreviewHeaderAssets(previewAssets);
             applyHeaderCopyPreview(pageHeaderText);
           }
           const readHomeHeroControls = () => {
@@ -1476,19 +1481,40 @@
             return next;
           };
           const pageSelect = document.getElementById('admHomeHeroPage');
-          if (pageSelect) pageSelect.addEventListener('change', () => {
+          if (pageSelect) pageSelect.addEventListener('change', async () => {
             const next = readHomeHeroControls();
             const currentPage = adminState.headerPage || 'home';
-            adminState.pageHeaderTextDraft[currentPage] = readHeaderCopyControls();
-            const pageHeroes = Object.assign({}, (adminState.parallaxRig && adminState.parallaxRig.pageHeroes) || {});
-            if (currentPage === 'home') adminState.parallaxRig = Object.assign({}, adminState.parallaxRig, { homepageHero: next });
-            else pageHeroes[currentPage] = next;
-            if (currentPage !== 'home') adminState.parallaxRig = Object.assign({}, adminState.parallaxRig, { pageHeroes });
-            adminState.headerPage = pageSelect.value;
-            adminState.homeHero = normalizeHomeHeroConfig(adminState.headerPage === 'home'
-              ? (adminState.parallaxRig.homepageHero || HOME_HERO_DEFAULTS)
-              : (pageHeroes[adminState.headerPage] || adminState.parallaxRig.homepageHero || HOME_HERO_DEFAULTS));
-            renderAdminView();
+            adminState.pageHeroDrafts[currentPage] = next;
+            const targetPage = pageSelect.value;
+            const requestId = (adminState.headerPageLoadRequest || 0) + 1;
+            adminState.headerPageLoadRequest = requestId;
+            pageSelect.disabled = true;
+            setAdminStatus('info', `Loading saved header settings for ${targetPage.toUpperCase()}...`);
+            try {
+              const response = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' });
+              const result = await response.json();
+              if (!response.ok || !result || !result.ok || !result.parallaxRig) throw new Error('Could not refresh the saved page header settings.');
+              if (requestId !== adminState.headerPageLoadRequest) return;
+              const freshRig = result.parallaxRig;
+              freshRig.pageHeroes = Object.assign({}, freshRig.pageHeroes || {}, adminState.pageHeroDrafts || {});
+              adminState.parallaxRig = freshRig;
+              adminState.parallaxRigLoaded = true;
+              adminState.headerPage = targetPage;
+              adminState.homeHero = normalizeHomeHeroConfig(adminState.pageHeroDrafts[targetPage]
+                || (targetPage === 'home'
+                  ? (freshRig.homepageHero || HOME_HERO_DEFAULTS)
+                  : ((freshRig.pageHeroes || {})[targetPage] || freshRig.homepageHero || HOME_HERO_DEFAULTS)));
+              if (window.WotanCacheParallaxRigConfig) window.WotanCacheParallaxRigConfig(freshRig);
+              if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
+              renderAdminView();
+              setAdminStatus('success', `${targetPage.toUpperCase()} header settings loaded from the latest saved configuration.`);
+            } catch (error) {
+              if (requestId !== adminState.headerPageLoadRequest) return;
+              adminState.headerPage = currentPage;
+              pageSelect.value = currentPage;
+              pageSelect.disabled = false;
+              setAdminStatus('error', error.message || 'Unable to load the selected page header.');
+            }
           });
           form.querySelectorAll('[data-header-copy-text],[data-header-copy-enabled]').forEach(control => {
             control.addEventListener('input', () => {
@@ -1793,6 +1819,7 @@
               }
               adminState.parallaxRig = verified.parallaxRig;
               adminState.homeHero = verifiedHomeHero;
+              delete adminState.pageHeroDrafts[targetPage];
               publishCanvasRigDraft(verified.parallaxRig);
               if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(document.querySelector('.admin-home-hero-preview'), adminState.homeHero);
               setAdminStatus('success', `${targetPage.toUpperCase()} header settings saved and verified.`);
