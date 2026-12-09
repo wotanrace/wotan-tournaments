@@ -11,7 +11,7 @@
       getHomeHref, renderCommunitySection, mountCommunityWidget
     } = ctx || {};
     const HOME_HERO_DEFAULTS = {
-      flags: { leftAngle:-25, rightAngle:25, leftScale:0.72, rightScale:0.72, leftX:0, leftY:0, leftZ:0, rightX:0, rightY:0, rightZ:0, leftPerspective:8, rightPerspective:-8 },
+      flags: { leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 },
       parallax: { mouseX:100, mouseY:100, gyroX:100, gyroY:100, scroll:100, smoothing:9, wallpaper:100, hummers:100, smoke:100, logo:100 },
       neon: { desktop:{ leftStartX:29,leftStartY:61,leftEndX:43,leftEndY:61,rightStartX:57,rightStartY:61,rightEndX:71,rightEndY:61 }, mobile:{ leftStartX:14,leftStartY:56,leftEndX:35,leftEndY:56,rightStartX:65,rightStartY:56,rightEndX:86,rightEndY:56 } }
     };
@@ -174,6 +174,7 @@
         adminState.parallaxRigLoaded = Boolean(rigData && rigData.ok);
         adminState.parallaxRig = rigData && rigData.parallaxRig && typeof rigData.parallaxRig === 'object' ? rigData.parallaxRig : {};
         adminState.homeHero = normalizeHomeHeroConfig(adminState.parallaxRig.homepageHero);
+        if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
         adminState.books = bData;
         adminState.crews = crewData && Array.isArray(crewData.crews) ? crewData.crews : [];
         if (dData && Array.isArray(dData.dvds) && dData.dvds.length) adminState.dvds = dData.dvds;
@@ -1438,6 +1439,7 @@
               adminState.parallaxRig = verified.parallaxRig;
               adminState.homeHero = verifiedHomeHero;
               window.WotanHomeHeroConfig = adminState.homeHero;
+              if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
               if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(document.querySelector('.admin-home-hero-preview'), adminState.homeHero);
               setAdminStatus('success', 'Home Hero settings saved to the shared Google Sheets configuration.');
             } catch (err) {
@@ -1476,6 +1478,7 @@
                   adminState.parallaxRig = verified.parallaxRig;
                   adminState.homeHero = normalizeHomeHeroConfig(verified.parallaxRig.homepageHero);
                   window.WotanHomeHeroConfig = adminState.homeHero;
+                  if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
                   setAdminStatus('success', 'Parallax Rig Web & Mobile + Noir salvo no Google Sheets!');
                   return true;
                 } catch (err) {

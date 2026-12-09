@@ -178,6 +178,7 @@
         if (data.hasGeminiKey !== undefined) vaultState.hasGeminiKey = Boolean(data.hasGeminiKey);
         if (data.parallaxRig && data.parallaxRig.homepageHero) {
           window.WotanHomeHeroConfig = data.parallaxRig.homepageHero;
+          cacheHomeHeroConfig(window.WotanHomeHeroConfig);
           applyHomeHeroEffects(document.querySelector('.home-hero-card'), window.WotanHomeHeroConfig);
         }
         if (data.parallaxRig && window.WotanParallaxStudio) {
@@ -1052,10 +1053,21 @@
     });
   }
   const DEFAULT_HOME_HERO_CONFIG = {
-    flags: { leftAngle: -25, rightAngle: 25, leftScale: 0.72, rightScale: 0.72, leftX: 0, leftY: 0, leftZ:0, rightX: 0, rightY: 0, rightZ:0, leftPerspective: 8, rightPerspective: -8 },
+    flags: { leftAngle: 60, rightAngle: -60, leftScale: 0.71, rightScale: 0.73, leftX: 15, leftY: -12.9, leftZ:73.9, rightX: -19.3, rightY: 23.1, rightZ:41.2, leftPerspective: 8, rightPerspective: -8 },
     parallax: { mouseX: 100, mouseY: 100, gyroX: 100, gyroY: 100, scroll: 100, smoothing: 9, wallpaper:100, hummers:100, smoke:100, logo:100 },
     neon: { desktop: { leftStartX:29,leftStartY:61,leftEndX:43,leftEndY:61,rightStartX:57,rightStartY:61,rightEndX:71,rightEndY:61 }, mobile: { leftStartX:14,leftStartY:56,leftEndX:35,leftEndY:56,rightStartX:65,rightStartY:56,rightEndX:86,rightEndY:56 } }
   };
+  const HOME_HERO_CACHE_KEY = 'wotan_home_hero_config_v3';
+  function cacheHomeHeroConfig(config) {
+    try { localStorage.setItem(HOME_HERO_CACHE_KEY, JSON.stringify(config || DEFAULT_HOME_HERO_CONFIG)); } catch (e) {}
+  }
+  try {
+    const cachedHomeHero = localStorage.getItem(HOME_HERO_CACHE_KEY);
+    window.WotanHomeHeroConfig = cachedHomeHero ? JSON.parse(cachedHomeHero) : DEFAULT_HOME_HERO_CONFIG;
+  } catch (e) {
+    window.WotanHomeHeroConfig = DEFAULT_HOME_HERO_CONFIG;
+  }
+  window.WotanCacheHomeHeroConfig = cacheHomeHeroConfig;
   function applyHomeHeroEffects(hero, incoming) {
     if (!hero) return;
     const base = DEFAULT_HOME_HERO_CONFIG;
@@ -3628,7 +3640,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208heroadminxyz5';
+      s.src = root + 'js/app_vault.js?v=20261208heroadminxyz7';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
