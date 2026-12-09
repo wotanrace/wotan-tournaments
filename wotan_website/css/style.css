@@ -5638,22 +5638,27 @@ input {
 @media (max-width:640px) { .crew-mode-options { grid-template-columns:1fr; } }
 
 /* Shared main Home backdrop and motion for every non-home page banner. */
+.hero-card:not(.home-hero-card) {
+  overflow:visible;
+}
 .hero-card:not(.home-hero-card) .hero-bg-art {
-  inset:-5%;
-  width:110%;
+  inset:0;
+  width:100%;
+  height:100%;
   background-image:var(--shared-page-hero-background,url("../assets/background_homepage_wotan_race.png"))!important;
-  background-position:center;
-  transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) scale(1.08);
-  transform-origin:center;
-  will-change:transform;
+  background-position:calc(50% + var(--parallax-x,0px)) calc(50% + var(--parallax-y,0px));
+  background-size:cover;
+  border-radius:inherit;
+  transform:none;
+  will-change:background-position;
 }
 .hero-card:not(.home-hero-card) .hero-bg-art::after {
   background:linear-gradient(90deg,rgba(5,5,7,.56),rgba(5,5,7,.28) 58%,rgba(5,5,7,.38));
 }
 .hero-card:not(.home-hero-card) { height:216px; min-height:216px; box-sizing:border-box; }
 .hero-card:not(.home-hero-card) > .hero-inner { position:absolute; inset:0; z-index:auto; display:block; width:100%; height:100%; min-height:0; padding:0; overflow:visible; }
-.hero-card:not(.home-hero-card) .hero-copy { position:absolute; inset:0; z-index:7; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:12px 16px; text-align:center; }
-.hero-card:not(.home-hero-card) .hero-badge { position:relative; z-index:8; align-self:center; margin:0 auto; }
+.hero-card:not(.home-hero-card) .hero-copy { position:absolute; inset:0; z-index:8; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:100%; max-width:none; min-width:0; padding:12px 16px; text-align:center; }
+.hero-card:not(.home-hero-card) .hero-badge { position:relative; z-index:9; align-self:center; margin:0 auto; }
 .hero-card:not(.home-hero-card) .hero-title { margin:0 auto; text-align:center; }
 .hero-card:not(.home-hero-card) .hero-kicker { max-width:100%; text-align:center; }
 .hero-card:not(.home-hero-card) .hero-sub { margin:0 auto; text-align:center; }
@@ -5671,12 +5676,12 @@ input {
 .hero-card:not(.home-hero-card) .home-card-spin { position:absolute; inset:0; transform-style:preserve-3d; animation:home-card-tumble var(--spin-time) linear var(--fall-delay) infinite; }
 .hero-card:not(.home-hero-card) .home-card-spin img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:3px; backface-visibility:hidden; filter:drop-shadow(0 1px 2px rgba(0,0,0,.72)); }
 .hero-card:not(.home-hero-card) .home-card-back { transform:rotateY(180deg); filter:grayscale(1) drop-shadow(0 1px 2px rgba(0,0,0,.72))!important; }
-.hero-card:not(.home-hero-card) .home-hero-flags { position:absolute; inset:0; z-index:4; height:100%; overflow:visible; pointer-events:none; perspective:900px; transform-style:preserve-3d; transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0); }
+.hero-card:not(.home-hero-card) .home-hero-flags { position:absolute; inset:0; z-index:6; height:100%; overflow:visible; pointer-events:none; perspective:900px; transform-style:preserve-3d; transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0); }
 .hero-card:not(.home-hero-card) .home-hero-flag { position:absolute; top:10px; width:auto; height:100%; max-height:100%; max-width:none; object-fit:contain; filter:drop-shadow(0 7px 6px rgba(0,0,0,.72)); transform-style:preserve-3d; will-change:transform; }
 .hero-card:not(.home-hero-card) .home-hero-flag-left { left:calc(50% - var(--home-flag-anchor-offset,110px)); transform-origin:8% 10%; transform:translate3d(var(--home-flag-left-x,0px),var(--home-flag-left-y,0px),var(--home-flag-left-z,0px)) rotate(var(--home-flag-left-angle,-25deg)) rotateY(var(--home-flag-left-perspective,8deg)) scale(var(--home-flag-left-scale,.72)); }
 .hero-card:not(.home-hero-card) .home-hero-flag-right { left:auto; right:calc(50% - var(--home-flag-anchor-offset,110px)); transform-origin:92% 10%; transform:translate3d(var(--home-flag-right-x,0px),var(--home-flag-right-y,0px),var(--home-flag-right-z,0px)) rotate(var(--home-flag-right-angle,25deg)) rotateY(var(--home-flag-right-perspective,-8deg)) scaleX(-1) scale(var(--home-flag-right-scale,.72)); }
 .hero-card:not(.home-hero-card) .shared-home-hero-wheel-neon { z-index:4; }
-.hero-card:not(.home-hero-card) .home-hero-logo-master { position:absolute; top:50%; left:50%; z-index:5; width:200px; height:200px; margin:0; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; overflow:visible!important; transform:translate3d(calc(-50% + var(--parallax-x,0px)),calc(-50% + var(--parallax-y,0px)),0); transform-style:preserve-3d; perspective:900px; will-change:transform; pointer-events:none; }
+.hero-card:not(.home-hero-card) .home-hero-logo-master { position:absolute; top:50%; left:50%; z-index:7; width:200px; height:200px; margin:0; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; overflow:visible!important; transform:translate3d(calc(-50% + var(--parallax-x,0px)),calc(-50% + var(--parallax-y,0px)),0); transform-style:preserve-3d; perspective:900px; will-change:transform; pointer-events:none; }
 .hero-card:not(.home-hero-card) .home-hero-logo-master .home-hero-logo-stack { position:absolute; inset:0; transform-style:flat; }
 .hero-card:not(.home-hero-card) .home-hero-logo-master .home-hero-logo-layer { position:absolute; inset:auto; top:50%; left:50%; width:100%!important; height:100%!important; max-width:none; object-fit:contain!important; transform-origin:center; will-change:transform; filter:drop-shadow(0 13px 7px rgba(0,0,0,.96)) drop-shadow(0 4px 12px rgba(0,0,0,.78)); }
 .hero-card:not(.home-hero-card) .home-hero-logo-serpent { z-index:1; transform:translate3d(calc(-50% + var(--home-logo-serpent-x,0px)),calc(-50% + var(--home-logo-serpent-y,0px)),var(--home-logo-serpent-z,0px)) scale(var(--home-logo-serpent-scale,1)); }
@@ -5693,6 +5698,6 @@ input {
   .hero-card:not(.home-hero-card) .home-hero-smoke { opacity:.56; }
   .hero-card:not(.home-hero-card) .home-falling-card:nth-child(n+5) { display:none; }
   .hero-card:not(.home-hero-card) .home-hero-flag { top:10px; }
-  .hero-card:not(.home-hero-card) .hero-copy { z-index:7; }
+  .hero-card:not(.home-hero-card) .hero-copy { z-index:8; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-card:not(.home-hero-card) .shared-home-card-particles { display:none; } .hero-card:not(.home-hero-card) .home-hero-logo-cards-image { animation:none; transform:scaleY(1); } }
