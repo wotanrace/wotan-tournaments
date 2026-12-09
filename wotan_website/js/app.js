@@ -1056,6 +1056,10 @@
     });
   }
   const DEFAULT_HOME_HERO_CONFIG = {
+    logoLayers: {
+      desktop: { serpent:{x:0,y:0,z:0,scale:1}, cards:{x:0,y:-15,z:-2,scale:1}, skull:{x:0,y:18,z:3,scale:0.62}, wordmark:{x:0,y:-18,z:6,scale:0.86} },
+      mobile: { serpent:{x:0,y:0,z:0,scale:1}, cards:{x:0,y:-15,z:-2,scale:1}, skull:{x:0,y:18,z:3,scale:0.62}, wordmark:{x:0,y:-18,z:6,scale:0.86} }
+    },
     flags: { leftAngle: 60, rightAngle: -60, leftScale: 0.71, rightScale: 0.73, leftX: 15, leftY: -12.9, leftZ:73.9, rightX: -19.3, rightY: 23.1, rightZ:41.2, leftPerspective: 8, rightPerspective: -8 },
     mobileCanvas: { flags:{ leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 }, hummers:{ leftX:0,leftY:0,leftZ:0,leftScale:1,rightX:0,rightY:0,rightZ:0,rightScale:1 }, neon:{ z:0,scale:1,thickness:2 } },
     parallax: { mouseX: 100, mouseY: 100, gyroX: 100, gyroY: 100, scroll: 100, smoothing: 9, wallpaper:100, hummers:100, smoke:100, logo:100 },
@@ -1097,6 +1101,7 @@
     mobileCanvas.hummers = Object.assign({},base.mobileCanvas.hummers,mobileCanvas.hummers || {});
     mobileCanvas.neon = Object.assign({},base.mobileCanvas.neon,mobileCanvas.neon || {});
     const flags = Object.assign({}, base.flags, config.flags || {}, device === 'mobile' ? mobileCanvas.flags : {});
+    const logoLayers = Object.fromEntries(['desktop','mobile'].map(canvas => [canvas,Object.fromEntries(['serpent','cards','skull','wordmark'].map(part => [part,Object.assign({},base.logoLayers[canvas][part],config.logoLayers && config.logoLayers[canvas] && config.logoLayers[canvas][part] || {})]))]));
     const neon = {};
     ['desktop','mobile'].forEach(device => {
       const incoming = config.neon && config.neon[device] || {};
@@ -1115,6 +1120,7 @@
     const frameZ = value => `${(Number(value) || 0) * Math.min(box.width,box.height) / 100}px`;
     const hummers = hero.querySelector('.home-hero-hummers');
     const logo = hero.querySelector('.hero-logo-wrap');
+    const logoLayerParts = hero.querySelectorAll('.home-hero-logo-layer');
     const leftHummer = hero.querySelector('.home-hero-hummer-left');
     const rightHummer = hero.querySelector('.home-hero-hummer-right');
     if (hummers && logo && leftHummer && rightHummer && box.width > 0) {
@@ -1148,6 +1154,16 @@
       const flagScale = Math.max(.2,Math.min(1.5,Number(flags.leftScale) || base.flags.leftScale));
       hero.style.setProperty('--home-flag-anchor-offset',`${logoHalf + flagWidth * .08 * flagScale}px`);
     }
+    logoLayerParts.forEach(layer => {
+      const part = layer.dataset.logoPart;
+      const settings = logoLayers[device] && logoLayers[device][part];
+      if (!settings) return;
+      hero.style.setProperty(`--home-logo-${part}-x`,frameX(settings.x));
+      hero.style.setProperty(`--home-logo-${part}-y`,frameY(settings.y));
+      hero.style.setProperty(`--home-logo-${part}-z`,frameZ(settings.z));
+      const scale = Number(settings.scale);
+      hero.style.setProperty(`--home-logo-${part}-scale`,String(Number.isFinite(scale) ? scale : 1));
+    });
     const vars = {
       '--home-flag-left-angle': `${Number(flags.leftAngle) || 0}deg`,
       '--home-flag-right-angle': `${Number(flags.rightAngle) || 0}deg`,
@@ -1260,7 +1276,12 @@
               <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png?v=20261208heroadminxyz3" alt="">
             </div>
             <div class="hero-logo-wrap">
-              <img src="${root}assets/wotan_race_logo.png" alt="Wotan Race Logo">
+              <div class="home-hero-logo-stack" role="img" aria-label="Wotan Race logo">
+                <img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp" alt="">
+                <img class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards" src="${root}assets/wotan_race_cards.webp" alt="">
+                <img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp" alt="">
+                <img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp" alt="">
+              </div>
             </div>
             <div class="hero-copy">
               <p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p>
