@@ -5737,3 +5737,7 @@ input {
 @media (max-width:640px) {
   .portal-grid .portal-title-mobile-break { display:initial; }
 }
+
+
+/* Keep hero tag text while removing only its pill frame. */
+.hero-badge { border-color:transparent!important; background:transparent!important; box-shadow:none!important; }
