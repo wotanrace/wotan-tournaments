@@ -183,7 +183,7 @@
           if (data.parallaxRig.homepageHero && Number(window.WotanHomeHeroConfigRevision || 0) === heroRevisionAtFetch) {
             window.WotanHomeHeroConfig = data.parallaxRig.homepageHero;
             cacheHomeHeroConfig(window.WotanHomeHeroConfig);
-            applyHomeHeroEffects(document.querySelector('.home-hero-card'), window.WotanHomeHeroConfig);
+            applyHomeHeroConfigToPage(window.WotanHomeHeroConfig);
           }
           if (window.WotanParallaxStudio) window.WotanParallaxStudio.setRigConfig(data.parallaxRig);
         }
@@ -1271,6 +1271,14 @@
     hero.__homeHeroConfig = config;
   }
   window.WotanApplyHomeHeroEffects = applyHomeHeroEffects;
+  function applyHomeHeroConfigToPage(config) {
+    document.querySelectorAll('.home-hero-card, .hero-card:not(.home-hero-card)').forEach(hero => {
+      if (!hero.classList.contains('home-hero-card') && !hero.querySelector('.home-hero-logo-master')) {
+        ensureSharedHomeHeroComposition(hero);
+      }
+      applyHomeHeroEffects(hero,config);
+    });
+  }
 
   function renderHome(appEl) {
     const root = getRootPrefix();
@@ -3897,7 +3905,7 @@ function renderMediaComingSoonPage(appEl, opts) {
             window.WotanHomeHeroConfig = rig.homepageHero;
             window.WotanHomeHeroConfigRevision += 1;
             cacheHomeHeroConfig(rig.homepageHero);
-            applyHomeHeroEffects(document.querySelector('.home-hero-card'),rig.homepageHero);
+            applyHomeHeroConfigToPage(rig.homepageHero);
           }
         } catch (_) {}
       }
@@ -3905,7 +3913,7 @@ function renderMediaComingSoonPage(appEl, opts) {
         try {
           window.WotanHomeHeroConfig = JSON.parse(ev.newValue);
           window.WotanHomeHeroConfigRevision += 1;
-          applyHomeHeroEffects(document.querySelector('.home-hero-card'),window.WotanHomeHeroConfig);
+          applyHomeHeroConfigToPage(window.WotanHomeHeroConfig);
         } catch (_) {}
       }
       if (ev.key === SESSION_KEY) {
@@ -3969,7 +3977,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           if (config && Number(window.WotanHomeHeroConfigRevision || 0) === revisionAtFetch) {
             window.WotanHomeHeroConfig = config;
             cacheHomeHeroConfig(config);
-            applyHomeHeroEffects(document.querySelector('.home-hero-card'),config);
+            applyHomeHeroConfigToPage(config);
           }
         } catch (_) {}
         finally { refreshPending = false; }
