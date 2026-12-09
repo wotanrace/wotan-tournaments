@@ -1277,10 +1277,10 @@
             </div>
             <div class="hero-logo-wrap">
               <div class="home-hero-logo-stack" role="img" aria-label="Wotan Race logo">
-                <img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp" alt="">
-                <img class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards" src="${root}assets/wotan_race_cards.webp" alt="">
-                <img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp" alt="">
-                <img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp" alt="">
+                <img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp?v=20261209layeredlogo2" alt="">
+                <img class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards" src="${root}assets/wotan_race_cards.webp?v=20261209layeredlogo2" alt="">
+                <img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp?v=20261209layeredlogo2" alt="">
+                <img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp?v=20261209layeredlogo2" alt="">
               </div>
             </div>
             <div class="hero-copy">
