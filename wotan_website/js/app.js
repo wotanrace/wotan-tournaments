@@ -1174,6 +1174,13 @@
       if (leftHummer) hero.__homeHeroNeonResizeObserver.observe(leftHummer);
       if (rightHummer) hero.__homeHeroNeonResizeObserver.observe(rightHummer);
     }
+    if (!hero.__homeHeroDeviceQueryBound) {
+      const deviceQuery = window.matchMedia('(max-width:640px)');
+      const refreshDeviceLayout = () => applyHomeHeroEffects(hero,hero.__homeHeroConfig || incoming);
+      if (deviceQuery.addEventListener) deviceQuery.addEventListener('change',refreshDeviceLayout);
+      else if (deviceQuery.addListener) deviceQuery.addListener(refreshDeviceLayout);
+      hero.__homeHeroDeviceQueryBound = true;
+    }
     hero.__homeHeroConfig = config;
   }
   window.WotanApplyHomeHeroEffects = applyHomeHeroEffects;
@@ -3723,6 +3730,12 @@ function renderMediaComingSoonPage(appEl, opts) {
       window.history.replaceState(null, '', window.location.pathname.replace(/index\.html$/i, '') + window.location.search + window.location.hash);
     }
     window.addEventListener('storage', ev => {
+      if (ev.key === HOME_HERO_CACHE_KEY && ev.newValue) {
+        try {
+          window.WotanHomeHeroConfig = JSON.parse(ev.newValue);
+          applyHomeHeroEffects(document.querySelector('.home-hero-card'),window.WotanHomeHeroConfig);
+        } catch (_) {}
+      }
       if (ev.key === SESSION_KEY) {
         loadStoredSession();
         notifyAuthChange();
@@ -3766,5 +3779,27 @@ function renderMediaComingSoonPage(appEl, opts) {
     }
     renderHeaderAuthSlot();
     syncVaultFromServer();
+    if (pageType === 'home') {
+      let refreshPending = false;
+      const refreshSavedHero = async () => {
+        if (refreshPending || document.visibilityState === 'hidden') return;
+        refreshPending = true;
+        try {
+          const query = new URLSearchParams({ action:'parallaxRig', _:String(Date.now()) });
+          const response = await fetch(getApiUrl() + '?' + query.toString(),{cache:'no-store'});
+          const data = await response.json();
+          const config = data && data.ok && data.parallaxRig && data.parallaxRig.homepageHero;
+          if (config) {
+            window.WotanHomeHeroConfig = config;
+            cacheHomeHeroConfig(config);
+            applyHomeHeroEffects(document.querySelector('.home-hero-card'),config);
+          }
+        } catch (_) {}
+        finally { refreshPending = false; }
+      };
+      window.addEventListener('focus',refreshSavedHero);
+      document.addEventListener('visibilitychange',() => { if (document.visibilityState === 'visible') refreshSavedHero(); });
+      refreshSavedHero();
+    }
   });
 })();
