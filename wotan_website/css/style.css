@@ -5701,3 +5701,13 @@ input {
   .hero-card:not(.home-hero-card) .hero-copy { z-index:8; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-card:not(.home-hero-card) .shared-home-card-particles { display:none; } .hero-card:not(.home-hero-card) .home-hero-logo-cards-image { animation:none; transform:scaleY(1); } }
+
+/* Desktop competition cards: one title row, two prize rows. */
+@media (min-width:641px) {
+  .portal-grid .portal-title-mobile-break { display:none; }
+  .portal-grid .portal-card-prize .portal-prize-value,
+  .portal-grid .portal-card-prize .portal-prize-rewards { display:block!important; }
+}
+@media (max-width:640px) {
+  .portal-grid .portal-title-mobile-break { display:initial; }
+}
