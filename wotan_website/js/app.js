@@ -1127,13 +1127,13 @@
         rightEndX:incoming.rightEndX ?? incoming.rightEnd ?? fallback.rightEndX
       });
     });
-    const inner = hero.querySelector('.hero-inner') || hero;
+    const inner = hero.classList.contains('home-hero-card') ? (hero.querySelector('.hero-inner') || hero) : hero;
     const box = inner.getBoundingClientRect();
     const frameX = value => `${(Number(value) || 0) * box.width / 100}px`;
     const frameY = value => `${(Number(value) || 0) * box.height / 100}px`;
     const frameZ = value => `${(Number(value) || 0) * Math.min(box.width,box.height) / 100}px`;
     const hummers = hero.querySelector('.home-hero-hummers');
-    const logo = hero.querySelector('.hero-logo-wrap');
+    const logo = hero.querySelector('.home-hero-logo-master') || hero.querySelector('.hero-logo-wrap');
     const logoLayerParts = hero.querySelectorAll('.home-hero-logo-layer');
     const leftHummer = hero.querySelector('.home-hero-hummer-left');
     const rightHummer = hero.querySelector('.home-hero-hummer-right');
@@ -1213,15 +1213,17 @@
       element.style.top = `${y1 + (y2-y1)*(1-segmentScale)/2}%`;
       element.style.width = `${Math.hypot(dx,dy) * segmentScale}px`;
       element.style.height = `${device === 'mobile' ? neonThickness : 2}px`;
-      element.style.transform = `translateY(-50%) rotate(${Math.atan2(dy,dx)}rad) translateZ(${device === 'mobile' ? frameZ(mobileNeon.z) : '0px'})`;
+      element.style.transform = `translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) translateY(-50%) rotate(${Math.atan2(dy,dx)}rad) translateZ(${device === 'mobile' ? frameZ(mobileNeon.z) : '0px'})`;
       element.style.transformOrigin = 'left center';
     });
     if (!hero.__homeHeroNeonResizeObserver && window.ResizeObserver) {
       hero.__homeHeroNeonResizeObserver = new ResizeObserver(() => applyHomeHeroEffects(hero,hero.__homeHeroConfig || incoming));
       hero.__homeHeroNeonResizeObserver.observe(inner);
+      if (inner !== hero) hero.__homeHeroNeonResizeObserver.observe(hero);
       if (logo) hero.__homeHeroNeonResizeObserver.observe(logo);
       if (leftHummer) hero.__homeHeroNeonResizeObserver.observe(leftHummer);
       if (rightHummer) hero.__homeHeroNeonResizeObserver.observe(rightHummer);
+      hero.querySelectorAll('.home-hero-flag').forEach(flag => hero.__homeHeroNeonResizeObserver.observe(flag));
     }
     if (!hero.__homeHeroDeviceQueryBound) {
       const refreshDeviceLayout = () => applyHomeHeroEffects(hero,hero.__homeHeroConfig || incoming);
@@ -1421,17 +1423,64 @@
     renderHeaderAuthSlot();
   }
 
+  function ensureSharedHomeHeroComposition(hero) {
+    if (!hero || hero.classList.contains('home-hero-card') || hero.querySelector('.home-hero-logo-master')) return;
+    const root = getRootPrefix();
+    // Replace the page-specific single mark with the same independently
+    // positioned Home logo layers while keeping its tag and title intact.
+    hero.querySelectorAll('.hero-inner .hero-logo-wrap').forEach(logo => logo.remove());
+    hero.querySelectorAll('.home-hero-flags').forEach(flags => flags.remove());
+    hero.insertAdjacentHTML('beforeend', `
+      <div class="home-hero-hummers shared-home-hero-hummers" aria-hidden="true">
+        <img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt="">
+        <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
+      </div>
+      <div class="home-hero-smoke shared-home-hero-smoke" aria-hidden="true">
+        <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt="">
+        <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt="">
+      </div>
+      <div class="home-card-particles shared-home-card-particles" aria-hidden="true">
+        <span class="home-falling-card" style="--card-left:12%;--fall-delay:-2s;--fall-time:10s;--spin-time:3.6s;--card-drift:22px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+        <span class="home-falling-card" style="--card-left:37%;--fall-delay:-6s;--fall-time:11s;--spin-time:4s;--card-drift:-18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+        <span class="home-falling-card" style="--card-left:68%;--fall-delay:-4s;--fall-time:10.5s;--spin-time:3.8s;--card-drift:18px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+        <span class="home-falling-card" style="--card-left:89%;--fall-delay:-8s;--fall-time:12s;--spin-time:4.2s;--card-drift:-20px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
+      </div>
+      <div class="home-hero-flags shared-home-hero-flags" aria-hidden="true">
+        <img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt="">
+        <img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt="">
+      </div>
+      <div class="home-hero-wheel-neon home-hero-wheel-neon-left shared-home-hero-wheel-neon" aria-hidden="true"></div>
+      <div class="home-hero-wheel-neon home-hero-wheel-neon-right shared-home-hero-wheel-neon" aria-hidden="true"></div>
+      <div class="hero-logo-wrap home-hero-logo-master shared-home-hero-logo">
+        <div class="home-hero-logo-stack" role="img" aria-label="Wotan Race logo">
+          <img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp" alt="">
+          <div class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards"><img class="home-hero-logo-cards-image" src="${root}assets/wotan_race_cards.webp" alt=""></div>
+          <img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp" alt="">
+          <img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp" alt="">
+        </div>
+      </div>`);
+    applyHomeHeroEffects(hero,window.WotanHomeHeroConfig);
+    initHomeHeroParallax(hero);
+    hero.querySelectorAll('.home-hero-flag').forEach(flag => {
+      if (!flag.complete) flag.addEventListener('load',() => applyHomeHeroEffects(hero,hero.__homeHeroConfig || window.WotanHomeHeroConfig),{ once:true });
+    });
+  }
+
   function initHomeHeroParallax(hero) {
     if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (hero.__homeHeroParallaxBound) return;
     hero.__homeHeroParallaxBound = true;
     const wallpaper = hero.querySelector('.home-hero-wallpaper') || hero.querySelector('.hero-bg-art');
+    const logoLayer = hero.querySelector('.home-hero-logo-master') || hero.querySelector('.hero-logo-wrap');
     const layers = [
       [wallpaper, 3, 2, 'wallpaper'],
       ['.home-hero-hummer-left', 2, -2],
       ['.home-hero-hummer-right', 2, -2],
       ['.home-hero-smoke', -10, -4],
-      ['.hero-logo-wrap', 2, -2]
+      ['.home-hero-wheel-neon-left', 1, 1, 'hummers'],
+      ['.home-hero-wheel-neon-right', 1, 1, 'hummers'],
+      ['.home-hero-flags', 1, 1, 'logo'],
+      [logoLayer, 2, -2, 'logo']
     ].map(([selectorOrElement, xScale, yScale, explicitGroup]) => ({ element: typeof selectorOrElement === 'string' ? hero.querySelector(selectorOrElement) : selectorOrElement, xScale, yScale, group: explicitGroup || (typeof selectorOrElement === 'string' && selectorOrElement.includes('hummer') ? 'hummers' : typeof selectorOrElement === 'string' && selectorOrElement.includes('smoke') ? 'smoke' : 'logo') })).filter(layer => layer.element);
     const clamp = value => Math.max(-1, Math.min(1, value));
     let targetX = 0;
@@ -3764,7 +3813,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261209sharedhero1';
+      s.src = root + 'js/app_vault.js?v=20261209sharedhero3';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
@@ -3779,7 +3828,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const invoke = () => {
       if (window.WotanVaultPages && typeof window.WotanVaultPages[fnName] === 'function') {
         window.WotanVaultPages[fnName](appEl, getVaultPageCtx(), extraArg);
-        appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(initHomeHeroParallax);
+        appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(ensureSharedHomeHeroComposition);
         return true;
       }
       return false;
@@ -3865,7 +3914,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       const key = document.body.dataset.event || params.get('event') || 'bayview';
       renderEventPage(appEl, key);
     }
-    if (pageType !== 'home') appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(initHomeHeroParallax);
+    if (pageType !== 'home') appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(ensureSharedHomeHeroComposition);
     renderHeaderAuthSlot();
     syncVaultFromServer();
     if (pageType === 'home') {
