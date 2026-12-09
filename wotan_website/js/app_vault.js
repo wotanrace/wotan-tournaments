@@ -44,6 +44,20 @@
       };
     }
 
+    // Canvas edits publish locally before network persistence so every open view updates immediately.
+    function publishCanvasRigDraft(rig) {
+      if (!rig || typeof rig !== 'object') return;
+      window.WotanParallaxRigConfig = rig;
+      if (window.WotanCacheParallaxRigConfig) window.WotanCacheParallaxRigConfig(rig);
+      if (!rig.homepageHero) return;
+      const homeHero = normalizeHomeHeroConfig(rig.homepageHero);
+      window.WotanHomeHeroConfig = homeHero;
+      if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(homeHero);
+      document.querySelectorAll('.home-hero-card').forEach(hero => {
+        if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(hero,homeHero);
+      });
+    }
+
     function canEditOwnAvatar(u) {
       return Boolean(u && vaultState.sessionToken && !u.needsNickname);
     }
@@ -180,6 +194,7 @@
         adminState.parallaxRigLoaded = Boolean(rigData && rigData.ok);
         adminState.parallaxRig = rigData && rigData.parallaxRig && typeof rigData.parallaxRig === 'object' ? rigData.parallaxRig : {};
         adminState.homeHero = normalizeHomeHeroConfig(adminState.parallaxRig.homepageHero);
+        if (window.WotanCacheParallaxRigConfig && adminState.parallaxRigLoaded) window.WotanCacheParallaxRigConfig(adminState.parallaxRig);
         if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
         adminState.books = bData;
         adminState.crews = crewData && Array.isArray(crewData.crews) ? crewData.crews : [];
@@ -1456,13 +1471,18 @@
             }
             const btn = document.getElementById('admSaveHomeHeroBtn');
             if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+            const previousRig = adminState.parallaxRig || {};
+            let saveAccepted = false;
             try {
               const payload = Object.assign({}, adminState.parallaxRig || {}, { homepageHero: next });
+              publishCanvasRigDraft(payload);
               const result = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
               if (!result || !result.ok) {
+                publishCanvasRigDraft(previousRig);
                 setAdminStatus('error', (result && result.error) || 'Unable to save Home Hero settings.');
                 return;
               }
+              saveAccepted = true;
               const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(res => res.json());
               if (!verified || !verified.ok || !verified.parallaxRig || !verified.parallaxRig.homepageHero) {
                 setAdminStatus('error', 'Save returned success, but the saved Home Hero settings could not be verified.');
@@ -1476,16 +1496,17 @@
               if (!flagsMatch || !mobileFlagsMatch || !mobileHummersMatch || !mobileNeonMatch) {
                 adminState.parallaxRig = verified.parallaxRig;
                 adminState.homeHero = verifiedHomeHero;
+                publishCanvasRigDraft(verified.parallaxRig);
                 setAdminStatus('error', 'Saved Home Hero canvas values do not match the values entered.');
                 return;
               }
               adminState.parallaxRig = verified.parallaxRig;
               adminState.homeHero = verifiedHomeHero;
-              window.WotanHomeHeroConfig = adminState.homeHero;
-              if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
+              publishCanvasRigDraft(verified.parallaxRig);
               if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(document.querySelector('.admin-home-hero-preview'), adminState.homeHero);
               setAdminStatus('success', 'Home Hero settings saved to the shared Google Sheets configuration.');
             } catch (err) {
+              if (!saveAccepted) publishCanvasRigDraft(previousRig);
               setAdminStatus('error', 'Network error saving Home Hero settings.');
             } finally {
               if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'SAVE HOME HERO SETTINGS >>>'; }
@@ -1498,8 +1519,11 @@
           if (pxRoot && window.WotanParallaxStudio) {
             window.WotanParallaxStudio.mountAdminStudio(pxRoot, {
               onSaveRig: async (rigPayload, statusEl) => {
+                const previousRig = adminState.parallaxRig || {};
+                let saveAccepted = false;
                 try {
                   const payload = Object.assign({}, adminState.parallaxRig || {}, rigPayload || {});
+                  publishCanvasRigDraft(payload);
                   const res = await apiPostAction({
                     action: 'saveParallaxRig',
                     sessionToken: vaultState.sessionToken,
@@ -1507,10 +1531,12 @@
                   });
                   if (!res || !res.ok) {
                     const errMsg = (res && res.error) || 'Erro ao salvar Rig no Google Sheets (atualize Code.gs).';
+                    publishCanvasRigDraft(previousRig);
                     if (statusEl) statusEl.textContent = errMsg;
                     setAdminStatus('error', errMsg);
                     return false;
                   }
+                  saveAccepted = true;
                   const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(response => response.json());
                   if (!verified || !verified.ok || !verified.parallaxRig) {
                     const errMsg = 'Rig save returned success, but the saved configuration could not be reloaded.';
@@ -1520,11 +1546,11 @@
                   }
                   adminState.parallaxRig = verified.parallaxRig;
                   adminState.homeHero = normalizeHomeHeroConfig(verified.parallaxRig.homepageHero);
-                  window.WotanHomeHeroConfig = adminState.homeHero;
-                  if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
+                  publishCanvasRigDraft(verified.parallaxRig);
                   setAdminStatus('success', 'Parallax Rig Web & Mobile + Noir salvo no Google Sheets!');
                   return true;
                 } catch (err) {
+                  if (!saveAccepted) publishCanvasRigDraft(previousRig);
                   if (statusEl) statusEl.textContent = 'Erro de rede ao salvar Rig.';
                   setAdminStatus('error', 'Erro de rede ao salvar Rig.');
                   return false;

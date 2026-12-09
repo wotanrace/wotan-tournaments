@@ -164,6 +164,8 @@
   async function syncVaultFromServer() {
     const apiUrl = getApiUrl();
     if (!apiUrl) return null;
+    const heroRevisionAtFetch = Number(window.WotanHomeHeroConfigRevision || 0);
+    const rigRevisionAtFetch = Number(window.WotanParallaxRigRevision || 0);
     try {
       const query = new URLSearchParams({ action:'vault', _:String(Date.now()) });
       if (vaultState.sessionToken) query.set('session', vaultState.sessionToken);
@@ -176,13 +178,14 @@
         if (data.googleClientId) vaultState.googleClientId = data.googleClientId;
         if (data.githubClientId) vaultState.githubClientId = data.githubClientId;
         if (data.hasGeminiKey !== undefined) vaultState.hasGeminiKey = Boolean(data.hasGeminiKey);
-        if (data.parallaxRig && data.parallaxRig.homepageHero) {
-          window.WotanHomeHeroConfig = data.parallaxRig.homepageHero;
-          cacheHomeHeroConfig(window.WotanHomeHeroConfig);
-          applyHomeHeroEffects(document.querySelector('.home-hero-card'), window.WotanHomeHeroConfig);
-        }
-        if (data.parallaxRig && window.WotanParallaxStudio) {
-          window.WotanParallaxStudio.setRigConfig(data.parallaxRig);
+        if (data.parallaxRig && Number(window.WotanParallaxRigRevision || 0) === rigRevisionAtFetch) {
+          cacheParallaxRigConfig(data.parallaxRig);
+          if (data.parallaxRig.homepageHero && Number(window.WotanHomeHeroConfigRevision || 0) === heroRevisionAtFetch) {
+            window.WotanHomeHeroConfig = data.parallaxRig.homepageHero;
+            cacheHomeHeroConfig(window.WotanHomeHeroConfig);
+            applyHomeHeroEffects(document.querySelector('.home-hero-card'), window.WotanHomeHeroConfig);
+          }
+          if (window.WotanParallaxStudio) window.WotanParallaxStudio.setRigConfig(data.parallaxRig);
         }
         if (vaultState.sessionToken && !data.user) {
           saveStoredSession('', null);
@@ -1059,7 +1062,22 @@
     neon: { desktop: { leftStartX:29,leftStartY:61,leftEndX:43,leftEndY:61,rightStartX:57,rightStartY:61,rightEndX:71,rightEndY:61 }, mobile: { leftStartX:14,leftStartY:56,leftEndX:35,leftEndY:56,rightStartX:65,rightStartY:56,rightEndX:86,rightEndY:56 } }
   };
   const HOME_HERO_CACHE_KEY = 'wotan_home_hero_config_v3';
+  const PARALLAX_RIG_CACHE_KEY = 'wotan_parallax_rig_config_v1';
+  window.WotanHomeHeroConfigRevision = Number(window.WotanHomeHeroConfigRevision || 0);
+  window.WotanParallaxRigRevision = Number(window.WotanParallaxRigRevision || 0);
+  function cacheParallaxRigConfig(config) {
+    if (!config || typeof config !== 'object') return;
+    window.WotanParallaxRigRevision += 1;
+    window.WotanParallaxRigConfig = config;
+    try { localStorage.setItem(PARALLAX_RIG_CACHE_KEY, JSON.stringify(config)); } catch (e) {}
+  }
+  window.WotanCacheParallaxRigConfig = cacheParallaxRigConfig;
+  try {
+    const cachedRig = localStorage.getItem(PARALLAX_RIG_CACHE_KEY);
+    if (cachedRig) window.WotanParallaxRigConfig = JSON.parse(cachedRig);
+  } catch (e) {}
   function cacheHomeHeroConfig(config) {
+    window.WotanHomeHeroConfigRevision += 1;
     try { localStorage.setItem(HOME_HERO_CACHE_KEY, JSON.stringify(config || DEFAULT_HOME_HERO_CONFIG)); } catch (e) {}
   }
   try {
@@ -3730,9 +3748,24 @@ function renderMediaComingSoonPage(appEl, opts) {
       window.history.replaceState(null, '', window.location.pathname.replace(/index\.html$/i, '') + window.location.search + window.location.hash);
     }
     window.addEventListener('storage', ev => {
+      if (ev.key === PARALLAX_RIG_CACHE_KEY && ev.newValue) {
+        try {
+          const rig = JSON.parse(ev.newValue);
+          window.WotanParallaxRigRevision += 1;
+          window.WotanParallaxRigConfig = rig;
+          if (window.WotanParallaxStudio) window.WotanParallaxStudio.setRigConfig(rig);
+          if (rig.homepageHero) {
+            window.WotanHomeHeroConfig = rig.homepageHero;
+            window.WotanHomeHeroConfigRevision += 1;
+            cacheHomeHeroConfig(rig.homepageHero);
+            applyHomeHeroEffects(document.querySelector('.home-hero-card'),rig.homepageHero);
+          }
+        } catch (_) {}
+      }
       if (ev.key === HOME_HERO_CACHE_KEY && ev.newValue) {
         try {
           window.WotanHomeHeroConfig = JSON.parse(ev.newValue);
+          window.WotanHomeHeroConfigRevision += 1;
           applyHomeHeroEffects(document.querySelector('.home-hero-card'),window.WotanHomeHeroConfig);
         } catch (_) {}
       }
@@ -3750,6 +3783,9 @@ function renderMediaComingSoonPage(appEl, opts) {
     loadStoredSession();
     const appEl = document.getElementById('app');
     if (!appEl) return;
+    if (window.WotanParallaxRigConfig && window.WotanParallaxStudio) {
+      window.WotanParallaxStudio.setRigConfig(window.WotanParallaxRigConfig);
+    }
     const pageType = document.body.dataset.page || 'event';
     if (pageType === 'home') renderHome(appEl);
     else if (pageType === 'goat-cup') mountVaultPage('renderGoatCupPage', appEl);
@@ -3784,12 +3820,13 @@ function renderMediaComingSoonPage(appEl, opts) {
       const refreshSavedHero = async () => {
         if (refreshPending || document.visibilityState === 'hidden') return;
         refreshPending = true;
+        const revisionAtFetch = Number(window.WotanHomeHeroConfigRevision || 0);
         try {
           const query = new URLSearchParams({ action:'parallaxRig', _:String(Date.now()) });
           const response = await fetch(getApiUrl() + '?' + query.toString(),{cache:'no-store'});
           const data = await response.json();
           const config = data && data.ok && data.parallaxRig && data.parallaxRig.homepageHero;
-          if (config) {
+          if (config && Number(window.WotanHomeHeroConfigRevision || 0) === revisionAtFetch) {
             window.WotanHomeHeroConfig = config;
             cacheHomeHeroConfig(config);
             applyHomeHeroEffects(document.querySelector('.home-hero-card'),config);
