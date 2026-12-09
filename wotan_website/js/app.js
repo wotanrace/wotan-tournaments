@@ -1091,7 +1091,7 @@
     const leftHummer = hero.querySelector('.home-hero-hummer-left');
     const rightHummer = hero.querySelector('.home-hero-hummer-right');
     if (hummers && logo && leftHummer && rightHummer && box.width > 0) {
-      const logoSide = Math.min(200,box.width * .36);
+      const logoSide = Math.min(200,box.width * .44);
       logo.style.width = `${logoSide}px`;
       logo.style.height = `${logoSide}px`;
       const logoHalf = logoSide / 2;
@@ -1347,8 +1347,8 @@
     if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const layers = [
       ['.home-hero-wallpaper', 3, 2],
-      ['.home-hero-hummer-left', -7, 3],
-      ['.home-hero-hummer-right', 7, 3],
+      ['.home-hero-hummer-left', 2, -2],
+      ['.home-hero-hummer-right', 2, -2],
       ['.home-hero-smoke', -10, -4],
       ['.home-hero-card .hero-logo-wrap', 2, -2]
     ].map(([selector, xScale, yScale]) => ({ element: hero.querySelector(selector), xScale, yScale, group: selector.includes('wallpaper') ? 'wallpaper' : selector.includes('hummer') ? 'hummers' : selector.includes('smoke') ? 'smoke' : 'logo' })).filter(layer => layer.element);
