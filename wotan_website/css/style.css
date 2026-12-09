@@ -5720,11 +5720,19 @@ input {
     border-top:1px solid #45454e;
     font-size:.82rem;
     line-height:1.18;
-    text-align:justify!important;
-    text-align-last:justify!important;
+    text-align:center!important;
+    text-align-last:center!important;
+    letter-spacing:.055em!important;
+    word-spacing:normal!important;
   }
   .portal-grid .portal-card-prize .portal-prize-value,
-  .portal-grid .portal-card-prize .portal-prize-rewards { display:block!important; }
+  .portal-grid .portal-card-prize .portal-prize-rewards {
+    display:block!important;
+    text-align:center!important;
+    text-align-last:center!important;
+    letter-spacing:inherit;
+    word-spacing:normal!important;
+  }
 }
 @media (max-width:640px) {
   .portal-grid .portal-title-mobile-break { display:initial; }
