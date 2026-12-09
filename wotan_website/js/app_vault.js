@@ -1446,7 +1446,8 @@
           renderLogoLayerStacks(adminState.homeHero);
           const positionNeonHandles = config => {
             if (!preview) return;
-            const device = preview.dataset.homeHeroPreviewMode || (window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop');
+            const renderedWidth = preview.getBoundingClientRect().width;
+            const device = preview.dataset.homeHeroPreviewMode || ((renderedWidth || window.innerWidth) <= 640 ? 'mobile' : 'desktop');
             const n = config.neon[device];
             const points = { leftStart:['leftStartX','leftStartY'],leftEnd:['leftEndX','leftEndY'],rightStart:['rightStartX','rightStartY'],rightEnd:['rightEndX','rightEndY'] };
             preview.querySelectorAll(`.admin-home-hero-neon-dot[data-neon-device="${device}"]`).forEach(dot => {

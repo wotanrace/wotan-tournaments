@@ -1091,11 +1091,18 @@
     window.WotanHomeHeroConfig = DEFAULT_HOME_HERO_CONFIG;
   }
   window.WotanCacheHomeHeroConfig = cacheHomeHeroConfig;
+  function getHomeHeroCanvasDevice(hero) {
+    if (hero && (hero.dataset.homeHeroPreviewMode === 'mobile' || hero.dataset.homeHeroPreviewMode === 'desktop')) {
+      return hero.dataset.homeHeroPreviewMode;
+    }
+    const renderedWidth = hero ? hero.getBoundingClientRect().width : 0;
+    return (renderedWidth || window.innerWidth) <= 640 ? 'mobile' : 'desktop';
+  }
   function applyHomeHeroEffects(hero, incoming) {
     if (!hero) return;
     const base = DEFAULT_HOME_HERO_CONFIG;
     const config = incoming && typeof incoming === 'object' ? incoming : base;
-    const device = hero.dataset.homeHeroPreviewMode || (window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop');
+    const device = getHomeHeroCanvasDevice(hero);
     const mobileCanvas = Object.assign({},base.mobileCanvas,config.mobileCanvas || {});
     mobileCanvas.flags = Object.assign({},base.mobileCanvas.flags,mobileCanvas.flags || {});
     mobileCanvas.hummers = Object.assign({},base.mobileCanvas.hummers,mobileCanvas.hummers || {});
@@ -1210,10 +1217,8 @@
       if (rightHummer) hero.__homeHeroNeonResizeObserver.observe(rightHummer);
     }
     if (!hero.__homeHeroDeviceQueryBound) {
-      const deviceQuery = window.matchMedia('(max-width:640px)');
       const refreshDeviceLayout = () => applyHomeHeroEffects(hero,hero.__homeHeroConfig || incoming);
-      if (deviceQuery.addEventListener) deviceQuery.addEventListener('change',refreshDeviceLayout);
-      else if (deviceQuery.addListener) deviceQuery.addListener(refreshDeviceLayout);
+      window.addEventListener('resize',refreshDeviceLayout,{ passive:true });
       hero.__homeHeroDeviceQueryBound = true;
     }
     hero.__homeHeroConfig = config;
