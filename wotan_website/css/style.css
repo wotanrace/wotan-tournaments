@@ -4139,6 +4139,10 @@ input {
   }
 
   .social-card.discord-wide {
+    grid-column: auto;
+  }
+
+  .social-card.discord-wide {
     flex-direction: column;
     align-items: stretch;
   }
