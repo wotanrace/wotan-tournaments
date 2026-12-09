@@ -1438,6 +1438,23 @@
         element.style.setProperty('--parallax-x', `${(currentX * xScale * gainX * layerGain).toFixed(2)}px`);
         element.style.setProperty('--parallax-y', `${(currentY * yScale * gainY * layerGain).toFixed(2)}px`);
       });
+      const logoGain = (Number(settings.logo) || 0) / 100;
+      const logoMotionX = currentX * gainX * logoGain;
+      const logoMotionY = currentY * gainY * logoGain;
+      const skull = hero.querySelector('.home-hero-logo-skull');
+      const wordmark = hero.querySelector('.home-hero-logo-wordmark');
+      if (skull) {
+        skull.style.setProperty('--home-logo-skull-parallax-x', `${(-logoMotionX * 3).toFixed(2)}px`);
+        skull.style.setProperty('--home-logo-skull-parallax-y', `${(logoMotionY * 2.2).toFixed(2)}px`);
+        skull.style.setProperty('--home-logo-skull-rotate-x', `${(logoMotionY * -4).toFixed(2)}deg`);
+        skull.style.setProperty('--home-logo-skull-rotate-y', `${(logoMotionX * 5).toFixed(2)}deg`);
+      }
+      if (wordmark) {
+        wordmark.style.setProperty('--home-logo-wordmark-parallax-x', `${(logoMotionX * 4).toFixed(2)}px`);
+        wordmark.style.setProperty('--home-logo-wordmark-parallax-y', `${(logoMotionY * -2.8).toFixed(2)}px`);
+        wordmark.style.setProperty('--home-logo-wordmark-rotate-x', `${(logoMotionY * 3).toFixed(2)}deg`);
+        wordmark.style.setProperty('--home-logo-wordmark-rotate-y', `${(logoMotionX * -4).toFixed(2)}deg`);
+      }
       if (Math.abs(targetX - currentX) > 0.02 || Math.abs(targetY - currentY) > 0.02) frameId = requestAnimationFrame(paint);
     };
     const moveTo = (x, y, mode) => {
