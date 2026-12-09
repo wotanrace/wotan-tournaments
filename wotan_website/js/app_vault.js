@@ -12,6 +12,7 @@
     } = ctx || {};
     const HOME_HERO_DEFAULTS = {
       flags: { leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 },
+      mobileCanvas: { flags:{ leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 }, hummers:{ leftX:0,leftY:0,leftZ:0,leftScale:1,rightX:0,rightY:0,rightZ:0,rightScale:1 }, neon:{ z:0,scale:1,thickness:2 } },
       parallax: { mouseX:100, mouseY:100, gyroX:100, gyroY:100, scroll:100, smoothing:9, wallpaper:100, hummers:100, smoke:100, logo:100 },
       neon: { desktop:{ leftStartX:29,leftStartY:61,leftEndX:43,leftEndY:61,rightStartX:57,rightStartY:61,rightEndX:71,rightEndY:61 }, mobile:{ leftStartX:14,leftStartY:56,leftEndX:35,leftEndY:56,rightStartX:65,rightStartY:56,rightEndX:86,rightEndY:56 } }
     };
@@ -24,6 +25,11 @@
       }));
       return {
         flags:mergeNumbers(HOME_HERO_DEFAULTS.flags,config.flags),
+        mobileCanvas:{
+          flags:mergeNumbers(HOME_HERO_DEFAULTS.mobileCanvas.flags,config.mobileCanvas && config.mobileCanvas.flags),
+          hummers:mergeNumbers(HOME_HERO_DEFAULTS.mobileCanvas.hummers,config.mobileCanvas && config.mobileCanvas.hummers),
+          neon:mergeNumbers(HOME_HERO_DEFAULTS.mobileCanvas.neon,config.mobileCanvas && config.mobileCanvas.neon)
+        },
         parallax:mergeNumbers(HOME_HERO_DEFAULTS.parallax,config.parallax),
         neon:Object.fromEntries(['desktop','mobile'].map(device => {
           const incoming = config.neon && config.neon[device] || {};
@@ -354,7 +360,7 @@
         const c = normalizeHomeHeroConfig(adminState.homeHero);
         const field = (path, label, value, min, max, step, unit = '') => {
           const displayUnit = unit || (path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') ? '%' : '');
-          const freeAxis = /^flags\.(left|right)(X|Y|Z)$/.test(path);
+          const freeAxis = /^(?:flags|mobileCanvas\.flags)\.(left|right)(X|Y|Z)$/.test(path) || /^mobileCanvas\.hummers\.(left|right)(X|Y|Z)$/.test(path);
           const rangeMin = freeAxis ? -100 : min;
           const rangeMax = freeAxis ? 100 : max;
           const valueUnit = freeAxis ? '%' : displayUnit;
@@ -375,6 +381,24 @@
             ['flags.rightPerspective','RIGHT 3D ANGLE',c.flags.rightPerspective,-60,60,1]
           ]
         };
+        const mobileFlagColumns = {
+          left: [
+            ['mobileCanvas.flags.leftAngle','LEFT FLAG ANGLE',c.mobileCanvas.flags.leftAngle,-90,90,1],
+            ['mobileCanvas.flags.leftScale','LEFT FLAG SCALE',c.mobileCanvas.flags.leftScale,0.2,1.5,0.01],
+            ['mobileCanvas.flags.leftX','LEFT FLAG X (%)',c.mobileCanvas.flags.leftX,-100,100,0.1],['mobileCanvas.flags.leftY','LEFT FLAG Y (%)',c.mobileCanvas.flags.leftY,-100,100,0.1],['mobileCanvas.flags.leftZ','LEFT FLAG Z (%)',c.mobileCanvas.flags.leftZ,-100,100,0.1],
+            ['mobileCanvas.flags.leftPerspective','LEFT 3D ANGLE',c.mobileCanvas.flags.leftPerspective,-60,60,1]
+          ],
+          right: [
+            ['mobileCanvas.flags.rightAngle','RIGHT FLAG ANGLE',c.mobileCanvas.flags.rightAngle,-90,90,1],
+            ['mobileCanvas.flags.rightScale','RIGHT FLAG SCALE',c.mobileCanvas.flags.rightScale,0.2,1.5,0.01],
+            ['mobileCanvas.flags.rightX','RIGHT FLAG X (%)',c.mobileCanvas.flags.rightX,-100,100,0.1],['mobileCanvas.flags.rightY','RIGHT FLAG Y (%)',c.mobileCanvas.flags.rightY,-100,100,0.1],['mobileCanvas.flags.rightZ','RIGHT FLAG Z (%)',c.mobileCanvas.flags.rightZ,-100,100,0.1],
+            ['mobileCanvas.flags.rightPerspective','RIGHT 3D ANGLE',c.mobileCanvas.flags.rightPerspective,-60,60,1]
+          ]
+        };
+        const mobileHummerColumns = {
+          left: ['X','Y','Z'].map(axis => [`mobileCanvas.hummers.left${axis}`,`LEFT HUMMER ${axis} (%)`,c.mobileCanvas.hummers[`left${axis}`],-100,100,0.1,'%']).concat([['mobileCanvas.hummers.leftScale','LEFT HUMMER SCALE',c.mobileCanvas.hummers.leftScale,0.2,2.5,0.01]]),
+          right: ['X','Y','Z'].map(axis => [`mobileCanvas.hummers.right${axis}`,`RIGHT HUMMER ${axis} (%)`,c.mobileCanvas.hummers[`right${axis}`],-100,100,0.1,'%']).concat([['mobileCanvas.hummers.rightScale','RIGHT HUMMER SCALE',c.mobileCanvas.hummers.rightScale,0.2,2.5,0.01]])
+        };
         const parallax = [
           ['parallax.mouseX','MOUSE X INTENSITY (%)',c.parallax.mouseX,0,200,1],['parallax.mouseY','MOUSE Y INTENSITY (%)',c.parallax.mouseY,0,200,1],
           ['parallax.gyroX','GYROSCOPE X INTENSITY (%)',c.parallax.gyroX,0,200,1],['parallax.gyroY','GYROSCOPE Y INTENSITY (%)',c.parallax.gyroY,0,200,1],
@@ -391,10 +415,16 @@
           return `<div class="admin-home-hero-neon-handles" data-neon-handles="${device}"><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftStart" style="left:${n.leftStartX}%;top:${n.leftStartY}%">A</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftEnd" style="left:${n.leftEndX}%;top:${n.leftEndY}%">B</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightStart" style="left:${n.rightStartX}%;top:${n.rightStartY}%">C</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightEnd" style="left:${n.rightEndX}%;top:${n.rightEndY}%">D</button></div>`;
         };
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
-          <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap"><img src="${root}assets/wotan_race_logo.png" alt=""></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header></div></section>
-          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HOME HERO //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${flagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${flagColumns.right.map(item => field(...item)).join('')}</div></div></div></section>
+          <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview" data-home-hero-preview-mode="desktop"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap"><img src="${root}assets/wotan_race_logo.png" alt=""></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header><div class="admin-home-hero-canvas-tabs"><button type="button" class="admin-action-btn is-active" data-home-hero-canvas-tab="desktop">DESKTOP CANVAS</button><button type="button" class="admin-action-btn" data-home-hero-canvas-tab="mobile">MOBILE CANVAS</button></div></div></section>
+          <div class="admin-home-hero-canvas-panel" data-home-hero-canvas-panel="desktop">
+            <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">DESKTOP CANVAS //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${flagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${flagColumns.right.map(item => field(...item)).join('')}</div></div><div class="admin-home-hero-neon">${neonRows('desktop')}</div></div></section>
+          </div>
+          <div class="admin-home-hero-canvas-panel" data-home-hero-canvas-panel="mobile" hidden>
+            <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">MOBILE CANVAS //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${mobileFlagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${mobileFlagColumns.right.map(item => field(...item)).join('')}</div></div></div></section>
+            <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">MOBILE HUMMERS //</span> POSITION &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT HUMMER</h3>${mobileHummerColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT HUMMER</h3>${mobileHummerColumns.right.map(item => field(...item)).join('')}</div></div></div></section>
+            <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">MOBILE NEON //</span> X, Y, Z &amp; SCALE</div><div class="hud-card-body admin-home-hero-neon">${neonRows('mobile')}<div class="admin-home-hero-grid">${field('mobileCanvas.neon.z','NEON Z (%)',c.mobileCanvas.neon.z,-100,100,0.1,'%')}${field('mobileCanvas.neon.scale','NEON LENGTH SCALE',c.mobileCanvas.neon.scale,0.2,3,0.01,'×')}${field('mobileCanvas.neon.thickness','NEON THICKNESS',c.mobileCanvas.neon.thickness,1,12,0.5,'px')}</div></div></section>
+          </div>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">PARALLAX //</span> MOUSE • GYROSCOPE • SCROLL</div><div class="hud-card-body"><div class="admin-home-hero-grid">${parallax.map(item => field(...item)).join('')}</div></div></section>
-          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">NEON //</span> START &amp; END POSITIONS INSIDE THE FRAME</div><div class="hud-card-body admin-home-hero-neon">${neonRows('desktop')}${neonRows('mobile')}</div></section>
           <div class="admin-home-hero-save"><button type="submit" id="admSaveHomeHeroBtn" class="submit-btn">SAVE HOME HERO SETTINGS &gt;&gt;&gt;</button><span>Values save to the shared parallax configuration.</span></div>
         </form>`;
       }
@@ -1307,6 +1337,16 @@
           let previewPointerX = 0;
           let previewPointerY = 0;
           let activeNeonHandle = null;
+          form.querySelectorAll('[data-home-hero-canvas-tab]').forEach(tab => tab.addEventListener('click', () => {
+            const mode = tab.dataset.homeHeroCanvasTab;
+            form.querySelectorAll('[data-home-hero-canvas-tab]').forEach(item => item.classList.toggle('is-active',item === tab));
+            form.querySelectorAll('[data-home-hero-canvas-panel]').forEach(panel => { panel.hidden = panel.dataset.homeHeroCanvasPanel !== mode; });
+            if (preview) {
+              preview.dataset.homeHeroPreviewMode = mode;
+              if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview,adminState.homeHero);
+              positionNeonHandles(adminState.homeHero);
+            }
+          }));
           const syncControlPair = (path, value) => {
             const entry = form.querySelector(`[data-home-hero-setting="${path}"]`);
             const slider = form.querySelector(`[data-home-hero-slider="${path}"]`);
@@ -1319,7 +1359,7 @@
           };
           const positionNeonHandles = config => {
             if (!preview) return;
-            const device = window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop';
+            const device = preview.dataset.homeHeroPreviewMode || (window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop');
             const n = config.neon[device];
             const points = { leftStart:['leftStartX','leftStartY'],leftEnd:['leftEndX','leftEndY'],rightStart:['rightStartX','rightStartY'],rightEnd:['rightEndX','rightEndY'] };
             preview.querySelectorAll(`.admin-home-hero-neon-dot[data-neon-device="${device}"]`).forEach(dot => {
@@ -1333,8 +1373,8 @@
             const p = normalizeHomeHeroConfig(adminState.homeHero).parallax;
             const layers = [
               ['.home-hero-wallpaper',3,2,'wallpaper'],
-              ['.home-hero-hummer-left',-7,3,'hummers'],
-              ['.home-hero-hummer-right',7,3,'hummers'],
+              ['.home-hero-hummer-left',2,-2,'hummers'],
+              ['.home-hero-hummer-right',2,-2,'hummers'],
               ['.home-hero-smoke',-10,-4,'smoke'],
               ['.hero-logo-wrap',2,-2,'logo']
             ];
@@ -1430,10 +1470,13 @@
               }
               const verifiedHomeHero = normalizeHomeHeroConfig(verified.parallaxRig.homepageHero);
               const flagsMatch = Object.entries(next.flags).every(([key,value]) => Number(verifiedHomeHero.flags[key]) === Number(value));
-              if (!flagsMatch) {
+              const mobileFlagsMatch = Object.entries(next.mobileCanvas.flags).every(([key,value]) => Number(verifiedHomeHero.mobileCanvas.flags[key]) === Number(value));
+              const mobileHummersMatch = Object.entries(next.mobileCanvas.hummers).every(([key,value]) => Number(verifiedHomeHero.mobileCanvas.hummers[key]) === Number(value));
+              const mobileNeonMatch = Object.entries(next.mobileCanvas.neon).every(([key,value]) => Number(verifiedHomeHero.mobileCanvas.neon[key]) === Number(value));
+              if (!flagsMatch || !mobileFlagsMatch || !mobileHummersMatch || !mobileNeonMatch) {
                 adminState.parallaxRig = verified.parallaxRig;
                 adminState.homeHero = verifiedHomeHero;
-                setAdminStatus('error', 'The saved flag settings do not match the values entered.');
+                setAdminStatus('error', 'Saved Home Hero canvas values do not match the values entered.');
                 return;
               }
               adminState.parallaxRig = verified.parallaxRig;

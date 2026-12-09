@@ -1054,6 +1054,7 @@
   }
   const DEFAULT_HOME_HERO_CONFIG = {
     flags: { leftAngle: 60, rightAngle: -60, leftScale: 0.71, rightScale: 0.73, leftX: 15, leftY: -12.9, leftZ:73.9, rightX: -19.3, rightY: 23.1, rightZ:41.2, leftPerspective: 8, rightPerspective: -8 },
+    mobileCanvas: { flags:{ leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 }, hummers:{ leftX:0,leftY:0,leftZ:0,leftScale:1,rightX:0,rightY:0,rightZ:0,rightScale:1 }, neon:{ z:0,scale:1,thickness:2 } },
     parallax: { mouseX: 100, mouseY: 100, gyroX: 100, gyroY: 100, scroll: 100, smoothing: 9, wallpaper:100, hummers:100, smoke:100, logo:100 },
     neon: { desktop: { leftStartX:29,leftStartY:61,leftEndX:43,leftEndY:61,rightStartX:57,rightStartY:61,rightEndX:71,rightEndY:61 }, mobile: { leftStartX:14,leftStartY:56,leftEndX:35,leftEndY:56,rightStartX:65,rightStartY:56,rightEndX:86,rightEndY:56 } }
   };
@@ -1072,7 +1073,12 @@
     if (!hero) return;
     const base = DEFAULT_HOME_HERO_CONFIG;
     const config = incoming && typeof incoming === 'object' ? incoming : base;
-    const flags = Object.assign({}, base.flags, config.flags || {});
+    const device = hero.dataset.homeHeroPreviewMode || (window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop');
+    const mobileCanvas = Object.assign({},base.mobileCanvas,config.mobileCanvas || {});
+    mobileCanvas.flags = Object.assign({},base.mobileCanvas.flags,mobileCanvas.flags || {});
+    mobileCanvas.hummers = Object.assign({},base.mobileCanvas.hummers,mobileCanvas.hummers || {});
+    mobileCanvas.neon = Object.assign({},base.mobileCanvas.neon,mobileCanvas.neon || {});
+    const flags = Object.assign({}, base.flags, config.flags || {}, device === 'mobile' ? mobileCanvas.flags : {});
     const neon = {};
     ['desktop','mobile'].forEach(device => {
       const incoming = config.neon && config.neon[device] || {};
@@ -1086,6 +1092,9 @@
     });
     const inner = hero.querySelector('.hero-inner') || hero;
     const box = inner.getBoundingClientRect();
+    const frameX = value => `${(Number(value) || 0) * box.width / 100}px`;
+    const frameY = value => `${(Number(value) || 0) * box.height / 100}px`;
+    const frameZ = value => `${(Number(value) || 0) * Math.min(box.width,box.height) / 100}px`;
     const hummers = hero.querySelector('.home-hero-hummers');
     const logo = hero.querySelector('.hero-logo-wrap');
     const leftHummer = hero.querySelector('.home-hero-hummer-left');
@@ -1108,14 +1117,19 @@
       leftHummer.style.right = 'auto';
       rightHummer.style.left = `${center + logoHalf + actualWheelGap - rightWidth * .181}px`;
       rightHummer.style.right = 'auto';
+      const mobileHummers = device === 'mobile' ? mobileCanvas.hummers : {};
+      ['left','right'].forEach(side => {
+        hero.style.setProperty(`--home-hummer-${side}-x`,frameX(mobileHummers[`${side}X`]));
+        hero.style.setProperty(`--home-hummer-${side}-y`,frameY(mobileHummers[`${side}Y`]));
+        hero.style.setProperty(`--home-hummer-${side}-z`,frameZ(mobileHummers[`${side}Z`]));
+        const scale = Number(mobileHummers[`${side}Scale`]);
+        hero.style.setProperty(`--home-hummer-${side}-scale`,String(Number.isFinite(scale) ? Math.max(.2,Math.min(2.5,scale)) : 1));
+      });
       const flag = hero.querySelector('.home-hero-flag-left');
       const flagWidth = flag ? (flag.offsetWidth || 0) : 0;
       const flagScale = Math.max(.2,Math.min(1.5,Number(flags.leftScale) || base.flags.leftScale));
       hero.style.setProperty('--home-flag-anchor-offset',`${logoHalf + flagWidth * .08 * flagScale}px`);
     }
-    const frameX = value => `${(Number(value) || 0) * box.width / 100}px`;
-    const frameY = value => `${(Number(value) || 0) * box.height / 100}px`;
-    const frameZ = value => `${(Number(value) || 0) * Math.min(box.width,box.height) / 100}px`;
     const vars = {
       '--home-flag-left-angle': `${Number(flags.leftAngle) || 0}deg`,
       '--home-flag-right-angle': `${Number(flags.rightAngle) || 0}deg`,
@@ -1131,8 +1145,10 @@
       '--home-flag-right-perspective': `${Number(flags.rightPerspective) || 0}deg`
     };
     Object.keys(vars).forEach(key => hero.style.setProperty(key, vars[key]));
-    const device = window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop';
     const points = neon[device];
+    const mobileNeon = device === 'mobile' ? mobileCanvas.neon : {};
+    const neonLengthScale = Number.isFinite(Number(mobileNeon.scale)) ? Math.max(.2,Math.min(3,Number(mobileNeon.scale))) : 1;
+    const neonThickness = Number.isFinite(Number(mobileNeon.thickness)) ? Math.max(1,Math.min(12,Number(mobileNeon.thickness))) : 2;
     [['left','leftStart','leftEnd'],['right','rightStart','rightEnd']].forEach(([side,start,end]) => {
       const element = hero.querySelector(`.home-hero-wheel-neon-${side}`);
       if (!element) return;
@@ -1143,10 +1159,12 @@
       const y2 = number(`${end}Y`,base.neon[device][`${end}Y`]);
       const dx = (x2-x1)*box.width/100;
       const dy = (y2-y1)*box.height/100;
-      element.style.left = `${x1}%`;
-      element.style.top = `${y1}%`;
-      element.style.width = `${Math.hypot(dx,dy)}px`;
-      element.style.transform = `translateY(-50%) rotate(${Math.atan2(dy,dx)}rad)`;
+      const segmentScale = device === 'mobile' ? neonLengthScale : 1;
+      element.style.left = `${x1 + (x2-x1)*(1-segmentScale)/2}%`;
+      element.style.top = `${y1 + (y2-y1)*(1-segmentScale)/2}%`;
+      element.style.width = `${Math.hypot(dx,dy) * segmentScale}px`;
+      element.style.height = `${device === 'mobile' ? neonThickness : 2}px`;
+      element.style.transform = `translateY(-50%) rotate(${Math.atan2(dy,dx)}rad) translateZ(${device === 'mobile' ? frameZ(mobileNeon.z) : '0px'})`;
       element.style.transformOrigin = 'left center';
     });
     if (!hero.__homeHeroNeonResizeObserver && window.ResizeObserver) {
