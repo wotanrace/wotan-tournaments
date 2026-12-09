@@ -1209,7 +1209,7 @@
     const renderPortalCard = ([eventKey, ev]) => {
       const cardArt = eventKey === 'bayview' ? 'assets/WOTAN_RACE_BAYVIEW.jpg?v=20261208bayview6' : ev.headerArt;
       const cardTitle = eventKey === 'league2027' ? 'KHANDESTINE LEAGUE 2027' : ev.name;
-      const cardTitleMarkup = eventKey === 'league2027' ? 'KHANDESTINE LEAGUE<br>2027' : escapeHtml(cardTitle).replace(/ \/\/ /g, ' <span class="portal-title-slash">//</span> ');
+      const cardTitleMarkup = eventKey === 'league2027' ? 'KHANDESTINE<br>LEAGUE 2027' : escapeHtml(cardTitle).replace(/ \/\/ /g, ' <span class="portal-title-slash">//</span> ');
       const logo = `<div class="portal-card-logo ${eventKey === 'league2027' ? '' : 'portal-card-logo-goat'}"><img src="${root}${ev.logo}" alt="${escapeHtml(ev.name)} Logo"></div>`;
       return `
         <a class="portal-card ${eventKey === 'league2027' ? 'portal-card-league' : 'portal-card-goat'}${eventKey === 'bayview' ? ' portal-card-bayview' : eventKey === 'mw' ? ' portal-card-rockport' : ''}" href="${root}${ev.route || (ev.slug + '/')}">
@@ -1228,7 +1228,7 @@
     const leagueEntries = eventEntries.filter(([eventKey]) => eventKey === 'league2027');
     const sealLogo = (goatEntries.find(([eventKey]) => eventKey === 'bayview') || goatEntries[0])?.[1]?.logo;
     const peakArt = leagueEntries[0]?.[1]?.headerArt || 'assets/header_league2027.jpg';
-    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">POINTS</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD<br>2027</h2><p class="portal-card-prize">KHANDESTINE<br>CREW POINTS</p><span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span></div></a>`;
+    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">POINTS</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD<br>LEAGUE 2027</h2><p class="portal-card-prize">KHANDESTINE<br>CREW POINTS</p><span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span></div></a>`;
     const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}<div class="portal-league-pair">${leagueEntries.map(renderPortalCard).join('')}${peakCard}</div>`;
 
     appEl.innerHTML = `
