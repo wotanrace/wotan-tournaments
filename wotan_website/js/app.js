@@ -1138,7 +1138,7 @@
     const leftHummer = hero.querySelector('.home-hero-hummer-left');
     const rightHummer = hero.querySelector('.home-hero-hummer-right');
     if (hummers && logo && leftHummer && rightHummer && box.width > 0) {
-      const logoSide = Math.min(200,box.width * (device === 'mobile' ? .36 : .44));
+      const logoSide = Math.min(device === 'mobile' ? 160 : 200,box.width * (device === 'mobile' ? .36 : .44),box.height * .9);
       logo.style.width = `${logoSide}px`;
       logo.style.height = `${logoSide}px`;
       const logoHalf = logoSide / 2;
@@ -1423,13 +1423,16 @@
 
   function initHomeHeroParallax(hero) {
     if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (hero.__homeHeroParallaxBound) return;
+    hero.__homeHeroParallaxBound = true;
+    const wallpaper = hero.querySelector('.home-hero-wallpaper') || hero.querySelector('.hero-bg-art');
     const layers = [
-      ['.home-hero-wallpaper', 3, 2],
+      [wallpaper, 3, 2, 'wallpaper'],
       ['.home-hero-hummer-left', 2, -2],
       ['.home-hero-hummer-right', 2, -2],
       ['.home-hero-smoke', -10, -4],
-      ['.home-hero-card .hero-logo-wrap', 2, -2]
-    ].map(([selector, xScale, yScale]) => ({ element: hero.querySelector(selector), xScale, yScale, group: selector.includes('wallpaper') ? 'wallpaper' : selector.includes('hummer') ? 'hummers' : selector.includes('smoke') ? 'smoke' : 'logo' })).filter(layer => layer.element);
+      ['.hero-logo-wrap', 2, -2]
+    ].map(([selectorOrElement, xScale, yScale, explicitGroup]) => ({ element: typeof selectorOrElement === 'string' ? hero.querySelector(selectorOrElement) : selectorOrElement, xScale, yScale, group: explicitGroup || (typeof selectorOrElement === 'string' && selectorOrElement.includes('hummer') ? 'hummers' : typeof selectorOrElement === 'string' && selectorOrElement.includes('smoke') ? 'smoke' : 'logo') })).filter(layer => layer.element);
     const clamp = value => Math.max(-1, Math.min(1, value));
     let targetX = 0;
     let targetY = 0;
@@ -3761,7 +3764,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208heroadminxyz7';
+      s.src = root + 'js/app_vault.js?v=20261209sharedhero1';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
@@ -3776,6 +3779,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const invoke = () => {
       if (window.WotanVaultPages && typeof window.WotanVaultPages[fnName] === 'function') {
         window.WotanVaultPages[fnName](appEl, getVaultPageCtx(), extraArg);
+        appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(initHomeHeroParallax);
         return true;
       }
       return false;
@@ -3861,6 +3865,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       const key = document.body.dataset.event || params.get('event') || 'bayview';
       renderEventPage(appEl, key);
     }
+    if (pageType !== 'home') appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(initHomeHeroParallax);
     renderHeaderAuthSlot();
     syncVaultFromServer();
     if (pageType === 'home') {

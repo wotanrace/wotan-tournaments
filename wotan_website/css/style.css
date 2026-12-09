@@ -5636,3 +5636,17 @@ input {
   .peak-squad-panel > .hud-card-body { padding:14px; }
 }
 @media (max-width:640px) { .crew-mode-options { grid-template-columns:1fr; } }
+
+/* Shared main Home backdrop and motion for every non-home page banner. */
+.hero-card:not(.home-hero-card) .hero-bg-art {
+  inset:-5%;
+  width:110%;
+  background-image:var(--shared-page-hero-background,url("../assets/background_homepage_wotan_race.png"))!important;
+  background-position:center;
+  transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) scale(1.08);
+  transform-origin:center;
+  will-change:transform;
+}
+.hero-card:not(.home-hero-card) .hero-bg-art::after {
+  background:linear-gradient(90deg,rgba(5,5,7,.56),rgba(5,5,7,.28) 58%,rgba(5,5,7,.38));
+}
