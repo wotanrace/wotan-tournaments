@@ -5553,6 +5553,7 @@ input {
 .portal-grid { display:grid; grid-column:2; grid-row:1; width:100%; grid-template-columns:repeat(4,calc((100% - 32px)/3)); grid-template-rows:1fr; grid-auto-flow:column; gap:16px; min-width:0; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
 .portal-grid::-webkit-scrollbar { display:none; }
 .portal-grid > .portal-goat-pair { display:contents; }
+.portal-grid > .portal-league-pair { display:contents; }
 .portal-grid .portal-card { min-width:0; scroll-snap-align:start; }
 .portal-grid .portal-card-title,.portal-grid .portal-card-prize { text-align:center; }
 .portal-grid .portal-card-league .portal-card-title { text-align:center!important; text-align-last:center!important; letter-spacing:.04em!important; word-spacing:normal!important; }
@@ -5574,8 +5575,8 @@ input {
   .portal-carousel-arrow { display:none; }
   .portal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; grid-template-rows:auto; overflow:visible; gap:9px; }
   .portal-grid > .portal-goat-pair { position:relative; display:grid; grid-column:1 / -1; grid-row:auto; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .portal-grid > .portal-league-pair { display:grid; grid-column:1 / -1; grid-row:auto; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; min-width:0; }
   .portal-grid .portal-card-bayview,.portal-grid .portal-card-rockport,.portal-grid .portal-card-league:not(.portal-card-peak),.portal-grid .portal-card-peak { grid-column:auto; grid-row:auto; }
-  .portal-grid .portal-card-league:not(.portal-card-peak),.portal-grid .portal-card-peak { grid-column:1 / -1; }
 }
 .crew-registration-step { display:flex; flex-direction:column; gap:12px; padding:8px 2px 2px; }
 .crew-registration-step h3 { margin:0; color:var(--white); font-family:var(--font-display,Orbitron,sans-serif); font-size:1rem; }
