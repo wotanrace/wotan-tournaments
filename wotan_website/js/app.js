@@ -3949,8 +3949,14 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.v20261209textconfig1.js';
-      s.onload = () => resolve(window.WotanVaultPages);
+      s.src = root + 'js/app_vault.js?v=20261209vaultfix2';
+      s.onload = () => {
+        if (window.WotanVaultPages && typeof window.WotanVaultPages.renderRegAuthSlide === 'function') resolve(window.WotanVaultPages);
+        else {
+          vaultScriptPromise = null;
+          reject(new Error('Pilot Vault script loaded without exporting WotanVaultPages.'));
+        }
+      };
       s.onerror = () => {
         vaultScriptPromise = null;
         reject(new Error('Failed to load Pilot Vault module.'));
