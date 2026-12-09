@@ -1086,6 +1086,33 @@
     });
     const inner = hero.querySelector('.hero-inner') || hero;
     const box = inner.getBoundingClientRect();
+    const hummers = hero.querySelector('.home-hero-hummers');
+    const logo = hero.querySelector('.hero-logo-wrap');
+    const leftHummer = hero.querySelector('.home-hero-hummer-left');
+    const rightHummer = hero.querySelector('.home-hero-hummer-right');
+    if (hummers && logo && leftHummer && rightHummer && box.width > 0) {
+      const logoSide = Math.min(200,box.width * .36);
+      logo.style.width = `${logoSide}px`;
+      logo.style.height = `${logoSide}px`;
+      const logoHalf = logoSide / 2;
+      const wheelGap = 10;
+      const desiredWidth = Math.min(320,box.width * .36);
+      const hummerWidth = Math.max(0,Math.min(desiredWidth,(box.width / 2 - logoHalf - wheelGap - 8) / .818));
+      leftHummer.style.width = `${hummerWidth}px`;
+      rightHummer.style.width = `${hummerWidth}px`;
+      const leftWidth = hummerWidth;
+      const rightWidth = hummerWidth;
+      const actualWheelGap = wheelGap + hummerWidth * .09;
+      const center = hummers.clientWidth / 2;
+      leftHummer.style.left = `${center - logoHalf - actualWheelGap - leftWidth * .819}px`;
+      leftHummer.style.right = 'auto';
+      rightHummer.style.left = `${center + logoHalf + actualWheelGap - rightWidth * .181}px`;
+      rightHummer.style.right = 'auto';
+      const flag = hero.querySelector('.home-hero-flag-left');
+      const flagWidth = flag ? (flag.offsetWidth || 0) : 0;
+      const flagScale = Math.max(.2,Math.min(1.5,Number(flags.leftScale) || base.flags.leftScale));
+      hero.style.setProperty('--home-flag-anchor-offset',`${logoHalf + flagWidth * .08 * flagScale}px`);
+    }
     const frameX = value => `${(Number(value) || 0) * box.width / 100}px`;
     const frameY = value => `${(Number(value) || 0) * box.height / 100}px`;
     const frameZ = value => `${(Number(value) || 0) * Math.min(box.width,box.height) / 100}px`;
@@ -1125,6 +1152,9 @@
     if (!hero.__homeHeroNeonResizeObserver && window.ResizeObserver) {
       hero.__homeHeroNeonResizeObserver = new ResizeObserver(() => applyHomeHeroEffects(hero,hero.__homeHeroConfig || incoming));
       hero.__homeHeroNeonResizeObserver.observe(inner);
+      if (logo) hero.__homeHeroNeonResizeObserver.observe(logo);
+      if (leftHummer) hero.__homeHeroNeonResizeObserver.observe(leftHummer);
+      if (rightHummer) hero.__homeHeroNeonResizeObserver.observe(rightHummer);
     }
     hero.__homeHeroConfig = config;
   }
