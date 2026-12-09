@@ -1057,8 +1057,8 @@
   }
   const DEFAULT_HOME_HERO_CONFIG = {
     logoLayers: {
-      desktop: { serpent:{x:0,y:0,z:0,scale:1}, cards:{x:0,y:-15,z:-2,scale:1}, skull:{x:0,y:18,z:3,scale:0.62}, wordmark:{x:0,y:-18,z:6,scale:0.86} },
-      mobile: { serpent:{x:0,y:0,z:0,scale:1}, cards:{x:0,y:-15,z:-2,scale:1}, skull:{x:0,y:18,z:3,scale:0.62}, wordmark:{x:0,y:-18,z:6,scale:0.86} }
+      desktop: { serpent:{x:0,y:0,z:0,scale:1,zIndex:10}, cards:{x:0,y:-15,z:-2,scale:1,zIndex:20}, skull:{x:0,y:18,z:3,scale:0.62,zIndex:30}, wordmark:{x:0,y:-18,z:6,scale:0.86,zIndex:40} },
+      mobile: { serpent:{x:0,y:0,z:0,scale:1,zIndex:10}, cards:{x:0,y:-15,z:-2,scale:1,zIndex:20}, skull:{x:0,y:18,z:3,scale:0.62,zIndex:30}, wordmark:{x:0,y:-18,z:6,scale:0.86,zIndex:40} }
     },
     flags: { leftAngle: 60, rightAngle: -60, leftScale: 0.71, rightScale: 0.73, leftX: 15, leftY: -12.9, leftZ:73.9, rightX: -19.3, rightY: 23.1, rightZ:41.2, leftPerspective: 8, rightPerspective: -8 },
     mobileCanvas: { flags:{ leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 }, hummers:{ leftX:0,leftY:0,leftZ:0,leftScale:1,rightX:0,rightY:0,rightZ:0,rightScale:1 }, neon:{ z:0,scale:1,thickness:2 } },
@@ -1163,6 +1163,7 @@
       hero.style.setProperty(`--home-logo-${part}-z`,frameZ(settings.z));
       const scale = Number(settings.scale);
       hero.style.setProperty(`--home-logo-${part}-scale`,String(Number.isFinite(scale) ? scale : 1));
+      layer.style.zIndex = String(Number.isFinite(Number(settings.zIndex)) ? Number(settings.zIndex) : Number(base.logoLayers[device][part].zIndex));
     });
     const vars = {
       '--home-flag-left-angle': `${Number(flags.leftAngle) || 0}deg`,

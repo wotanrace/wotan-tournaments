@@ -11,7 +11,7 @@
       getHomeHref, renderCommunitySection, mountCommunityWidget
     } = ctx || {};
     const HOME_HERO_DEFAULTS = {
-      logoLayers:{ desktop:{ serpent:{x:0,y:0,z:0,scale:1}, cards:{x:0,y:-15,z:-2,scale:1}, skull:{x:0,y:18,z:3,scale:0.62}, wordmark:{x:0,y:-18,z:6,scale:0.86} }, mobile:{ serpent:{x:0,y:0,z:0,scale:1}, cards:{x:0,y:-15,z:-2,scale:1}, skull:{x:0,y:18,z:3,scale:0.62}, wordmark:{x:0,y:-18,z:6,scale:0.86} } },
+      logoLayers:{ desktop:{ serpent:{x:0,y:0,z:0,scale:1,zIndex:10}, cards:{x:0,y:-15,z:-2,scale:1,zIndex:20}, skull:{x:0,y:18,z:3,scale:0.62,zIndex:30}, wordmark:{x:0,y:-18,z:6,scale:0.86,zIndex:40} }, mobile:{ serpent:{x:0,y:0,z:0,scale:1,zIndex:10}, cards:{x:0,y:-15,z:-2,scale:1,zIndex:20}, skull:{x:0,y:18,z:3,scale:0.62,zIndex:30}, wordmark:{x:0,y:-18,z:6,scale:0.86,zIndex:40} } },
       flags: { leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 },
       mobileCanvas: { flags:{ leftAngle:60, rightAngle:-60, leftScale:0.71, rightScale:0.73, leftX:15, leftY:-12.9, leftZ:73.9, rightX:-19.3, rightY:23.1, rightZ:41.2, leftPerspective:8, rightPerspective:-8 }, hummers:{ leftX:0,leftY:0,leftZ:0,leftScale:1,rightX:0,rightY:0,rightZ:0,rightScale:1 }, neon:{ z:0,scale:1,thickness:2 } },
       parallax: { mouseX:100, mouseY:100, gyroX:100, gyroY:100, scroll:100, smoothing:9, wallpaper:100, hummers:100, smoke:100, logo:100 },
@@ -22,7 +22,8 @@
       const mergeNumbers = (defaults, incoming) => Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
         const value = incoming && incoming[key];
         const number = Number(value);
-        return [key, value !== '' && value !== null && value !== undefined && Number.isFinite(number) ? number : fallback];
+        const resolved = value !== '' && value !== null && value !== undefined && Number.isFinite(number) ? number : fallback;
+        return [key,key === 'zIndex' ? Math.round(resolved) : resolved];
       }));
       return {
         logoLayers:Object.fromEntries(['desktop','mobile'].map(device => [device,Object.fromEntries(['serpent','cards','skull','wordmark'].map(part => [part,mergeNumbers(HOME_HERO_DEFAULTS.logoLayers[device][part],config.logoLayers && config.logoLayers[device] && config.logoLayers[device][part])]))])),
@@ -425,12 +426,14 @@
         ];
         const logoLayerControls = device => {
           const labels = { serpent:'SERPENT RING', cards:'RACE CARDS', skull:'SKULL', wordmark:'WOTAN WORDMARK' };
+          const orderedParts = Object.entries(c.logoLayers[device]).sort((a,b) => Number(b[1].zIndex)-Number(a[1].zIndex));
+          const stackRows = orderedParts.map(([part,settings],index) => `<div class="admin-home-hero-layer-row" draggable="true" data-home-hero-layer-row data-logo-device="${device}" data-logo-part="${part}"><span class="admin-home-hero-layer-grip" aria-hidden="true">⠿</span><span class="admin-home-hero-layer-name">${labels[part]}</span><span class="admin-home-hero-layer-order">${settings.zIndex}</span><span class="admin-home-hero-layer-actions"><button type="button" data-home-hero-layer-move="up" data-logo-device="${device}" data-logo-part="${part}" aria-label="Move ${labels[part]} up" ${index===0?'disabled':''}>↑</button><button type="button" data-home-hero-layer-move="down" data-logo-device="${device}" data-logo-part="${part}" aria-label="Move ${labels[part]} down" ${index===orderedParts.length-1?'disabled':''}>↓</button></span></div>`).join('');
           const parts = Object.entries(labels).map(([part,label]) => {
             const settings = c.logoLayers[device][part];
             const axisFields = ['x','y','z'].map(axis => field(`logoLayers.${device}.${part}.${axis}`,`${axis.toUpperCase()} POSITION (%)`,settings[axis],-100,100,0.1,'%')).join('');
-            return `<div class="admin-home-hero-logo-part"><h3>${label}</h3>${axisFields}${field(`logoLayers.${device}.${part}.scale`,'SCALE',settings.scale,0.1,3,0.01,'×')}</div>`;
+            return `<div class="admin-home-hero-logo-part"><h3>${label}</h3>${field(`logoLayers.${device}.${part}.zIndex`,'Z-INDEX',settings.zIndex,-1000,1000,1)}${axisFields}${field(`logoLayers.${device}.${part}.scale`,'SCALE',settings.scale,0.1,3,0.01,'×')}</div>`;
           }).join('');
-          return `<section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">${device.toUpperCase()} LOGO //</span> LAYERS • X, Y, Z &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-logo-grid">${parts}</div></div></section>`;
+          return `<section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">${device.toUpperCase()} LOGO //</span> LAYER STACK • DRAG TO REORDER</div><div class="hud-card-body"><div class="admin-home-hero-layer-stack" data-home-hero-layer-stack="${device}">${stackRows}</div><div class="admin-home-hero-logo-grid">${parts}</div></div></section>`;
         };
         const neonRows = device => {
           const n = c.neon[device];
@@ -1375,6 +1378,12 @@
               positionNeonHandles(adminState.homeHero);
             }
           }));
+          const logoLayerLabels = { serpent:'SERPENT RING', cards:'RACE CARDS', skull:'SKULL', wordmark:'WOTAN WORDMARK' };
+          const renderLogoLayerStacks = config => form.querySelectorAll('[data-home-hero-layer-stack]').forEach(stack => {
+            const device = stack.dataset.homeHeroLayerStack;
+            const ordered = Object.entries(config.logoLayers[device]).sort((a,b) => Number(b[1].zIndex)-Number(a[1].zIndex));
+            stack.innerHTML = ordered.map(([part,settings],index) => `<div class="admin-home-hero-layer-row" draggable="true" data-home-hero-layer-row data-logo-device="${device}" data-logo-part="${part}"><span class="admin-home-hero-layer-grip" aria-hidden="true">⠿</span><span class="admin-home-hero-layer-name">${logoLayerLabels[part]}</span><span class="admin-home-hero-layer-order">z ${settings.zIndex}</span><span class="admin-home-hero-layer-actions"><button type="button" data-home-hero-layer-move="up" data-logo-device="${device}" data-logo-part="${part}" aria-label="Move ${logoLayerLabels[part]} up" ${index===0?'disabled':''}>↑</button><button type="button" data-home-hero-layer-move="down" data-logo-device="${device}" data-logo-part="${part}" aria-label="Move ${logoLayerLabels[part]} down" ${index===ordered.length-1?'disabled':''}>↓</button></span></div>`).join('');
+          });
           const syncControlPair = (path, value) => {
             const entry = form.querySelector(`[data-home-hero-setting="${path}"]`);
             const slider = form.querySelector(`[data-home-hero-slider="${path}"]`);
@@ -1385,6 +1394,56 @@
               slider.value = value;
             }
           };
+          const reorderLogoLayers = (device, movingPart, targetPart) => {
+            const next = readHomeHeroControls();
+            const ordered = Object.keys(next.logoLayers[device]).sort((a,b) => Number(next.logoLayers[device][b].zIndex)-Number(next.logoLayers[device][a].zIndex));
+            const from = ordered.indexOf(movingPart);
+            const to = ordered.indexOf(targetPart);
+            if (from < 0 || to < 0 || from === to) return;
+            ordered.splice(to,0,ordered.splice(from,1)[0]);
+            ordered.forEach((part,index) => {
+              const zIndex = (ordered.length-index)*10;
+              next.logoLayers[device][part].zIndex = zIndex;
+              syncControlPair(`logoLayers.${device}.${part}.zIndex`,zIndex);
+            });
+            adminState.homeHero = next;
+            window.WotanHomeHeroConfig = next;
+            if (preview && window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview,next);
+            renderLogoLayerStacks(next);
+          };
+          form.querySelectorAll('[data-home-hero-layer-stack]').forEach(stack => {
+            stack.addEventListener('click',event => {
+              const button = event.target.closest('[data-home-hero-layer-move]');
+              if (!button || button.disabled) return;
+              const device = button.dataset.logoDevice;
+              const part = button.dataset.logoPart;
+              const ordered = Object.entries(adminState.homeHero.logoLayers[device]).sort((a,b) => Number(b[1].zIndex)-Number(a[1].zIndex)).map(([name]) => name);
+              const index = ordered.indexOf(part);
+              const target = ordered[index + (button.dataset.homeHeroLayerMove === 'up' ? -1 : 1)];
+              if (target) reorderLogoLayers(device,part,target);
+            });
+            stack.addEventListener('dragstart',event => {
+              const row = event.target.closest('[data-home-hero-layer-row]');
+              if (!row) return;
+              event.dataTransfer.setData('text/plain',JSON.stringify({device:row.dataset.logoDevice,part:row.dataset.logoPart}));
+              event.dataTransfer.effectAllowed = 'move';
+            });
+            stack.addEventListener('dragover',event => { if (event.target.closest('[data-home-hero-layer-row]')) event.preventDefault(); });
+            stack.addEventListener('drop',event => {
+              const row = event.target.closest('[data-home-hero-layer-row]');
+              if (!row) return;
+              event.preventDefault();
+              try {
+                const source = JSON.parse(event.dataTransfer.getData('text/plain'));
+                if (source.device === row.dataset.logoDevice) reorderLogoLayers(source.device,source.part,row.dataset.logoPart);
+              } catch (error) {}
+            });
+          });
+          form.querySelectorAll('[data-home-hero-setting],[data-home-hero-slider]').forEach(input => input.addEventListener('change',() => {
+            const path = input.dataset.homeHeroSetting || input.dataset.homeHeroSlider;
+            if (/^logoLayers\.(desktop|mobile)\.[^.]+\.zIndex$/.test(path)) renderLogoLayerStacks(readHomeHeroControls());
+          }));
+          renderLogoLayerStacks(adminState.homeHero);
           const positionNeonHandles = config => {
             if (!preview) return;
             const device = preview.dataset.homeHeroPreviewMode || (window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop');
@@ -1420,7 +1479,8 @@
               input.addEventListener('input', () => {
                 const path = input.dataset.homeHeroSetting || input.dataset.homeHeroSlider;
                 if (input.value === '' || !Number.isFinite(Number(input.value))) return;
-                syncControlPair(path,input.value);
+                const value = /^logoLayers\.(desktop|mobile)\.[^.]+\.zIndex$/.test(path) ? String(Math.round(Number(input.value))) : input.value;
+                syncControlPair(path,value);
                 const next = readHomeHeroControls();
                 adminState.homeHero = next;
                 window.WotanHomeHeroConfig = next;
