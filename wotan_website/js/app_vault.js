@@ -64,8 +64,11 @@
       const homeHero = normalizeHomeHeroConfig(rig.homepageHero);
       window.WotanHomeHeroConfig = homeHero;
       if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(homeHero);
-      document.querySelectorAll('.home-hero-card').forEach(hero => {
-        if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(hero,homeHero);
+      document.querySelectorAll('.home-hero-card, .hero-card:not(.home-hero-card)').forEach(hero => {
+        const pageKey = document.body && document.body.dataset.page;
+        const override = rig.pageHeroes && rig.pageHeroes[pageKey];
+        const previewConfig = hero.classList.contains('admin-home-hero-preview') ? (window.WotanAdminHomeHeroDraft || homeHero) : (override || homeHero);
+        if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(hero,previewConfig);
       });
     }
 
@@ -143,6 +146,7 @@
         league: { rounds: [], results: [], standings: [], summary: {}, legacyBackend: false },
         parallaxRig: null,
         parallaxRigLoaded: false,
+        headerPage: 'home',
         homeHero: normalizeHomeHeroConfig(null),
         books: { entries: [], legacyBackend: false },
         crews: [],
@@ -204,12 +208,12 @@
         adminState.league = lData;
         adminState.parallaxRigLoaded = Boolean(rigData && rigData.ok);
         adminState.parallaxRig = rigData && rigData.parallaxRig && typeof rigData.parallaxRig === 'object' ? rigData.parallaxRig : {};
-        adminState.homeHero = normalizeHomeHeroConfig(adminState.parallaxRig.homepageHero);
+        adminState.homeHero = normalizeHomeHeroConfig(adminState.headerPage === 'home' ? adminState.parallaxRig.homepageHero : ((adminState.parallaxRig.pageHeroes || {})[adminState.headerPage] || adminState.parallaxRig.homepageHero));
         if (window.WotanCacheParallaxRigConfig && adminState.parallaxRigLoaded) window.WotanCacheParallaxRigConfig(adminState.parallaxRig);
         if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(adminState.homeHero);
         adminState.books = bData;
         adminState.crews = crewData && Array.isArray(crewData.crews) ? crewData.crews : [];
-        if (dData && Array.isArray(dData.dvds) && dData.dvds.length) adminState.dvds = dData.dvds;
+        if (dData && Array.isArray(dData.dvds)) adminState.dvds = dData.dvds;
         adminState.roster = (rData && Array.isArray(rData.entries)) ? rData.entries : [];
         if (registrationData && registrationData.ok) {
           adminState.registrations = {
@@ -383,6 +387,7 @@
       }
 
       function renderAdminHomeHeroTab() {
+        const pageKey = adminState.headerPage || 'home';
         const c = normalizeHomeHeroConfig(adminState.homeHero);
         const field = (path, label, value, min, max, step, unit = '') => {
           const displayUnit = unit || (path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') ? '%' : '');
@@ -451,7 +456,12 @@
           const n = c.neon[device];
           return `<div class="admin-home-hero-neon-handles" data-neon-handles="${device}"><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftStart" style="left:${n.leftStartX}%;top:${n.leftStartY}%">A</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="leftEnd" style="left:${n.leftEndX}%;top:${n.leftEndY}%">B</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightStart" style="left:${n.rightStartX}%;top:${n.rightStartY}%">C</button><button type="button" class="admin-home-hero-neon-dot" data-neon-device="${device}" data-neon-point="rightEnd" style="left:${n.rightEndX}%;top:${n.rightEndY}%">D</button></div>`;
         };
+        const pageOptions = [['home','PORTAL / HOME'],['goat-cup','GOAT CUP'],['league-2027','2027 LEAGUE'],['peak-squad','PEAK SQUAD'],['standings','KHANDESTINE STANDINGS'],['dvds','DVDS'],['magazines','MAGS'],['bvtv','LIVE'],['socials','LINKS'],['suggestions','SUGGESTIONS']].map(([value,label]) => `<option value="${value}" ${pageKey===value?'selected':''}>${label}</option>`).join('');
+        const headerAssets = [['wallpaper','BACKGROUND'],['smoke','SMOKE'],['hummer','HUMMER H2'],['flag','FLAGS'],['serpent','SERPENT'],['cards','RACE CARDS'],['skull','SKULL'],['wordmark','WORDMARK']];
+        const pageHeaderConfig = ((adminState.parallaxRig || {}).pageHeaders || {})[pageKey] || {};
+        const headerAssetRows = headerAssets.map(([key,label]) => `<label class="admin-page-header-asset"><span>${label}</span><input type="file" accept="image/png,image/jpeg,image/webp,image/avif" data-header-asset="${key}"><small>${pageHeaderConfig[key] ? 'ASSET SAVED • UPLOAD TO REPLACE' : 'INHERITING HOME ASSET'}</small></label>`).join('');
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
+          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Desktop and mobile transforms stay independent. Uploaded layers override Home assets for the selected page.</p><div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
           <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview" data-home-hero-preview-mode="desktop"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap"><div class="home-hero-logo-stack" role="img" aria-label="Wotan Race logo"><img class="home-hero-logo-layer home-hero-logo-serpent" data-logo-part="serpent" src="${root}assets/serpent_wotan_race.webp?v=20261209layeredlogo2" alt=""><div class="home-hero-logo-layer home-hero-logo-cards" data-logo-part="cards"><img class="home-hero-logo-cards-image" src="${root}assets/wotan_race_cards.webp?v=20261209layeredlogo2" alt=""></div><img class="home-hero-logo-layer home-hero-logo-skull" data-logo-part="skull" src="${root}assets/skull_wotan_race.webp?v=20261209layeredlogo2" alt=""><img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp?v=20261209layeredlogo2" alt=""></div></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header><div class="admin-home-hero-canvas-tabs"><button type="button" class="admin-action-btn is-active" data-home-hero-canvas-tab="desktop">DESKTOP CANVAS</button><button type="button" class="admin-action-btn" data-home-hero-canvas-tab="mobile">MOBILE CANVAS</button></div></div></section>
           <div class="admin-home-hero-canvas-panel" data-home-hero-canvas-panel="desktop">
             <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">DESKTOP CANVAS //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${flagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${flagColumns.right.map(item => field(...item)).join('')}</div></div><div class="admin-home-hero-neon">${neonRows('desktop')}</div></div></section>
@@ -843,10 +853,10 @@
       }
 
       function renderAdminDvdsTab() {
-        const list = (adminState.dvds && adminState.dvds.length ? adminState.dvds : (cfg.DVDS || [])).slice(0, 3);
+        const list = Array.isArray(adminState.dvds) ? adminState.dvds : (cfg.DVDS || []);
         return `
           <section class="hud-card">
-            <div class="hud-card-header"><span class="hud-header-accent">DVDS //</span> EDIT YOUTUBE EMBED LINKS</div>
+            <div class="hud-card-header"><span class="hud-header-accent">DVD STUDIO //</span> FULL PAGE CONTENT CONTROL</div>
             <div class="hud-card-body">
               <form id="admDvdsForm" class="admin-form-stack">
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
@@ -855,27 +865,34 @@
                     return `
                       <div class="book-chapter-card is-live-entry" style="padding:14px;gap:8px;">
                         <div class="book-chapter-top">
-                          <span class="book-chapter-num">VOLUME ${escapeHtml(d.edition || ('#00' + (idx + 1)))}</span>
+                          <span class="book-chapter-num">VOLUME ${escapeHtml(d.edition || ('#00' + (idx + 1)))}</span><button type="button" class="admin-btn-sm danger" data-dvd-remove="${idx}">REMOVE</button>
                           <span class="book-chapter-season">${yId ? ('YT ID: ' + escapeHtml(yId)) : 'NO VIDEO ID'}</span>
                         </div>
+                        <div><label class="admin-label" for="admDvdEdition_${idx}">EDITION LABEL</label><input class="admin-input" id="admDvdEdition_${idx}" type="text" maxlength="40" value="${escapeHtml(d.edition || ('#00' + (idx + 1)))}"></div>
                         <div>
                           <label class="admin-label" for="admDvdTitle_${idx}">TITLE</label>
                           <input class="admin-input" id="admDvdTitle_${idx}" type="text" maxlength="80" value="${escapeHtml(d.title || ('DVD VOLUME ' + (d.edition || ('#00' + (idx + 1)))))}">
                         </div>
                         <div>
-                          <label class="admin-label" for="admDvdStatus_${idx}">STATUS BADGE</label>
+                          <label class="admin-label" for="admDvdStatus_${idx}">OUTER STATUS / BADGE TEXT</label>
                           <input class="admin-input" id="admDvdStatus_${idx}" type="text" maxlength="40" value="${escapeHtml(d.status || 'WATCH NOW')}">
                         </div>
+                        <div><label class="admin-label" for="admDvdSoon_${idx}">COMING SOON / OUT SOON TEXT</label><input class="admin-input" id="admDvdSoon_${idx}" type="text" maxlength="48" value="${escapeHtml(d.comingSoonText || d.status || 'COMING SOON')}"></div>
+                        <div><label class="admin-label" for="admDvdCta_${idx}">CARD ACTION TEXT</label><input class="admin-input" id="admDvdCta_${idx}" type="text" maxlength="56" value="${escapeHtml(d.ctaText || 'OPEN EDITION >>>')}"></div>
+                        <div><label class="admin-label" for="admDvdAlt_${idx}">COVER ACCESSIBILITY TEXT</label><input class="admin-input" id="admDvdAlt_${idx}" type="text" maxlength="100" value="${escapeHtml(d.alt || ('DVD ' + (d.edition || 'volume')))}"></div>
+                        <div><label class="admin-label" for="admDvdCover_${idx}">COVER IMAGE URL</label><input class="admin-input" id="admDvdCover_${idx}" type="url" value="${escapeHtml(d.cover || '')}" placeholder="https://... or assets/cover.jpg"></div>
+                        <div><label class="admin-label" for="admDvdCoverFile_${idx}">UPLOAD COVER IMAGE</label><input class="admin-input" id="admDvdCoverFile_${idx}" type="file" accept="image/png,image/jpeg,image/webp,image/avif" data-dvd-cover-upload="${idx}"><small>${d.coverMediaKey ? 'Online cover image saved' : 'Upload replaces the cover after Save'}</small></div>
                         <div>
-                          <label class="admin-label" for="admDvdUrl_${idx}">YOUTUBE LINK</label>
-                          <input class="admin-input" id="admDvdUrl_${idx}" type="url" maxlength="300" placeholder="https://www.youtube.com/watch?v=..." value="${escapeHtml(d.youtubeUrl || '')}" required>
+                          <label class="admin-label" for="admDvdUrl_${idx}">YOUTUBE VIDEO / EMBED LINK</label>
+                          <input class="admin-input" id="admDvdUrl_${idx}" type="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=..." value="${escapeHtml(d.youtubeUrl || '')}">
                         </div>
                       </div>
                     `;
                   }).join('')}
                 </div>
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;">
-                  <button type="submit" id="admSaveDvdsBtn" class="submit-btn">SAVE DVD LINKS &gt;&gt;&gt;</button>
+                  <button type="button" id="admAddDvdBtn" class="social-btn-secondary">ADD DVD EDITION +</button>
+                  <button type="submit" id="admSaveDvdsBtn" class="submit-btn">SAVE ALL DVD CONTENT &gt;&gt;&gt;</button>
                   <a class="nav-pill" href="${linkBase}dvds/">OPEN DVDS PAGE &gt;&gt;&gt;</a>
                 </div>
               </form>
@@ -1363,6 +1380,29 @@
         if (adminState.activeTab === 'home-hero') {
           const form = document.getElementById('admHomeHeroForm');
           const preview = form && form.querySelector('.admin-home-hero-preview');
+          const savedHeaderAssets = ((adminState.parallaxRig || {}).pageHeaders || {})[adminState.headerPage || 'home'] || {};
+          const applyPreviewHeaderAssets = assets => {
+            Object.entries(assets || {}).forEach(([layer,value]) => {
+              if (!value || typeof value !== 'string' || value.startsWith('media:')) return;
+              if (layer === 'wallpaper') preview.querySelectorAll('.home-hero-wallpaper,.hero-bg-art').forEach(node => { node.style.backgroundImage = `url("${value}")`; });
+              else if (layer === 'smoke') preview.querySelectorAll('.home-smoke-emitter').forEach(node => { node.src = value; });
+              else if (layer === 'hummer') preview.querySelectorAll('.home-hero-hummer').forEach(node => { node.src = value; });
+              else if (layer === 'flag') preview.querySelectorAll('.home-hero-flag').forEach(node => { node.src = value; });
+              else {
+                const selector = { serpent:'[data-logo-part="serpent"]', cards:'.home-hero-logo-cards-image', skull:'[data-logo-part="skull"]', wordmark:'[data-logo-part="wordmark"]' }[layer];
+                if (selector) preview.querySelectorAll(selector).forEach(node => { node.src = value; });
+              }
+            });
+          };
+          if (preview) {
+            const previewKeys = Object.values(savedHeaderAssets).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
+            if (previewKeys.length) fetch(getApiUrl() + '?action=magazineMedia&keys=' + encodeURIComponent(previewKeys.join(',')) + '&_=' + Date.now(), { cache:'no-store' }).then(response => response.json()).then(result => {
+              if (!result || !result.ok || !result.media || !document.body.contains(preview)) return;
+              const resolved = Object.fromEntries(Object.entries(savedHeaderAssets).map(([key,value]) => [key, typeof value === 'string' && value.startsWith('media:') ? result.media[value.slice(6)] : value]));
+              applyPreviewHeaderAssets(resolved);
+            }).catch(() => {});
+            else applyPreviewHeaderAssets(savedHeaderAssets);
+          }
           const readHomeHeroControls = () => {
             const next = normalizeHomeHeroConfig(adminState.homeHero);
             form.querySelectorAll('[data-home-hero-setting]').forEach(input => {
@@ -1373,6 +1413,56 @@
             });
             return next;
           };
+          const pageSelect = document.getElementById('admHomeHeroPage');
+          if (pageSelect) pageSelect.addEventListener('change', () => {
+            const next = readHomeHeroControls();
+            const currentPage = adminState.headerPage || 'home';
+            const pageHeroes = Object.assign({}, (adminState.parallaxRig && adminState.parallaxRig.pageHeroes) || {});
+            if (currentPage === 'home') adminState.parallaxRig = Object.assign({}, adminState.parallaxRig, { homepageHero: next });
+            else pageHeroes[currentPage] = next;
+            if (currentPage !== 'home') adminState.parallaxRig = Object.assign({}, adminState.parallaxRig, { pageHeroes });
+            adminState.headerPage = pageSelect.value;
+            adminState.homeHero = normalizeHomeHeroConfig(adminState.headerPage === 'home'
+              ? (adminState.parallaxRig.homepageHero || HOME_HERO_DEFAULTS)
+              : (pageHeroes[adminState.headerPage] || adminState.parallaxRig.homepageHero || HOME_HERO_DEFAULTS));
+            renderAdminView();
+          });
+          form.querySelectorAll('[data-header-asset]').forEach(input => input.addEventListener('change', async () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (!/^image\/(png|jpeg|webp|avif)$/.test(file.type)) { setAdminStatus('error', 'Choose a PNG, JPEG, WebP or AVIF image.'); input.value = ''; return; }
+            input.disabled = true;
+            setAdminStatus('info', 'Uploading selected header layer and refreshing the shared cache...');
+            try {
+              const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Could not read image file.'));
+                reader.readAsDataURL(file);
+              });
+              const mediaKey = `hero_${pageKey.replace(/[^a-z0-9]+/gi,'_')}_${input.dataset.headerAsset}_${Date.now()}`;
+              const mediaResult = await apiPostAction({ action:'saveMagazineMedia', sessionToken:vaultState.sessionToken, mediaKey, dataUrl });
+              if (!mediaResult || !mediaResult.ok) throw new Error((mediaResult && mediaResult.error) || 'Header image upload failed.');
+              const previousRig = adminState.parallaxRig || {};
+              const pageHeaders = Object.assign({}, previousRig.pageHeaders || {});
+              pageHeaders[pageKey] = Object.assign({}, pageHeaders[pageKey] || {}, { [input.dataset.headerAsset]:`media:${mediaKey}` });
+              const payload = Object.assign({}, previousRig, { pageHeaders, cacheRevision:Date.now() });
+              const saved = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
+              if (!saved || !saved.ok) throw new Error((saved && saved.error) || 'Header image uploaded but its page configuration did not save.');
+              const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(response => response.json());
+              const verifiedAsset = verified && verified.ok && verified.parallaxRig && verified.parallaxRig.pageHeaders && verified.parallaxRig.pageHeaders[pageKey] && verified.parallaxRig.pageHeaders[pageKey][input.dataset.headerAsset];
+              if (verifiedAsset !== `media:${mediaKey}`) throw new Error('Saved image was not returned by the shared configuration; reload prevented.');
+              adminState.parallaxRig = verified.parallaxRig;
+              adminState.parallaxRigLoaded = true;
+              publishCanvasRigDraft(verified.parallaxRig);
+              renderAdminView();
+              setAdminStatus('success', `${pageKey.toUpperCase()} ${input.dataset.headerAsset.toUpperCase()} uploaded; all pages now fetch the new revision.`);
+            } catch (error) {
+              setAdminStatus('error', error.message || 'Header image upload failed.');
+            } finally {
+              if (document.body.contains(input)) input.disabled = false;
+            }
+          }));
           let previewPointerX = 0;
           let previewPointerY = 0;
           let activeNeonHandle = null;
@@ -1567,12 +1657,16 @@
               setAdminStatus('error', 'Could not load the saved parallax configuration; settings were not overwritten.');
               return;
             }
+            const targetPage = adminState.headerPage || 'home';
             const btn = document.getElementById('admSaveHomeHeroBtn');
             if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
             const previousRig = adminState.parallaxRig || {};
             let saveAccepted = false;
             try {
-              const payload = Object.assign({}, adminState.parallaxRig || {}, { homepageHero: next });
+              window.WotanAdminHomeHeroDraft = next;
+              const payload = Object.assign({}, adminState.parallaxRig || {}, { cacheRevision:Date.now() });
+              if (targetPage === 'home') payload.homepageHero = next;
+              else payload.pageHeroes = Object.assign({}, payload.pageHeroes || {}, { [targetPage]: next });
               publishCanvasRigDraft(payload);
               const result = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
               if (!result || !result.ok) {
@@ -1582,11 +1676,12 @@
               }
               saveAccepted = true;
               const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(res => res.json());
-              if (!verified || !verified.ok || !verified.parallaxRig || !verified.parallaxRig.homepageHero) {
-                setAdminStatus('error', 'Save returned success, but the saved Home Hero settings could not be verified.');
+              const verifiedHero = targetPage === 'home' ? verified && verified.parallaxRig && verified.parallaxRig.homepageHero : verified && verified.parallaxRig && verified.parallaxRig.pageHeroes && verified.parallaxRig.pageHeroes[targetPage];
+              if (!verified || !verified.ok || !verified.parallaxRig || !verifiedHero) {
+                setAdminStatus('error', 'Save returned success, but the selected page header could not be verified.');
                 return;
               }
-              const verifiedHomeHero = normalizeHomeHeroConfig(verified.parallaxRig.homepageHero);
+              const verifiedHomeHero = normalizeHomeHeroConfig(verifiedHero);
               const flagsMatch = Object.entries(next.flags).every(([key,value]) => Number(verifiedHomeHero.flags[key]) === Number(value));
               const mobileFlagsMatch = Object.entries(next.mobileCanvas.flags).every(([key,value]) => Number(verifiedHomeHero.mobileCanvas.flags[key]) === Number(value));
               const mobileHummersMatch = Object.entries(next.mobileCanvas.hummers).every(([key,value]) => Number(verifiedHomeHero.mobileCanvas.hummers[key]) === Number(value));
@@ -1603,12 +1698,13 @@
               adminState.homeHero = verifiedHomeHero;
               publishCanvasRigDraft(verified.parallaxRig);
               if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(document.querySelector('.admin-home-hero-preview'), adminState.homeHero);
-              setAdminStatus('success', 'Home Hero settings saved to the shared Google Sheets configuration.');
+              setAdminStatus('success', `${targetPage.toUpperCase()} header settings saved and verified.`);
             } catch (err) {
               if (!saveAccepted) publishCanvasRigDraft(previousRig);
               setAdminStatus('error', 'Network error saving Home Hero settings.');
             } finally {
-              if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'SAVE HOME HERO SETTINGS >>>'; }
+              window.WotanAdminHomeHeroDraft = null;
+              if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = `SAVE ${targetPage.toUpperCase()} HEADER SETTINGS >>>`; }
             }
           });
         }
@@ -1688,20 +1784,56 @@
 
         if (adminState.activeTab === 'dvds') {
           const dvdsForm = document.getElementById('admDvdsForm');
+          const addDvdBtn = document.getElementById('admAddDvdBtn');
+          if (addDvdBtn) addDvdBtn.addEventListener('click', () => {
+            const nextNumber = Math.max(0, ...(adminState.dvds || []).map(dvd => Number(String(dvd.edition || '').replace(/\D/g,'')) || 0)) + 1;
+            adminState.dvds = [...(adminState.dvds || []), { id:`dvd-${String(nextNumber).padStart(3,'0')}`, edition:`#${String(nextNumber).padStart(3,'0')}`, title:`DVD VOLUME #${String(nextNumber).padStart(3,'0')}`, status:'COMING SOON', comingSoonText:'COMING SOON', ctaText:'COMING SOON', cover:'', youtubeUrl:'' }];
+            renderAdminView();
+          });
+          wsRoot.querySelectorAll('[data-dvd-remove]').forEach(button => button.addEventListener('click', () => {
+            adminState.dvds.splice(Number(button.dataset.dvdRemove), 1);
+            renderAdminView();
+          }));
+          wsRoot.querySelectorAll('[data-dvd-cover-upload]').forEach(input => input.addEventListener('change', async () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const dvd = adminState.dvds[Number(input.dataset.dvdCoverUpload)];
+            if (!dvd) return;
+            input.disabled = true;
+            setAdminStatus('info', 'Uploading DVD cover to the shared media store...');
+            try {
+              const dataUrl = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Could not read cover image.')); reader.readAsDataURL(file); });
+              const mediaKey = `dvd_cover_${dvd.id}_${Date.now()}`;
+              const res = await apiPostAction({ action:'saveMagazineMedia', sessionToken:vaultState.sessionToken, mediaKey, dataUrl });
+              if (!res || !res.ok) throw new Error((res && res.error) || 'DVD cover upload failed.');
+              dvd.coverMediaKey = mediaKey;
+              dvd.cover = '';
+              const note = input.parentElement.querySelector('small');
+              if (note) note.textContent = 'Uploaded. Click SAVE ALL DVD CONTENT to publish.';
+              setAdminStatus('success', 'Cover uploaded. Save all DVD content to publish it.');
+            } catch (error) {
+              setAdminStatus('error', error.message || 'DVD cover upload failed.');
+            } finally { input.disabled = false; }
+          }));
           if (dvdsForm) {
             dvdsForm.addEventListener('submit', async ev => {
               ev.preventDefault();
               const btn = document.getElementById('admSaveDvdsBtn');
-              const baseList = (adminState.dvds && adminState.dvds.length ? adminState.dvds : (cfg.DVDS || [])).slice(0, 3);
+              const baseList = Array.isArray(adminState.dvds) ? adminState.dvds : (cfg.DVDS || []);
               const payloadDvds = baseList.map((d, idx) => ({
                 id: d.id,
-                edition: d.edition,
+                edition: String((document.getElementById('admDvdEdition_' + idx) || {}).value || d.edition || '').trim(),
                 title: String((document.getElementById('admDvdTitle_' + idx) || {}).value || d.title || '').trim(),
                 status: String((document.getElementById('admDvdStatus_' + idx) || {}).value || d.status || 'WATCH NOW').trim(),
+                comingSoonText: String((document.getElementById('admDvdSoon_' + idx) || {}).value || d.comingSoonText || '').trim(),
+                ctaText: String((document.getElementById('admDvdCta_' + idx) || {}).value || d.ctaText || '').trim(),
+                alt: String((document.getElementById('admDvdAlt_' + idx) || {}).value || d.alt || '').trim(),
+                cover: String((document.getElementById('admDvdCover_' + idx) || {}).value || d.cover || '').trim(),
+                coverMediaKey: d.coverMediaKey || '',
                 youtubeUrl: String((document.getElementById('admDvdUrl_' + idx) || {}).value || '').trim()
               }));
               for (let i = 0; i < payloadDvds.length; i++) {
-                if (typeof extractYouTubeId === 'function' && !extractYouTubeId(payloadDvds[i].youtubeUrl)) {
+                if (!/coming\s+soon/i.test(payloadDvds[i].status) && payloadDvds[i].youtubeUrl && typeof extractYouTubeId === 'function' && !extractYouTubeId(payloadDvds[i].youtubeUrl)) {
                   setAdminStatus('error', 'DVD #' + (i + 1) + ': invalid YouTube URL.');
                   return;
                 }
@@ -1714,18 +1846,18 @@
                   dvds: payloadDvds
                 });
                 if (!res || !res.ok) {
-                  setAdminStatus('error', (res && res.error) || 'Failed to save DVD links.');
+                  setAdminStatus('error', (res && res.error) || 'Failed to save DVD content.');
                   return;
                 }
                 adminState.dvds = res.dvds || payloadDvds;
                 renderAdminView();
-                setAdminStatus('success', 'DVD YouTube embeds updated in Google Sheets!');
+                setAdminStatus('success', 'DVD page content, covers, statuses and video links saved.');
               } catch (err) {
                 setAdminStatus('error', 'Network error saving DVD links.');
               } finally {
                 if (btn && document.body.contains(btn)) {
                   btn.disabled = false;
-                  btn.textContent = 'SAVE DVD LINKS >>>';
+                  btn.textContent = 'SAVE ALL DVD CONTENT >>>';
                 }
               }
             });
@@ -2375,17 +2507,19 @@
           <div class="checkered-strip" aria-hidden="true"></div>
           <div class="upcoming-events-heading"><span>CLANDESTINE</span><span class="upcoming-events-slash" aria-hidden="true">//</span><span>BROADCAST SIGNAL</span></div>
           <section class="hud-card portal-page-content">
-            <div class="hud-card-header bvtv-feed-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="hud-card-header bvtv-feed-header">
               <span>BVTV BROADCAST FEED <span class="hud-header-accent">//</span> TWITCH.TV/WOTAN_RACE</span>
-              <div class="bvtv-feed-actions" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-                <button id="toggleChatBtn" type="button" class="social-btn-secondary" style="cursor:pointer;padding:9px 16px;font-size:.74rem;">TOGGLE CHAT</button>
-                <a class="submit-btn" style="padding:9px 16px;font-size:.74rem;" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
-              </div>
             </div>
             <div class="hud-card-body">
 <div id="bvtvGrid" class="bvtv-grid">
-                <div class="bvtv-player-frame">
-                  <iframe src="${playerSrc}" allowfullscreen scrolling="no" title="Broadcast Signal Twitch Player"></iframe>
+                <div class="bvtv-player-column">
+                  <div class="bvtv-player-frame">
+                    <iframe src="${playerSrc}" allowfullscreen scrolling="no" title="Broadcast Signal Twitch Player"></iframe>
+                  </div>
+                  <div class="bvtv-feed-actions">
+                    <button id="toggleChatBtn" type="button" class="social-btn-secondary">TOGGLE CHAT</button>
+                    <a class="submit-btn" href="https://www.twitch.tv/${escapeHtml(cfg.TWITCH_CHANNEL)}" target="_blank" rel="noopener noreferrer">OPEN TWITCH &gt;&gt;&gt;</a>
+                  </div>
                 </div>
                 <div id="bvtvChatWrap" class="bvtv-chat-frame">
                   <iframe src="${chatSrc}" scrolling="no" title="Broadcast Signal Twitch Chat"></iframe>
@@ -2545,6 +2679,7 @@
 
     function renderLeague2027Page(appEl) {
       const root = getRootPrefix();
+      const linkBase = window.location.protocol.startsWith('http') ? '/' : root;
       const league = cfg.EVENTS && cfg.EVENTS.league2027;
       const logo = (league && league.logo) || 'assets/logo_khan.svg';
       const art = (league && league.headerArt) || 'assets/WOTAN_RACE_KHANDESTINE_2027.jpg';
@@ -2571,9 +2706,50 @@
               <span class="goat-cup-banner-mark">PEAK SQUAD</span>
             </a>
           </section>
+          <section class="league-current-standings" aria-label="Current season standings">
+            <article class="hud-card league-current-standing-card">
+              <div class="hud-card-header"><span class="hud-header-accent">CURRENT //</span> KHANDESTINE LEAGUE</div>
+              <div class="hud-card-body">
+                <p class="league-standing-season" id="leagueCurrentProgress">CURRENT SEASON 1 · 0 / 33 TRACKS SCORED</p>
+                <ol class="league-standing-list" id="leagueCurrentTopThree"><li class="roster-empty">Loading current standings...</li></ol>
+                <a class="submit-btn league-standing-link" href="${linkBase}standings/">SEE ALL CURRENT STANDINGS &gt;&gt;&gt;</a>
+              </div>
+            </article>
+            <article class="hud-card league-current-standing-card">
+              <div class="hud-card-header"><span class="hud-header-accent">CURRENT //</span> PEAK SQUAD</div>
+              <div class="hud-card-body">
+                <p class="league-standing-season" id="peakCurrentProgress">CURRENT SEASON 1 · 0 / 33 TRACKS SCORED</p>
+                <ol class="league-standing-list" id="peakCurrentTopThree"><li class="roster-empty">Loading current standings...</li></ol>
+                <a class="submit-btn league-standing-link" href="${linkBase}peak-squad/">SEE ALL CURRENT STANDINGS &gt;&gt;&gt;</a>
+              </div>
+            </article>
+          </section>
           ${renderFooter(root)}
         </div>
       `;
+      Promise.resolve(fetchLeagueData()).then(data => {
+        const leagueRows = Array.isArray(data && data.standings) ? data.standings : [];
+        const peakRows = Array.isArray(data && data.peakStandings) ? data.peakStandings : [];
+        const completed = Math.max(0, Number(data && data.summary && data.summary.completedRounds || 0));
+        const progress = `CURRENT SEASON 1 · ${Math.min(33, completed)} / 33 TRACKS SCORED`;
+        ['leagueCurrentProgress', 'peakCurrentProgress'].forEach(id => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = progress;
+        });
+        const paintTopThree = (id, rows, nameOf, pointsOf) => {
+          const list = document.getElementById(id);
+          if (!list) return;
+          const top = rows.slice().sort((a, b) => Number(a.rank || 999) - Number(b.rank || 999) || Number(pointsOf(b) || 0) - Number(pointsOf(a) || 0)).slice(0, 3);
+          list.innerHTML = top.length ? top.map((row, index) => `<li><span class="league-standing-rank">${index + 1}</span><strong>${escapeHtml(nameOf(row) || '—')}</strong><span class="league-standing-points">${Number(pointsOf(row) || 0)} PTS</span></li>`).join('') : '<li class="roster-empty">No current standings posted yet.</li>';
+        };
+        paintTopThree('leagueCurrentTopThree', leagueRows, row => row.driverNick, row => row.totalPoints);
+        paintTopThree('peakCurrentTopThree', peakRows, row => row.crewName, row => row.totalPoints);
+      }).catch(() => {
+        ['leagueCurrentTopThree', 'peakCurrentTopThree'].forEach(id => {
+          const node = document.getElementById(id);
+          if (node) node.innerHTML = '<li class="roster-empty">Current standings unavailable.</li>';
+        });
+      });
     }
 
     function renderPastWinnersPage(appEl, compKey) {

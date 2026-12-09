@@ -180,6 +180,7 @@
         if (data.hasGeminiKey !== undefined) vaultState.hasGeminiKey = Boolean(data.hasGeminiKey);
         if (data.parallaxRig && Number(window.WotanParallaxRigRevision || 0) === rigRevisionAtFetch) {
           cacheParallaxRigConfig(data.parallaxRig);
+          applyPageHeaderAssetsToPage(data.parallaxRig);
           if (data.parallaxRig.homepageHero && Number(window.WotanHomeHeroConfigRevision || 0) === heroRevisionAtFetch) {
             window.WotanHomeHeroConfig = data.parallaxRig.homepageHero;
             cacheHomeHeroConfig(window.WotanHomeHeroConfig);
@@ -1272,11 +1273,45 @@
   }
   window.WotanApplyHomeHeroEffects = applyHomeHeroEffects;
   function applyHomeHeroConfigToPage(config) {
+    const pageKey = document.body && document.body.dataset.page;
+    const pageConfig = window.WotanParallaxRigConfig && window.WotanParallaxRigConfig.pageHeroes && window.WotanParallaxRigConfig.pageHeroes[pageKey];
+    const activeConfig = pageConfig || config;
     document.querySelectorAll('.home-hero-card, .hero-card:not(.home-hero-card)').forEach(hero => {
       if (!hero.classList.contains('home-hero-card') && !hero.querySelector('.home-hero-logo-master')) {
         ensureSharedHomeHeroComposition(hero);
       }
-      applyHomeHeroEffects(hero,config);
+      applyHomeHeroEffects(hero,activeConfig);
+    });
+  }
+
+  async function applyPageHeaderAssetsToPage(rig = window.WotanParallaxRigConfig) {
+    const pageKey = document.body && document.body.dataset.page;
+    const assets = rig && rig.pageHeaders && rig.pageHeaders[pageKey];
+    if (!assets || !document.querySelector('.hero-card')) return;
+    const apiUrl = getApiUrl();
+    const mediaKeys = Object.values(assets).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
+    let media = {};
+    if (apiUrl && mediaKeys.length) {
+      try {
+        const url = apiUrl + '?action=magazineMedia&keys=' + encodeURIComponent(mediaKeys.join(',')) + '&_=' + Date.now();
+        const response = await fetch(url, { cache:'no-store' });
+        const result = await response.json();
+        if (result && result.ok && result.media) media = result.media;
+      } catch (_) {}
+    }
+    const resolveAsset = value => typeof value === 'string' && value.startsWith('media:') ? (media[value.slice(6)] || '') : value;
+    const hero = document.querySelector('.hero-card');
+    Object.entries(assets).forEach(([layer, rawValue]) => {
+      const value = resolveAsset(rawValue);
+      if (!value) return;
+      if (layer === 'wallpaper') hero.querySelectorAll('.home-hero-wallpaper,.hero-bg-art').forEach(node => { node.style.backgroundImage = `url("${value}")`; });
+      else if (layer === 'smoke') hero.querySelectorAll('.home-smoke-emitter').forEach(node => { node.src = value; });
+      else if (layer === 'hummer') hero.querySelectorAll('.home-hero-hummer').forEach(node => { node.src = value; });
+      else if (layer === 'flag') hero.querySelectorAll('.home-hero-flag').forEach(node => { node.src = value; });
+      else {
+        const selector = { serpent:'[data-logo-part="serpent"]', cards:'.home-hero-logo-cards-image', skull:'[data-logo-part="skull"]', wordmark:'[data-logo-part="wordmark"]' }[layer];
+        if (selector) hero.querySelectorAll(selector).forEach(node => { node.src = value; });
+      }
     });
   }
 
@@ -1694,15 +1729,16 @@
 
   function renderMediaShowcasePage(appEl, opts) {
     const root = getRootPrefix();
-    const cards = (opts.items || []).map(item => {
+    const renderMediaCards = items => (items || []).map(item => {
       const locked = Boolean(opts.lockAll) || /coming soon/i.test(String(item.status || ''));
-      const statusLabel = opts.lockAll ? 'COMING SOON' : String(item.status || 'COMING SOON');
+      const statusLabel = opts.lockAll ? 'COMING SOON' : String(item.comingSoonText || item.status || 'COMING SOON');
       const cardRole = locked ? 'aria-disabled="true"' : 'tabindex="0" role="button"';
       const cardLabel = locked ? (opts.kindLabel + ' ' + item.edition + ' — Coming soon') : ('Open ' + opts.kindLabel + ' ' + item.edition);
+      const coverSrc = /^(?:https?:|data:)/i.test(String(item.cover || '')) ? item.cover : (root + String(item.cover || ''));
       return `
       <article class="media-card media-card-coming ${locked ? 'media-card-locked' : ''}" ${cardRole} data-edition-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(cardLabel)}">
         <div class="media-cover-wrap">
-          <img src="${root}${item.cover}" alt="${escapeHtml(item.alt || (opts.kindLabel + ' ' + item.edition))}">
+          <img src="${escapeHtml(coverSrc)}" data-cover-media-key="${escapeHtml(item.coverMediaKey || '')}" alt="${escapeHtml(item.alt || (opts.kindLabel + ' ' + item.edition))}">
           <div class="media-coming-overlay" aria-hidden="true">
             <span class="media-coming-stamp">${escapeHtml(statusLabel)}</span>
             <span class="media-coming-code">${escapeHtml(opts.kindLabel)} // ${escapeHtml(item.edition)}</span>
@@ -1717,10 +1753,11 @@
         </div>
         <div class="media-edition-footer">
           <span class="media-edition-stats" data-stats-for="${escapeHtml(item.id)}">♥ 0 • 0 COMMENTS</span>
-          <span class="media-edition-open">${locked ? 'COMING SOON' : 'OPEN EDITION &gt;&gt;&gt;'}</span>
+          <span class="media-edition-open">${escapeHtml(item.ctaText || (locked ? 'COMING SOON' : 'OPEN EDITION >>>'))}</span>
         </div>
       </article>
     `; }).join('');
+    const cards = renderMediaCards(opts.items || []);
 
     appEl.innerHTML = `
       <div class="page-shell compact-viewport">
@@ -1792,26 +1829,35 @@
 
     const apiUrl = getApiUrl();
     if (opts.navKey === 'dvds' && apiUrl) {
-      fetch(apiUrl + '?action=dvdsConfig')
+      fetch(apiUrl + '?action=dvdsConfig&_=' + Date.now(), { cache:'no-store' })
         .then(r => r.json())
         .then(data => {
           if (data && data.ok && Array.isArray(data.dvds)) {
-            data.dvds.forEach(remote => {
+            const remoteItems = data.dvds.map(remote => {
               if (!remote || !remote.id) return;
-              const existingItem = itemsById[remote.id];
-              if (existingItem) {
-                if (remote.youtubeUrl) existingItem.youtubeUrl = remote.youtubeUrl;
-                if (remote.status) existingItem.status = opts.lockAll ? 'COMING SOON' : remote.status;
-                if (remote.title) existingItem.title = remote.title;
-                const cardEl = document.querySelector('.media-card[data-edition-id="' + remote.id + '"]');
-                if (cardEl) {
-                  const stamp = cardEl.querySelector('.media-coming-stamp');
-                  const pill = cardEl.querySelector('.media-coming-pill');
-                  if (stamp && remote.status) stamp.textContent = opts.lockAll ? 'COMING SOON' : remote.status;
-                  if (pill && remote.status) pill.textContent = opts.lockAll ? 'COMING SOON' : remote.status;
-                }
-              }
+              const existingItem = itemsById[remote.id] || {};
+              const merged = { ...existingItem, ...remote, ...(opts.lockAll ? { status:'COMING SOON' } : {}) };
+              itemsById[remote.id] = merged;
+              return merged;
             });
+            const validRemoteItems = remoteItems.filter(Boolean);
+            if (opts.navKey === 'dvds') {
+              const track = appEl.querySelector('.media-carousel-track');
+              if (track) {
+                track.innerHTML = renderMediaCards(validRemoteItems);
+                bindMediaCardClicks();
+              }
+              const currentTargets = validRemoteItems.map(item => item.id).filter(Boolean);
+              if (currentTargets.length) fetch(apiUrl + '?action=communityStats&targets=' + encodeURIComponent(currentTargets.join(',')), { cache:'no-store' })
+                .then(response => response.json())
+                .then(statsData => { if (statsData && statsData.ok && statsData.stats) Object.keys(statsData.stats).forEach(id => applyCardStats(id, statsData.stats[id])); })
+                .catch(() => {});
+            }
+            const mediaKeys = data.dvds.map(item => item && item.coverMediaKey).filter(Boolean);
+            if (mediaKeys.length) fetch(apiUrl + '?action=magazineMedia&keys=' + encodeURIComponent(mediaKeys.join(',')) + '&_=' + Date.now(), { cache:'no-store' }).then(response => response.json()).then(mediaData => {
+              if (!mediaData || !mediaData.ok || !mediaData.media) return;
+              Object.entries(mediaData.media).forEach(([key, dataUrl]) => document.querySelectorAll('.media-cover-wrap img[data-cover-media-key="' + key + '"]').forEach(image => { image.src = dataUrl; }));
+            }).catch(() => {});
           }
         })
         .catch(() => {});
@@ -1876,7 +1922,6 @@ function renderMediaComingSoonPage(appEl, opts) {
       function renderDvdsPage(appEl) {
     renderMediaShowcasePage(appEl, {
       navKey: 'dvds',
-      lockAll: true,
       kindLabel: 'DVD',
       kindLabelPlural: 'DVDs',
       items: cfg.DVDS || [],
@@ -3859,7 +3904,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.v20261209hero.js';
+      s.src = root + 'js/app_vault.v20261209fullfix1.js';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
@@ -3901,6 +3946,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           window.WotanParallaxRigRevision += 1;
           window.WotanParallaxRigConfig = rig;
           if (window.WotanParallaxStudio) window.WotanParallaxStudio.setRigConfig(rig);
+          applyPageHeaderAssetsToPage(rig);
           if (rig.homepageHero) {
             window.WotanHomeHeroConfig = rig.homepageHero;
             window.WotanHomeHeroConfigRevision += 1;
@@ -3973,6 +4019,10 @@ function renderMediaComingSoonPage(appEl, opts) {
           const query = new URLSearchParams({ action:'parallaxRig', _:String(Date.now()) });
           const response = await fetch(getApiUrl() + '?' + query.toString(),{cache:'no-store'});
           const data = await response.json();
+          if (data && data.ok && data.parallaxRig) {
+            cacheParallaxRigConfig(data.parallaxRig);
+            applyPageHeaderAssetsToPage(data.parallaxRig);
+          }
           const config = data && data.ok && data.parallaxRig && data.parallaxRig.homepageHero;
           if (config && Number(window.WotanHomeHeroConfigRevision || 0) === revisionAtFetch) {
             window.WotanHomeHeroConfig = config;
