@@ -354,17 +354,17 @@
         const field = (path, label, value, min, max, step, unit = '') => {
           const displayUnit = unit || (path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') ? '%' : '');
           const freeAxis = /^flags\.(left|right)(X|Y|Z)$/.test(path);
-          const rangeMin = freeAxis ? -500 : min;
-          const rangeMax = freeAxis ? 500 : max;
-          const valueUnit = freeAxis ? 'px' : displayUnit;
-          const sliderStep = freeAxis ? 'any' : step;
+          const rangeMin = freeAxis ? -100 : min;
+          const rangeMax = freeAxis ? 100 : max;
+          const valueUnit = freeAxis ? '%' : displayUnit;
+          const sliderStep = freeAxis ? 0.1 : step;
           return `<label class="admin-home-hero-field"><span>${label}</span><div class="admin-home-hero-range"><input type="range" min="${rangeMin}" max="${rangeMax}" step="${sliderStep}" data-home-hero-slider="${path}" value="${escapeHtml(value)}"><input class="admin-home-hero-entry" type="number" step="any" data-home-hero-setting="${path}" value="${escapeHtml(value)}" aria-label="${label} value"><span class="admin-home-hero-unit">${valueUnit}</span></div></label>`;
         };
         const flags = [
           ['flags.leftAngle','LEFT FLAG ANGLE',c.flags.leftAngle,-90,90,1],['flags.rightAngle','RIGHT FLAG ANGLE',c.flags.rightAngle,-90,90,1],
           ['flags.leftScale','LEFT FLAG SCALE',c.flags.leftScale,0.2,1.5,0.01],['flags.rightScale','RIGHT FLAG SCALE',c.flags.rightScale,0.2,1.5,0.01],
-          ['flags.leftX','LEFT FLAG X',c.flags.leftX,-500,500,1],['flags.leftY','LEFT FLAG Y',c.flags.leftY,-500,500,1],['flags.leftZ','LEFT FLAG Z',c.flags.leftZ,-500,500,1],
-          ['flags.rightX','RIGHT FLAG X',c.flags.rightX,-500,500,1],['flags.rightY','RIGHT FLAG Y',c.flags.rightY,-500,500,1],['flags.rightZ','RIGHT FLAG Z',c.flags.rightZ,-500,500,1],
+          ['flags.leftX','LEFT FLAG X (%)',c.flags.leftX,-100,100,0.1],['flags.leftY','LEFT FLAG Y (%)',c.flags.leftY,-100,100,0.1],['flags.leftZ','LEFT FLAG Z (%)',c.flags.leftZ,-100,100,0.1],
+          ['flags.rightX','RIGHT FLAG X (%)',c.flags.rightX,-100,100,0.1],['flags.rightY','RIGHT FLAG Y (%)',c.flags.rightY,-100,100,0.1],['flags.rightZ','RIGHT FLAG Z (%)',c.flags.rightZ,-100,100,0.1],
           ['flags.leftPerspective','LEFT 3D ANGLE',c.flags.leftPerspective,-60,60,1],['flags.rightPerspective','RIGHT 3D ANGLE',c.flags.rightPerspective,-60,60,1]
         ];
         const parallax = [

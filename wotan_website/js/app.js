@@ -1071,23 +1071,26 @@
         rightEndX:incoming.rightEndX ?? incoming.rightEnd ?? fallback.rightEndX
       });
     });
+    const inner = hero.querySelector('.hero-inner') || hero;
+    const box = inner.getBoundingClientRect();
+    const frameX = value => `${(Number(value) || 0) * box.width / 100}px`;
+    const frameY = value => `${(Number(value) || 0) * box.height / 100}px`;
+    const frameZ = value => `${(Number(value) || 0) * Math.min(box.width,box.height) / 100}px`;
     const vars = {
       '--home-flag-left-angle': `${Number(flags.leftAngle) || 0}deg`,
       '--home-flag-right-angle': `${Number(flags.rightAngle) || 0}deg`,
       '--home-flag-left-scale': String(Math.max(0.2, Math.min(1.5, Number(flags.leftScale) || base.flags.leftScale))),
       '--home-flag-right-scale': String(Math.max(0.2, Math.min(1.5, Number(flags.rightScale) || base.flags.rightScale))),
-      '--home-flag-left-x': `${Number(flags.leftX) || 0}px`,
-      '--home-flag-left-y': `${Number(flags.leftY) || 0}px`,
-      '--home-flag-left-z': `${Number(flags.leftZ) || 0}px`,
-      '--home-flag-right-x': `${Number(flags.rightX) || 0}px`,
-      '--home-flag-right-y': `${Number(flags.rightY) || 0}px`,
-      '--home-flag-right-z': `${Number(flags.rightZ) || 0}px`,
+      '--home-flag-left-x': frameX(flags.leftX),
+      '--home-flag-left-y': frameY(flags.leftY),
+      '--home-flag-left-z': frameZ(flags.leftZ),
+      '--home-flag-right-x': frameX(flags.rightX),
+      '--home-flag-right-y': frameY(flags.rightY),
+      '--home-flag-right-z': frameZ(flags.rightZ),
       '--home-flag-left-perspective': `${Number(flags.leftPerspective) || 0}deg`,
       '--home-flag-right-perspective': `${Number(flags.rightPerspective) || 0}deg`
     };
     Object.keys(vars).forEach(key => hero.style.setProperty(key, vars[key]));
-    const inner = hero.querySelector('.hero-inner') || hero;
-    const box = inner.getBoundingClientRect();
     const device = window.matchMedia('(max-width:640px)').matches ? 'mobile' : 'desktop';
     const points = neon[device];
     [['left','leftStart','leftEnd'],['right','rightStart','rightEnd']].forEach(([side,start,end]) => {
@@ -3624,7 +3627,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     vaultScriptPromise = new Promise((resolve, reject) => {
       const root = getRootPrefix();
       const s = document.createElement('script');
-      s.src = root + 'js/app_vault.js?v=20261208heroadminxyz3';
+      s.src = root + 'js/app_vault.js?v=20261208heroadminxyz4';
       s.onload = () => resolve(window.WotanVaultPages);
       s.onerror = () => {
         vaultScriptPromise = null;
