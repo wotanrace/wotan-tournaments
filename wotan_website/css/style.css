@@ -5741,3 +5741,5 @@ input {
 
 /* Keep hero tag text while removing only its pill frame. */
 .hero-badge { border-color:transparent!important; background:transparent!important; box-shadow:none!important; }
+
+.hero-card:not(.home-hero-card) .hero-badge { transform:translateY(-18px); }
