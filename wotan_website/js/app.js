@@ -1272,11 +1272,27 @@
     hero.__homeHeroConfig = config;
   }
   window.WotanApplyHomeHeroEffects = applyHomeHeroEffects;
+  function mergeHomeHeroConfig(baseConfig, overrideConfig) {
+    const isPlainObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+    const base = isPlainObject(baseConfig) ? baseConfig : {};
+    const override = isPlainObject(overrideConfig) ? overrideConfig : {};
+    const merged = Object.assign({},base);
+    Object.entries(override).forEach(([key,value]) => {
+      merged[key] = isPlainObject(value) && isPlainObject(base[key])
+        ? mergeHomeHeroConfig(base[key],value)
+        : value;
+    });
+    return merged;
+  }
+  window.WotanMergeHomeHeroConfig = mergeHomeHeroConfig;
   function applyHomeHeroConfigToPage(config) {
-    const pageKey = document.body && document.body.dataset.page;
-    const pageConfig = window.WotanParallaxRigConfig && window.WotanParallaxRigConfig.pageHeroes && window.WotanParallaxRigConfig.pageHeroes[pageKey];
-    const activeConfig = pageConfig || config;
+    const pageKey = getPageHeaderKey();
+    const rig = window.WotanParallaxRigConfig || {};
+    const baseConfig = config || DEFAULT_HOME_HERO_CONFIG;
     document.querySelectorAll('.home-hero-card, .hero-card:not(.home-hero-card)').forEach(hero => {
+      const targetPageKey = hero.classList.contains('admin-home-hero-preview') ? (window.WotanAdminHomeHeroPage || pageKey) : pageKey;
+      const pageConfig = rig.pageHeroes && rig.pageHeroes[targetPageKey];
+      const activeConfig = targetPageKey === 'home' ? baseConfig : mergeHomeHeroConfig(baseConfig,pageConfig || {});
       if (!hero.classList.contains('home-hero-card') && !hero.querySelector('.home-hero-logo-master')) {
         ensureSharedHomeHeroComposition(hero);
       }
@@ -1328,11 +1344,18 @@
 
   async function applyPageHeaderAssetsToPage(rig = window.WotanParallaxRigConfig) {
     const pageKey = getPageHeaderKey();
-    const headerConfig = rig && rig.pageHeaders && (rig.pageHeaders[pageKey] || rig.pageHeaders[document.body && document.body.dataset.page]);
+    const pageHeaders = rig && rig.pageHeaders || {};
+    const pageHeaderCopy = pageHeaders[pageKey] || pageHeaders[document.body && document.body.dataset.page] || null;
+    const headerConfig = pageKey === 'home'
+      ? (pageHeaderCopy || pageHeaders.home || null)
+      : Object.assign({},pageHeaders.home || {},pageHeaderCopy || {});
     const hero = document.querySelector('.hero-card');
     if (!hero) return;
+    ensureSharedHomeHeroComposition(hero);
+    if (pageHeaderCopy && ['upperText','upperEnabled','lowerText','lowerEnabled'].some(key => Object.prototype.hasOwnProperty.call(pageHeaderCopy,key))) {
+      applyPageHeaderCopy(hero,pageHeaderCopy);
+    }
     if (!headerConfig) return;
-    applyPageHeaderCopy(hero, headerConfig);
     const apiUrl = getApiUrl();
     const assetKeys = ['wallpaper','smoke','hummer','flag','serpent','cards','skull','wordmark'];
     const mediaKeys = assetKeys.map(key => headerConfig[key]).filter(value => typeof value === 'string' && value.startsWith('media:')).map(value => value.slice(6));
@@ -1552,6 +1575,11 @@
   function ensureSharedHomeHeroComposition(hero) {
     if (!hero || hero.classList.contains('home-hero-card') || hero.querySelector('.home-hero-logo-master')) return;
     const root = getRootPrefix();
+    const wallpaper = hero.querySelector('.hero-bg-art');
+    if (wallpaper) {
+      wallpaper.classList.add('home-hero-wallpaper');
+      wallpaper.style.backgroundImage = `url("${root}assets/background_homepage_wotan_race.v20261209sharedhero.png")`;
+    }
     // Replace the page-specific single mark with the same independently
     // positioned Home logo layers while keeping its tag and title intact.
     hero.querySelectorAll('.hero-inner .hero-logo-wrap').forEach(logo => logo.remove());
@@ -1585,7 +1613,12 @@
           <img class="home-hero-logo-layer home-hero-logo-wordmark" data-logo-part="wordmark" src="${root}assets/logo_wotan_png.webp" alt="">
         </div>
       </div>`);
-    applyHomeHeroEffects(hero,window.WotanHomeHeroConfig);
+    hero.classList.add('home-hero-card','shared-home-hero-page');
+    const pageKey = getPageHeaderKey();
+    const rig = window.WotanParallaxRigConfig || {};
+    const pageConfig = rig.pageHeroes && rig.pageHeroes[pageKey];
+    const homeConfig = window.WotanHomeHeroConfig || DEFAULT_HOME_HERO_CONFIG;
+    applyHomeHeroEffects(hero,pageKey === 'home' ? homeConfig : mergeHomeHeroConfig(homeConfig,pageConfig || {}));
     initHomeHeroParallax(hero);
     hero.querySelectorAll('.home-hero-flag').forEach(flag => {
       if (!flag.complete) flag.addEventListener('load',() => applyHomeHeroEffects(hero,hero.__homeHeroConfig || window.WotanHomeHeroConfig),{ once:true });
@@ -1882,6 +1915,15 @@
               if (!remote || !remote.id) return;
               const existingItem = itemsById[remote.id] || {};
               const merged = { ...existingItem, ...remote, ...(opts.lockAll ? { status:'COMING SOON' } : {}) };
+              const remoteCover = String(remote.cover || '').trim();
+              const remoteCoverMediaKey = String(remote.coverMediaKey || '').trim();
+              if (remoteCover || remoteCoverMediaKey) {
+                merged.cover = remoteCover || String(existingItem.cover || '').trim();
+                merged.coverMediaKey = remoteCoverMediaKey;
+              } else {
+                merged.cover = String(existingItem.cover || '').trim();
+                merged.coverMediaKey = String(existingItem.coverMediaKey || '').trim();
+              }
               itemsById[remote.id] = merged;
               return merged;
             });
@@ -1901,7 +1943,10 @@
             const mediaKeys = data.dvds.map(item => item && item.coverMediaKey).filter(Boolean);
             if (mediaKeys.length) fetch(apiUrl + '?action=magazineMedia&keys=' + encodeURIComponent(mediaKeys.join(',')) + '&_=' + Date.now(), { cache:'no-store' }).then(response => response.json()).then(mediaData => {
               if (!mediaData || !mediaData.ok || !mediaData.media) return;
-              Object.entries(mediaData.media).forEach(([key, dataUrl]) => document.querySelectorAll('.media-cover-wrap img[data-cover-media-key="' + key + '"]').forEach(image => { image.src = dataUrl; }));
+              Object.entries(mediaData.media).forEach(([key, dataUrl]) => {
+                if (typeof dataUrl !== 'string' || !/^data:image\//i.test(dataUrl)) return;
+                document.querySelectorAll('.media-cover-wrap img[data-cover-media-key="' + key + '"]').forEach(image => { image.src = dataUrl; });
+              });
             }).catch(() => {});
           }
         })
