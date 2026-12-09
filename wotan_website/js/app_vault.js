@@ -360,13 +360,20 @@
           const sliderStep = freeAxis ? 0.1 : step;
           return `<label class="admin-home-hero-field"><span>${label}</span><div class="admin-home-hero-range"><input type="range" min="${rangeMin}" max="${rangeMax}" step="${sliderStep}" data-home-hero-slider="${path}" value="${escapeHtml(value)}"><input class="admin-home-hero-entry" type="number" step="any" data-home-hero-setting="${path}" value="${escapeHtml(value)}" aria-label="${label} value"><span class="admin-home-hero-unit">${valueUnit}</span></div></label>`;
         };
-        const flags = [
-          ['flags.leftAngle','LEFT FLAG ANGLE',c.flags.leftAngle,-90,90,1],['flags.rightAngle','RIGHT FLAG ANGLE',c.flags.rightAngle,-90,90,1],
-          ['flags.leftScale','LEFT FLAG SCALE',c.flags.leftScale,0.2,1.5,0.01],['flags.rightScale','RIGHT FLAG SCALE',c.flags.rightScale,0.2,1.5,0.01],
-          ['flags.leftX','LEFT FLAG X (%)',c.flags.leftX,-100,100,0.1],['flags.leftY','LEFT FLAG Y (%)',c.flags.leftY,-100,100,0.1],['flags.leftZ','LEFT FLAG Z (%)',c.flags.leftZ,-100,100,0.1],
-          ['flags.rightX','RIGHT FLAG X (%)',c.flags.rightX,-100,100,0.1],['flags.rightY','RIGHT FLAG Y (%)',c.flags.rightY,-100,100,0.1],['flags.rightZ','RIGHT FLAG Z (%)',c.flags.rightZ,-100,100,0.1],
-          ['flags.leftPerspective','LEFT 3D ANGLE',c.flags.leftPerspective,-60,60,1],['flags.rightPerspective','RIGHT 3D ANGLE',c.flags.rightPerspective,-60,60,1]
-        ];
+        const flagColumns = {
+          left: [
+            ['flags.leftAngle','LEFT FLAG ANGLE',c.flags.leftAngle,-90,90,1],
+            ['flags.leftScale','LEFT FLAG SCALE',c.flags.leftScale,0.2,1.5,0.01],
+            ['flags.leftX','LEFT FLAG X (%)',c.flags.leftX,-100,100,0.1],['flags.leftY','LEFT FLAG Y (%)',c.flags.leftY,-100,100,0.1],['flags.leftZ','LEFT FLAG Z (%)',c.flags.leftZ,-100,100,0.1],
+            ['flags.leftPerspective','LEFT 3D ANGLE',c.flags.leftPerspective,-60,60,1]
+          ],
+          right: [
+            ['flags.rightAngle','RIGHT FLAG ANGLE',c.flags.rightAngle,-90,90,1],
+            ['flags.rightScale','RIGHT FLAG SCALE',c.flags.rightScale,0.2,1.5,0.01],
+            ['flags.rightX','RIGHT FLAG X (%)',c.flags.rightX,-100,100,0.1],['flags.rightY','RIGHT FLAG Y (%)',c.flags.rightY,-100,100,0.1],['flags.rightZ','RIGHT FLAG Z (%)',c.flags.rightZ,-100,100,0.1],
+            ['flags.rightPerspective','RIGHT 3D ANGLE',c.flags.rightPerspective,-60,60,1]
+          ]
+        };
         const parallax = [
           ['parallax.mouseX','MOUSE X INTENSITY (%)',c.parallax.mouseX,0,200,1],['parallax.mouseY','MOUSE Y INTENSITY (%)',c.parallax.mouseY,0,200,1],
           ['parallax.gyroX','GYROSCOPE X INTENSITY (%)',c.parallax.gyroX,0,200,1],['parallax.gyroY','GYROSCOPE Y INTENSITY (%)',c.parallax.gyroY,0,200,1],
@@ -384,7 +391,7 @@
         };
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
           <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body"><header class="hero-card home-hero-card admin-home-hero-preview"><div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png')"></div><div class="hero-inner"><div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div><div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div><div class="home-hero-hummers" aria-hidden="true"><img class="home-hero-hummer home-hero-hummer-left" src="${root}assets/wotan_hummer.png" alt=""><img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt=""></div><div class="home-hero-smoke" aria-hidden="true"><img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt=""><img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt=""></div><div class="home-hero-flags" aria-hidden="true"><img class="home-hero-flag home-hero-flag-left" src="${root}assets/wotan_race_flag.png" alt=""><img class="home-hero-flag home-hero-flag-right" src="${root}assets/wotan_race_flag.png" alt=""></div>${neonHandles('desktop')}${neonHandles('mobile')}<div class="hero-logo-wrap"><img src="${root}assets/wotan_race_logo.png" alt=""></div><div class="hero-copy"><p class="hero-sub home-hero-sub-justified">Racing hearts. Roaring engines.</p></div></div></header></div></section>
-          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HOME HERO //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-grid">${flags.map(item => field(...item)).join('')}</div></div></section>
+          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HOME HERO //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${flagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${flagColumns.right.map(item => field(...item)).join('')}</div></div></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">PARALLAX //</span> MOUSE • GYROSCOPE • SCROLL</div><div class="hud-card-body"><div class="admin-home-hero-grid">${parallax.map(item => field(...item)).join('')}</div></div></section>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">NEON //</span> START &amp; END POSITIONS INSIDE THE FRAME</div><div class="hud-card-body admin-home-hero-neon">${neonRows('desktop')}${neonRows('mobile')}</div></section>
           <div class="admin-home-hero-save"><button type="submit" id="admSaveHomeHeroBtn" class="submit-btn">SAVE HOME HERO SETTINGS &gt;&gt;&gt;</button><span>Values save to the shared parallax configuration.</span></div>
