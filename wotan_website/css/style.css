@@ -5645,7 +5645,7 @@ input {
   inset:0;
   width:100%;
   height:100%;
-  background-image:var(--shared-page-hero-background,url("../assets/background_homepage_wotan_race.png"))!important;
+  background-image:var(--shared-page-hero-background,url("../assets/background_homepage_wotan_race.v20261209sharedhero.png"))!important;
   background-position:calc(50% + var(--parallax-x,0px)) calc(50% + var(--parallax-y,0px));
   background-size:cover;
   border-radius:inherit;
@@ -5662,7 +5662,7 @@ input {
 .hero-card:not(.home-hero-card) .hero-title { margin:0 auto; text-align:center; }
 .hero-card:not(.home-hero-card) .hero-kicker { max-width:100%; text-align:center; }
 .hero-card:not(.home-hero-card) .hero-sub { margin:0 auto; text-align:center; }
-.hero-card:not(.home-hero-card) .home-hero-hummers { position:absolute; inset:0; z-index:6; overflow:visible; pointer-events:none; perspective:900px; transform-style:preserve-3d; }
+.hero-card:not(.home-hero-card) .home-hero-hummers { position:absolute; inset:0; z-index:2; overflow:visible; pointer-events:none; perspective:900px; transform-style:preserve-3d; }
 .hero-card:not(.home-hero-card) .home-hero-hummer { position:absolute; top:50%; left:50%; width:min(320px,36%); max-height:100%; height:auto; object-fit:contain; opacity:.92; filter:brightness(.72) contrast(1.1); will-change:transform; }
 .hero-card:not(.home-hero-card) .home-hero-hummer-left { transform:translate3d(calc(var(--home-hummer-left-x,0px) + var(--parallax-x,0px)),calc(-50% + var(--home-hummer-left-y,0px) + var(--parallax-y,0px)),var(--home-hummer-left-z,0px)) scale(var(--home-hummer-left-scale,1)); }
 .hero-card:not(.home-hero-card) .home-hero-hummer-right { transform:translate3d(calc(var(--home-hummer-right-x,0px) + var(--parallax-x,0px)),calc(-50% + var(--home-hummer-right-y,0px) + var(--parallax-y,0px)),var(--home-hummer-right-z,0px)) scaleX(-1) scale(var(--home-hummer-right-scale,1)); }

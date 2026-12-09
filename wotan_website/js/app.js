@@ -1304,7 +1304,7 @@
       <div class="page-shell">
         ${renderNav('home', root)}
         <header class="hero-card home-hero-card">
-          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.png?v=20261208heroadminxyz3')"></div>
+          <div class="hero-bg-art home-hero-wallpaper" style="background-image:url('${root}assets/background_homepage_wotan_race.v20261209sharedhero.png')"></div>
           <div class="hero-inner">
             <div class="home-hero-wheel-neon home-hero-wheel-neon-left" aria-hidden="true"></div>
             <div class="home-hero-wheel-neon home-hero-wheel-neon-right" aria-hidden="true"></div>
@@ -1313,8 +1313,8 @@
               <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
             </div>
             <div class="home-hero-smoke" aria-hidden="true">
-              <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png?v=20261208heroadminxyz3" alt="">
-              <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png?v=20261208heroadminxyz3" alt="">
+              <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.v20261209sharedhero.png" fetchpriority="high" decoding="async" alt="">
+              <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.v20261209sharedhero.png" fetchpriority="high" decoding="async" alt="">
             </div>
             <div class="home-card-particles" aria-hidden="true">
               <span class="home-falling-card" style="--card-left:9%;--fall-delay:-2s;--fall-time:9.4s;--spin-time:3.4s;--card-drift:26px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png?v=20261208heroadminxyz3" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png?v=20261208heroadminxyz3" alt=""></span></span>
@@ -1474,8 +1474,8 @@
         <img class="home-hero-hummer home-hero-hummer-right" src="${root}assets/wotan_hummer.png" alt="">
       </div>
       <div class="home-hero-smoke shared-home-hero-smoke" aria-hidden="true">
-        <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.png" alt="">
-        <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.png" alt="">
+        <img class="home-smoke-emitter home-smoke-emitter-left" src="${root}assets/smoke_wotan_race.v20261209sharedhero.png" fetchpriority="high" decoding="async" alt="">
+        <img class="home-smoke-emitter home-smoke-emitter-right" src="${root}assets/smoke_wotan_race.v20261209sharedhero.png" fetchpriority="high" decoding="async" alt="">
       </div>
       <div class="home-card-particles shared-home-card-particles" aria-hidden="true">
         <span class="home-falling-card" style="--card-left:12%;--fall-delay:-2s;--fall-time:10s;--spin-time:3.6s;--card-drift:22px"><span class="home-card-spin"><img class="home-card-face" src="${root}assets/wotan_card_front.png" alt=""><img class="home-card-back" src="${root}assets/wotan_card_back.png" alt=""></span></span>
