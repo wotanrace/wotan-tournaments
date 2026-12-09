@@ -2280,7 +2280,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       <div class="wotan-modal wotan-rules-modal">
         <div class="wotan-modal-head">
           <span id="rulesModalTitle">${escapeHtml(ev.name)} // FULL RULES</span>
-          <button type="button" class="wotan-modal-close" aria-label="Close rules">CLOSE ✕</button>
+          <button type="button" class="wotan-modal-close" aria-label="Close rules">X</button>
         </div>
         <div class="rules-modal-scroll">
           ${ev.fullRulesHtml || `<p>${escapeHtml(ev.rulesPreview || ev.trackNote || '')}</p>`}
@@ -2457,7 +2457,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const leagueDivision = new URLSearchParams(window.location.search).get('division') === 'peak' ? 'peak' : 'khandestine';
     const activeRulesConfig = leagueDivision === 'peak' ? Object.assign({}, ev, { fullRulesHtml: `
       <div class="rules-doc">
-        <div class="rules-doc-hero"><h3>PEAK SQUAD</h3><p class="rules-doc-sub">KHANDESTINE LEAGUE • SQUAD POINTS</p></div>
+        <div class="rules-doc-hero"><h3>PEAK SQUAD</h3><p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p><p class="rules-doc-sub">KHANDESTINE LEAGUE • SQUAD POINTS</p></div>
         <section class="rules-doc-sec"><h4>CREW PLATOONS</h4><p>Each platoon contains ten registered crew members: five starters and five reserves. When a crew registers more than ten members, an additional platoon is formed, following the same 5 starter / 5 reserve structure.</p></section>
         <section class="rules-doc-sec"><h4>STAGE SCORING</h4><p>Peak Squad runs within the Khandestine stages and uses the same circuits and lap counts. For each stage, the crew’s three highest-scoring driver results are added to its Peak Squad total.</p><p>Driver points follow the Khandestine Formula 1 scale: 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 for positions one through ten. Crew standings accumulate those three results across the season.</p></section>
       </div>` }) : ev;
@@ -3830,7 +3830,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     if (peakRulesButton) {
       const peakRulesConfig = Object.assign({}, ev, { fullRulesHtml: `
         <div class="rules-doc">
-          <div class="rules-doc-hero"><h3>PEAK SQUAD</h3><p class="rules-doc-sub">KHANDESTINE LEAGUE • SQUAD POINTS</p></div>
+          <div class="rules-doc-hero"><h3>PEAK SQUAD</h3><p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p><p class="rules-doc-sub">KHANDESTINE LEAGUE • SQUAD POINTS</p></div>
           <section class="rules-doc-sec"><h4>CREW PLATOONS</h4><p>Each platoon contains ten registered crew members: five starters and five reserves. When a crew registers more than ten members, an additional platoon is formed, following the same 5 starter / 5 reserve structure.</p></section>
           <section class="rules-doc-sec"><h4>STAGE SCORING</h4><p>Peak Squad runs within the Khandestine stages and uses the same circuits and lap counts. For each stage, the crew’s three highest-scoring driver results are added to its Peak Squad total.</p><p>Driver points follow the Khandestine Formula 1 scale: 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 for positions one through ten. Crew standings accumulate those three results across the season.</p></section>
         </div>` });

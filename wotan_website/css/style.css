@@ -1626,14 +1626,23 @@ input {
 }
 
 .wotan-rules-modal .wotan-modal-close {
-  width: auto;
-  height: auto;
-  padding: 5px 12px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
   font-family: var(--font-display);
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
+  font-size: 1rem;
+  line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.wotan-rules-modal .wotan-modal-head #rulesModalTitle {
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  font-size: clamp(0.56rem, 2.8vw, 0.9rem);
 }
 
 .rules-modal-scroll {
@@ -1654,6 +1663,23 @@ input {
   font-weight: 900;
   color: var(--white);
   letter-spacing: 0.05em;
+  white-space: nowrap;
+  font-size: clamp(0.82rem, 4.2vw, 1.15rem);
+}
+
+.rules-doc-ban-alert {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 1px solid rgba(225, 6, 0, 0.55);
+  border-radius: 7px;
+  background: rgba(225, 6, 0, 0.09);
+  color: #f0c7c7;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.rules-doc-ban-alert strong {
+  color: var(--red-glow);
 }
 
 .rules-doc-sub {

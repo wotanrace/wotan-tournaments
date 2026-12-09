@@ -487,13 +487,43 @@ window.WOTAN_CONFIG = {
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       fullRulesHtml: `
         <div class="rules-doc">
-          <div class="rules-doc-hero"><h3>KHANDESTINE LEAGUE</h3><p class="rules-doc-sub">2027 SEASON • POINTS REGULATIONS</p></div>
+          <div class="rules-doc-hero"><h3>GOAT CUP RULES - BAYVIEW</h3><p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p><p class="rules-doc-sub">OFFICIAL REGULATIONS • BAYVIEW • NEED FOR SPEED UNDERGROUND 2</p></div>
           <section class="rules-doc-sec">
-            <h4>CHAMPIONSHIP POINTS</h4>
-            <p>Points are awarded by final race position at each Khandestine stage:</p>
-            <p class="rules-doc-motto">1st 25 • 2nd 18 • 3rd 15 • 4th 12 • 5th 10 • 6th 8 • 7th 6 • 8th 4 • 9th 2 • 10th 1</p>
-            <p>Positions outside the top ten receive no points. Season standings are the sum of a driver’s points across all completed stages.</p>
-            <p>For a tie, compare the number of first places, then second places, then third places, continuing through the finishing positions.</p>
+            <h4>1. COMPETITION OVERVIEW</h4>
+            <p>GOAT CUP - BAYVIEW is a monthly elimination race held on Bayview's Outer Ring circuit.</p>
+            <ul class="rules-doc-list"><li><strong>Format:</strong> Elimination.</li><li><strong>Track:</strong> Outer Ring, Bayview.</li><li><strong>Distance:</strong> 3 laps • 3.92 km.</li><li><strong>Frequency:</strong> One independent edition each month.</li></ul>
+            <p>Each edition is an independent monthly event, with its own winner, prize package, and official recognition.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>2. WINNER'S PRIZE PACKAGE</h4>
+            <p>The winner of the edition receives:</p>
+            <ul class="rules-doc-list"><li><strong>1,000,000 Coins</strong></li><li><strong>GOAT Crew Tag</strong></li><li><strong>1 DVD</strong> (approximately 30 seconds)</li><li><strong>1 Magazine Edition</strong></li></ul>
+            <p>The DVD will serve as an audiovisual record of the victory, while the magazine edition will commemorate the winner and their achievement.</p>
+            <p>The GOAT Crew Tag represents official recognition of excellence in the Bayview underground racing scene.</p>
+            <p>Each GOAT CUP event is independent of the KHANDESTINE LEAGUE. Winning a GOAT CUP does not directly affect the annual league standings or final results.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>3. VEHICLE REGISTRATION</h4>
+            <p>Every participant must register two vehicles: one primary vehicle and one secondary vehicle.</p>
+            <p>During the official lineup presentation, the competitor must be driving one of these two registered vehicles, maintaining its registered color and visual identification.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>4. COMPETITIVE INTEGRITY</h4>
+            <p>The use of cheats, hacks, external tools providing unfair advantages, or exploitation of Dyno bugs is strictly prohibited.</p>
+            <p>Any proven violation may result in immediate disqualification and forfeiture of the title and associated prizes.</p>
+            <p>The community may participate in investigations by submitting recordings, screenshots, and other evidence. The organization may appoint community members as judges to review suspected violations.</p>
+            <p>The accused participant must be given an opportunity to present their defense before a disciplinary decision is made.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>5. SAFETY CAR</h4>
+            <p>At least one Safety Car must be present to provide operational support, monitor races, and assist with maintaining order.</p>
+            <p>The Safety Car must not interfere with race results or provide competitive advantages.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>6. GENERAL PROVISIONS</h4>
+            <p>Participation implies full acceptance of these regulations.</p>
+            <p>The organization reserves the right to review exceptional situations and enforce disciplinary measures when necessary.</p>
+            <p class="rules-doc-motto">GOAT is earned monthly.</p>
           </section>
         </div>
       `,
@@ -537,6 +567,7 @@ window.WOTAN_CONFIG = {
         <div class="rules-doc">
           <div class="rules-doc-hero">
             <h3>GOAT CUP — ROCKPORT</h3>
+            <p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p>
             <p class="rules-doc-sub">OFFICIAL REGULATIONS • 2027 • NEED FOR SPEED UNDERGROUND 2</p>
           </div>
           <section class="rules-doc-sec">
@@ -632,6 +663,7 @@ window.WOTAN_CONFIG = {
         <div class="rules-doc">
           <div class="rules-doc-hero">
             <h3>KHANDESTINE LEAGUE</h3>
+            <p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p>
             <p class="rules-doc-sub">OFFICIAL REGULATIONS • 2027 SEASON • NEED FOR SPEED UNDERGROUND 2</p>
           </div>
           <section class="rules-doc-sec">
