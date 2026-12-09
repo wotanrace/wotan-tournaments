@@ -25,8 +25,16 @@
         const resolved = value !== '' && value !== null && value !== undefined && Number.isFinite(number) ? number : fallback;
         return [key,key === 'zIndex' ? Math.round(resolved) : resolved];
       }));
+      const logoLayers = Object.fromEntries(['desktop','mobile'].map(device => [device,Object.fromEntries(['serpent','cards','skull','wordmark'].map(part => [part,mergeNumbers(HOME_HERO_DEFAULTS.logoLayers[device][part],config.logoLayers && config.logoLayers[device] && config.logoLayers[device][part])]))]));
+      ['serpent','cards','skull','wordmark'].forEach(part => {
+        const mobileScale = Number(logoLayers.mobile[part].scale);
+        const mobileDefaultScale = Number(HOME_HERO_DEFAULTS.logoLayers.mobile[part].scale);
+        const desktopScale = Number(logoLayers.desktop[part].scale);
+        const desktopDefaultScale = Number(HOME_HERO_DEFAULTS.logoLayers.desktop[part].scale);
+        if (mobileScale === mobileDefaultScale && desktopScale !== desktopDefaultScale) logoLayers.mobile[part].scale = desktopScale;
+      });
       return {
-        logoLayers:Object.fromEntries(['desktop','mobile'].map(device => [device,Object.fromEntries(['serpent','cards','skull','wordmark'].map(part => [part,mergeNumbers(HOME_HERO_DEFAULTS.logoLayers[device][part],config.logoLayers && config.logoLayers[device] && config.logoLayers[device][part])]))])),
+        logoLayers,
         flags:mergeNumbers(HOME_HERO_DEFAULTS.flags,config.flags),
         mobileCanvas:{
           flags:mergeNumbers(HOME_HERO_DEFAULTS.mobileCanvas.flags,config.mobileCanvas && config.mobileCanvas.flags),

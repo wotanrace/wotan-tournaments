@@ -1109,6 +1109,13 @@
     mobileCanvas.neon = Object.assign({},base.mobileCanvas.neon,mobileCanvas.neon || {});
     const flags = Object.assign({}, base.flags, config.flags || {}, device === 'mobile' ? mobileCanvas.flags : {});
     const logoLayers = Object.fromEntries(['desktop','mobile'].map(canvas => [canvas,Object.fromEntries(['serpent','cards','skull','wordmark'].map(part => [part,Object.assign({},base.logoLayers[canvas][part],config.logoLayers && config.logoLayers[canvas] && config.logoLayers[canvas][part] || {})]))]));
+    ['serpent','cards','skull','wordmark'].forEach(part => {
+      const mobileScale = Number(logoLayers.mobile[part].scale);
+      const mobileDefaultScale = Number(base.logoLayers.mobile[part].scale);
+      const desktopScale = Number(logoLayers.desktop[part].scale);
+      const desktopDefaultScale = Number(base.logoLayers.desktop[part].scale);
+      if (mobileScale === mobileDefaultScale && desktopScale !== desktopDefaultScale) logoLayers.mobile[part].scale = desktopScale;
+    });
     const neon = {};
     ['desktop','mobile'].forEach(device => {
       const incoming = config.neon && config.neon[device] || {};
@@ -1131,7 +1138,7 @@
     const leftHummer = hero.querySelector('.home-hero-hummer-left');
     const rightHummer = hero.querySelector('.home-hero-hummer-right');
     if (hummers && logo && leftHummer && rightHummer && box.width > 0) {
-      const logoSide = Math.min(200,box.width * .44);
+      const logoSide = Math.min(200,box.width * (device === 'mobile' ? .36 : .44));
       logo.style.width = `${logoSide}px`;
       logo.style.height = `${logoSide}px`;
       const logoHalf = logoSide / 2;
