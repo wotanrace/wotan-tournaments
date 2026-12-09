@@ -1049,11 +1049,49 @@
   }
 
   function schedulePortalCardJustify() {
-    document.querySelectorAll('.portal-grid .portal-card-title, .portal-grid .portal-card-prize').forEach(line => {
-      line.style.letterSpacing = '';
-      line.style.wordSpacing = '';
-      line.style.fontSize = '';
-    });
+    const resetAndAlign = () => {
+      const cards = document.querySelectorAll('.portal-grid .portal-card');
+      cards.forEach(card => {
+        const title = card.querySelector('.portal-card-title');
+        const prize = card.querySelector('.portal-card-prize');
+        [title,prize].filter(Boolean).forEach(line => {
+          line.style.letterSpacing = '';
+          line.style.wordSpacing = '';
+          line.style.fontSize = '';
+        });
+        if (prize) prize.querySelectorAll('.portal-prize-value,.portal-prize-rewards').forEach(line => { line.style.letterSpacing = ''; });
+      });
+      if (window.innerWidth <= 640) return;
+      requestAnimationFrame(() => {
+        const measure = element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const rect = range.getBoundingClientRect();
+          return rect.width;
+        };
+        cards.forEach(card => {
+          const title = card.querySelector('.portal-card-title');
+          const prize = card.querySelector('.portal-card-prize');
+          if (!title || !prize) return;
+          const titleWidth = measure(title);
+          prize.querySelectorAll('.portal-prize-value,.portal-prize-rewards').forEach(line => {
+            const text = String(line.textContent || '').trim();
+            const characterCount = Array.from(text).length;
+            if (characterCount < 2 || !titleWidth) return;
+            line.style.letterSpacing = '0px';
+            const naturalWidth = measure(line);
+            const spacing = Math.max(0,(titleWidth-naturalWidth)/(characterCount-1));
+            line.style.letterSpacing = `${spacing.toFixed(2)}px`;
+          });
+        });
+      });
+    };
+    resetAndAlign();
+    if (!window.__portalCardJustifyResizeBound) {
+      window.addEventListener('resize',resetAndAlign,{ passive:true });
+      window.__portalCardJustifyResizeBound = true;
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(resetAndAlign);
   }
   const DEFAULT_HOME_HERO_CONFIG = {
     logoLayers: {
