@@ -75,6 +75,21 @@
       return normalizeHomeHeroConfig(mergeHomeHeroValues(homeConfig,pageConfig));
     }
 
+    function snapshotPageHeaderConfig(rig,pageKey,copy) {
+      const pageHeaders = rig && rig.pageHeaders || {};
+      const home = pageHeaders.home || {};
+      const current = pageHeaders[pageKey] || {};
+      const assetKeys = ['wallpaper','smoke','hummer','flag','serpent','cards','skull','wordmark'];
+      if (pageKey === 'home') return Object.assign({},current,copy || {});
+      const assetSnapshot = {};
+      assetKeys.forEach(key => {
+        assetSnapshot[key] = Object.prototype.hasOwnProperty.call(current,key)
+          ? current[key]
+          : Object.prototype.hasOwnProperty.call(home,key) ? home[key] : null;
+      });
+      return Object.assign({},current,assetSnapshot,copy || {});
+    }
+
     // Canvas edits publish locally before network persistence so every open view updates immediately.
     function publishCanvasRigDraft(rig) {
       if (!rig || typeof rig !== 'object') return;
@@ -90,7 +105,9 @@
           : (window.WotanGetPageHeaderKey ? window.WotanGetPageHeaderKey() : document.body && document.body.dataset.page);
         const override = rig.pageHeroes && rig.pageHeroes[pageKey];
         const resolvedOverride = pageKey === 'home' ? homeHero : mergeHomeHeroValues(homeHero,override || {});
-        const previewConfig = hero.classList.contains('admin-home-hero-preview') ? (window.WotanAdminHomeHeroDraft || resolvedOverride) : resolvedOverride;
+        const previewConfig = hero.classList.contains('admin-home-hero-preview')
+          ? (pageKey === adminState.headerPage ? adminState.homeHero : resolvedOverride)
+          : resolvedOverride;
         if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(hero,previewConfig);
         const headerCopy = rig.pageHeaders && rig.pageHeaders[pageKey];
         if (!hero.classList.contains('admin-home-hero-preview') && window.WotanApplyPageHeaderCopy && headerCopy) window.WotanApplyPageHeaderCopy(hero,headerCopy);
@@ -577,7 +594,11 @@
         const pageOptions = [['home','PORTAL / HOME'],['goat-cup','GOAT CUP'],['league-2027','2027 LEAGUE'],['peak-squad','PEAK SQUAD'],['standings','KHANDESTINE STANDINGS'],['dvds','DVDS'],['magazines','MAGS'],['bvtv','LIVE'],['socials','LINKS'],['suggestions','SUGGESTIONS'],['event-bayview','GOAT CUP / BAYVIEW REGISTRATION'],['event-rockport','GOAT CUP / ROCKPORT REGISTRATION'],['event-league2027','KHANDESTINE REGISTRATION'],['past-winners-bayview','BAYVIEW WINNERS'],['past-winners-rockport','ROCKPORT WINNERS'],['past-winners-khandestine','KHANDESTINE WINNERS'],['infamous-bayview','BAYVIEW BOOK'],['infamous-rockport','ROCKPORT BOOK'],['profile','PROFILE'],['inventory','INVENTORY']].map(([value,label]) => `<option value="${value}" ${pageKey===value?'selected':''}>${label}</option>`).join('');
         const headerAssets = [['wallpaper','BACKGROUND'],['smoke','SMOKE'],['hummer','HUMMER H2'],['flag','FLAGS'],['serpent','SERPENT'],['cards','RACE CARDS'],['skull','SKULL'],['wordmark','WORDMARK']];
         const pageHeaderConfig = ((adminState.parallaxRig || {}).pageHeaders || {})[pageKey] || {};
-        const headerAssetRows = headerAssets.map(([key,label]) => `<label class="admin-page-header-asset"><span>${label}</span><input type="file" accept="image/png,image/jpeg,image/webp,image/avif" data-header-asset="${key}"><small>${pageHeaderConfig[key] ? 'ASSET SAVED • UPLOAD TO REPLACE' : 'INHERITING HOME ASSET'}</small></label>`).join('');
+        const headerAssetRows = headerAssets.map(([key,label]) => {
+          const hasPageAsset = Object.prototype.hasOwnProperty.call(pageHeaderConfig,key);
+          const assetState = pageHeaderConfig[key] ? 'PAGE ASSET SAVED • UPLOAD TO REPLACE' : hasPageAsset ? 'PAGE DEFAULT SAVED • UPLOAD TO REPLACE' : pageKey === 'home' ? 'DEFAULT HOME ASSET' : 'LANDING BASELINE • SAVES PAGE COPY ON EDIT';
+          return `<label class="admin-page-header-asset"><span>${label}</span><input type="file" accept="image/png,image/jpeg,image/webp,image/avif" data-header-asset="${key}"><small>${assetState}</small></label>`;
+        }).join('');
         const defaultHeaderCopy = {
           home:{upperText:'',upperEnabled:false,lowerText:'Racing hearts. Roaring engines.',lowerEnabled:true},
           'goat-cup':{upperText:'The streets crown the GOATED',upperEnabled:true,lowerText:'A new GOAT rises every month.',lowerEnabled:true},
@@ -604,7 +625,7 @@
         const headerTextControls = `<div class="admin-page-header-copy"><h3>HEADER TEXT // ADD, EDIT OR REMOVE</h3><div class="admin-page-header-copy-grid">${[['upper','UPPER TEXT'],['lower','LOWER TEXT']].map(([key,label]) => `<label class="admin-page-header-copy-field"><span>${label}</span><input type="text" maxlength="120" value="${escapeHtml(pageHeaderText[key+'Text'] || '')}" data-header-copy-text="${key}" placeholder="Leave blank to remove"><span class="admin-page-header-copy-actions"><label><input type="checkbox" data-header-copy-enabled="${key}" ${pageHeaderText[key+'Enabled'] !== false ? 'checked' : ''}> SHOW</label><button type="button" class="admin-btn-sm" data-header-copy-clear="${key}">REMOVE</button></span></label>`).join('')}</div><small>Blank or uncheck a line to remove it. Text saves for this page and updates the preview immediately.</small></div>`;
         const canvasMode = adminState.homeHeroCanvasMode === 'mobile' ? 'mobile' : 'desktop';
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
-          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Desktop and mobile transforms stay independent. Uploaded layers override Home assets for the selected page.</p>${headerTextControls}<div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
+          <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Each saved page keeps its own transforms, text and uploaded layers.</p>${headerTextControls}<div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
           <section class="hud-card admin-home-hero-preview-panel"><div class="hud-card-header"><span class="hud-header-accent">LIVE PREVIEW //</span> DRAG A–D TO DRAW NEON • MOVE POINTER FOR PARALLAX</div><div class="hud-card-body">${window.WotanRenderHomeHeroFrame(root,{preview:true,mode:canvasMode,overlayMarkup:neonHandles('desktop')+neonHandles('mobile')})}<div class="admin-home-hero-canvas-tabs"><button type="button" class="admin-action-btn ${canvasMode === 'desktop' ? 'is-active' : ''}" data-home-hero-canvas-tab="desktop" aria-pressed="${canvasMode === 'desktop'}">DESKTOP CANVAS</button><button type="button" class="admin-action-btn ${canvasMode === 'mobile' ? 'is-active' : ''}" data-home-hero-canvas-tab="mobile" aria-pressed="${canvasMode === 'mobile'}">MOBILE CANVAS</button></div></div></section>
           <div class="admin-home-hero-canvas-panel" data-home-hero-canvas-panel="desktop" ${canvasMode === 'desktop' ? '' : 'hidden'}>
             <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">DESKTOP CANVAS //</span> FLAG CROSSING &amp; SCALE</div><div class="hud-card-body"><div class="admin-home-hero-flags-grid"><div class="admin-home-hero-flag-column"><h3>LEFT FLAG</h3>${flagColumns.left.map(item => field(...item)).join('')}</div><div class="admin-home-hero-flag-column"><h3>RIGHT FLAG</h3>${flagColumns.right.map(item => field(...item)).join('')}</div></div><div class="admin-home-hero-neon">${neonRows('desktop')}</div></div></section>
@@ -617,7 +638,7 @@
             <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">MOBILE NEON //</span> X, Y, Z &amp; SCALE</div><div class="hud-card-body admin-home-hero-neon">${neonRows('mobile')}<div class="admin-home-hero-grid">${field('mobileCanvas.neon.z','NEON Z (%)',c.mobileCanvas.neon.z,-100,100,0.1,'%')}${field('mobileCanvas.neon.scale','NEON LENGTH SCALE',c.mobileCanvas.neon.scale,0.2,3,0.01,'×')}${field('mobileCanvas.neon.thickness','NEON THICKNESS',c.mobileCanvas.neon.thickness,1,12,0.5,'px')}</div></div></section>
           </div>
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">PARALLAX //</span> MOUSE • GYROSCOPE • SCROLL</div><div class="hud-card-body"><div class="admin-home-hero-grid">${parallax.map(item => field(...item)).join('')}</div></div></section>
-          <div class="admin-home-hero-save"><button type="submit" id="admSaveHomeHeroBtn" class="submit-btn">SAVE HOME HERO SETTINGS &gt;&gt;&gt;</button><span>Values save to the shared parallax configuration.</span></div>
+          <div class="admin-home-hero-save"><button type="submit" id="admSaveHomeHeroBtn" class="submit-btn">SAVE ${escapeHtml(pageKey.toUpperCase())} HEADER SETTINGS &gt;&gt;&gt;</button><span>Transforms, text and uploaded layers save only to this page.</span></div>
         </form>`;
       }
 
@@ -1583,7 +1604,7 @@
               applyPreviewHeaderAssets(resolved);
             }).catch(() => {});
             else applyPreviewHeaderAssets(previewAssets);
-            applyHeaderCopyPreview(pageHeaderText);
+            applyHeaderCopyPreview(readHeaderCopyControls());
           }
           const readHomeHeroControls = () => {
             const next = normalizeHomeHeroConfig(adminState.homeHero);
@@ -1635,8 +1656,10 @@
               if (!mediaResult || !mediaResult.ok) throw new Error((mediaResult && mediaResult.error) || 'Header image upload failed.');
               const previousRig = adminState.parallaxRig || {};
               const pageHeaders = Object.assign({}, previousRig.pageHeaders || {});
-              pageHeaders[pageKey] = Object.assign({}, pageHeaders[pageKey] || {}, adminState.pageHeaderTextDraft[pageKey] || {}, { [input.dataset.headerAsset]:`media:${mediaKey}` });
-              const payload = Object.assign({}, previousRig, { pageHeaders, cacheRevision:Date.now() });
+              pageHeaders[pageKey] = Object.assign({}, snapshotPageHeaderConfig(previousRig,pageKey,readHeaderCopyControls()), adminState.pageHeaderTextDraft[pageKey] || {}, { [input.dataset.headerAsset]:`media:${mediaKey}` });
+              const pageHeroes = Object.assign({}, previousRig.pageHeroes || {});
+              if (pageKey !== 'home') pageHeroes[pageKey] = normalizeHomeHeroConfig(adminState.homeHero);
+              const payload = Object.assign({}, previousRig, { pageHeaders, pageHeroes, cacheRevision:Date.now() });
               const saved = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
               if (!saved || !saved.ok) throw new Error((saved && saved.error) || 'Header image uploaded but its page configuration did not save.');
               const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(response => response.json());
@@ -1850,7 +1873,7 @@
               if (targetPage === 'home') payload.homepageHero = next;
               else payload.pageHeroes = Object.assign({}, payload.pageHeroes || {}, { [targetPage]: next });
               payload.pageHeaders = Object.assign({}, payload.pageHeaders || {}, {
-                [targetPage]:Object.assign({}, (payload.pageHeaders || {})[targetPage] || {}, headerCopy)
+                [targetPage]:snapshotPageHeaderConfig(payload,targetPage,headerCopy)
               });
               publishCanvasRigDraft(payload);
               const result = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
