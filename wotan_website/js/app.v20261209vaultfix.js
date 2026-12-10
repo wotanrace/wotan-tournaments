@@ -2966,8 +2966,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       const mobile = eventCardQuery.matches;
       collapsibleCards.forEach(card => {
         const toggle = card.querySelector('.mobile-collapse-toggle');
-        const isCircuitRules = card.getAttribute('aria-label') === 'Circuit and Rules';
-        const collapsed = mobile && !isCircuitRules;
+        const collapsed = mobile;
         card.classList.toggle('mobile-collapsed', collapsed);
         if (toggle) {
           toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');

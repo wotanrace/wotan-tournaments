@@ -5113,6 +5113,7 @@ input {
   .nav-language-control { display:inline-flex; order:0; position:relative; z-index:2; align-items:center; gap:5px; min-height:32px; padding:4px 8px; border:1px solid var(--border-subtle); border-radius:999px; background:var(--bg-panel); color:var(--silver); font-family:var(--font-display); font-size:.62rem; font-weight:800; letter-spacing:.04em; white-space:nowrap; }
   .nav-language-dot { width:6px; height:6px; flex:0 0 6px; border-radius:50%; background:var(--red-glow); box-shadow:0 0 7px var(--red-glow); }
   .nav-brand { position:absolute; left:50%; top:50%; z-index:1; order:1; transform:translate(-50%,-50%); }
+  body.mobile-nav-open .nav-brand { z-index:10002; }
   .nav-mobile-toggle { position:relative; z-index:2; order:2; margin-left:auto; }
   .portal-card-prize { margin-top:7px; padding-top:7px; border-top:1px solid #45454e; font-size:clamp(.66rem,3vw,.78rem) !important; }
   .portal-prize-value { display:inline-flex; align-items:center; justify-content:center; gap:3px; }
