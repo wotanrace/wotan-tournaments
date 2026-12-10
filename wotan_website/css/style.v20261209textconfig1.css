@@ -5818,3 +5818,11 @@ input {
 .admin-page-header-asset input { width:100%; min-width:0; color:var(--silver); font:500 .7rem var(--font-body); }
 .admin-page-header-asset small { color:var(--muted); font:500 .62rem var(--font-body); }
 @media (max-width:540px) { .admin-page-header-copy-grid { grid-template-columns:minmax(0,1fr); } }
+.admin-page-header-position-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.admin-page-header-position-field { display:grid; gap:4px; min-width:0; color:var(--muted); font:700 .62rem var(--font-display); }
+.admin-page-header-position-control { display:grid; grid-template-columns:minmax(0,1fr) 64px 12px; align-items:center; gap:6px; }
+.admin-page-header-position-control input[type="range"] { width:100%; height:5px; margin:0; accent-color:var(--red-glow); cursor:pointer; }
+.admin-page-header-position-control input[type="number"] { width:64px; min-width:0; box-sizing:border-box; padding:5px 6px; border:1px solid var(--border); border-radius:6px; background:#08090c; color:var(--silver); font:700 .68rem var(--font-display); text-align:right; }
+.admin-page-header-position-control b { color:var(--muted); font-size:.6rem; }
+.hero-card .hero-copy > .hero-badge[data-header-copy-positioned="true"], .hero-card .hero-copy > .hero-sub[data-header-copy-positioned="true"] { position:absolute!important; left:var(--header-copy-x,50%); top:var(--header-copy-y,50%); z-index:10!important; margin:0!important; transform:translate(-50%,-50%)!important; pointer-events:auto; }
+.hero-card .hero-copy > .hero-sub[data-header-copy-positioned="true"] { width:max-content; max-width:calc(100% - 24px); }

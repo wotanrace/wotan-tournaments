@@ -622,7 +622,13 @@
           inventory:{upperText:'PILOT VAULT // INVENTORY',upperEnabled:true,lowerText:'Your race items and rewards.',lowerEnabled:true}
         };
         const pageHeaderText = Object.assign({}, defaultHeaderCopy[pageKey] || {upperText:'',upperEnabled:false,lowerText:'',lowerEnabled:false}, pageHeaderConfig, adminState.pageHeaderTextDraft[pageKey] || {});
-        const headerTextControls = `<div class="admin-page-header-copy"><h3>HEADER TEXT // ADD, EDIT OR REMOVE</h3><div class="admin-page-header-copy-grid">${[['upper','UPPER TEXT'],['lower','LOWER TEXT']].map(([key,label]) => `<label class="admin-page-header-copy-field"><span>${label}</span><input type="text" maxlength="120" value="${escapeHtml(pageHeaderText[key+'Text'] || '')}" data-header-copy-text="${key}" placeholder="Leave blank to remove"><span class="admin-page-header-copy-actions"><label><input type="checkbox" data-header-copy-enabled="${key}" ${pageHeaderText[key+'Enabled'] !== false ? 'checked' : ''}> SHOW</label><button type="button" class="admin-btn-sm" data-header-copy-clear="${key}">REMOVE</button></span></label>`).join('')}</div><small>Blank or uncheck a line to remove it. Text saves for this page and updates the preview immediately.</small></div>`;
+        const positionDefaults = { upperX:50, upperY:10, lowerX:50, lowerY:92 };
+        const positionValue = key => {
+          const value = Number(pageHeaderText[key]);
+          return Number.isFinite(value) ? Math.max(0,Math.min(100,value)) : positionDefaults[key];
+        };
+        const positionControl = (key,label) => `<label class="admin-page-header-position-field"><span>${label}</span><div class="admin-page-header-position-control"><input type="range" min="0" max="100" step="0.1" value="${positionValue(key)}" data-header-copy-position="${key}" aria-label="${label} slider"><input type="number" min="0" max="100" step="0.1" value="${positionValue(key)}" data-header-copy-position="${key}" aria-label="${label} value"><b>%</b></div></label>`;
+        const headerTextControls = `<div class="admin-page-header-copy"><h3>HEADER TEXT // ADD, EDIT OR REMOVE</h3><div class="admin-page-header-copy-grid">${[['upper','UPPER TEXT'],['lower','LOWER TEXT']].map(([key,label]) => `<label class="admin-page-header-copy-field"><span>${label}</span><input type="text" maxlength="120" value="${escapeHtml(pageHeaderText[key+'Text'] || '')}" data-header-copy-text="${key}" placeholder="Leave blank to remove"><div class="admin-page-header-position-grid">${positionControl(key+'X','X POSITION')}${positionControl(key+'Y','Y POSITION')}</div><span class="admin-page-header-copy-actions"><label><input type="checkbox" data-header-copy-enabled="${key}" ${pageHeaderText[key+'Enabled'] !== false ? 'checked' : ''}> SHOW</label><button type="button" class="admin-btn-sm" data-header-copy-clear="${key}">REMOVE</button></span></label>`).join('')}</div><small>Text and X/Y positions update the preview; Save stores them on this page.</small></div>`;
         const canvasMode = adminState.homeHeroCanvasMode === 'mobile' ? 'mobile' : 'desktop';
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Each saved page keeps its own transforms, text and uploaded layers.</p>${headerTextControls}<div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
@@ -1549,8 +1555,24 @@
             upperText:(form.querySelector('[data-header-copy-text="upper"]') || {}).value || '',
             upperEnabled:Boolean((form.querySelector('[data-header-copy-enabled="upper"]') || {}).checked),
             lowerText:(form.querySelector('[data-header-copy-text="lower"]') || {}).value || '',
-            lowerEnabled:Boolean((form.querySelector('[data-header-copy-enabled="lower"]') || {}).checked)
+            lowerEnabled:Boolean((form.querySelector('[data-header-copy-enabled="lower"]') || {}).checked),
+            upperX:Number((form.querySelector('[data-header-copy-position="upperX"]') || {}).value ?? 50),
+            upperY:Number((form.querySelector('[data-header-copy-position="upperY"]') || {}).value ?? 10),
+            lowerX:Number((form.querySelector('[data-header-copy-position="lowerX"]') || {}).value ?? 50),
+            lowerY:Number((form.querySelector('[data-header-copy-position="lowerY"]') || {}).value ?? 92)
           });
+          const applyHeaderCopyPosition = (node,key,config) => {
+            if (!node) return;
+            const defaults = { upperX:50, upperY:10, lowerX:50, lowerY:92 };
+            const read = (name) => {
+              const raw = config[name];
+              const value = raw === undefined || raw === null || raw === '' ? defaults[name] : Number(raw);
+              return Number.isFinite(value) ? Math.max(0,Math.min(100,value)) : defaults[name];
+            };
+            node.dataset.headerCopyPositioned = 'true';
+            node.style.setProperty('--header-copy-x', `${read(key+'X')}%`);
+            node.style.setProperty('--header-copy-y', `${read(key+'Y')}%`);
+          };
           const applyHeaderCopyPreview = config => {
             if (!preview || !config) return;
             const copy = preview.querySelector('.hero-copy');
@@ -1567,6 +1589,7 @@
               if (!label) { label = document.createElement('span'); badge.appendChild(label); }
               label.textContent = String(config.upperText || '');
               badge.hidden = !config.upperEnabled || !String(config.upperText || '').trim();
+              applyHeaderCopyPosition(badge,'upper',config);
             }
             let tagline = copy.querySelector('.hero-sub');
             if (!tagline && config.lowerEnabled && String(config.lowerText || '').trim()) {
@@ -1579,6 +1602,7 @@
               tagline.classList.toggle('portal-page-tagline', adminState.headerPage !== 'home');
               tagline.textContent = String(config.lowerText || '');
               tagline.hidden = !config.lowerEnabled || !String(config.lowerText || '').trim();
+              applyHeaderCopyPosition(tagline,'lower',config);
             }
           };
           const applyPreviewHeaderAssets = assets => {
@@ -1628,6 +1652,15 @@
               applyHeaderCopyPreview(copy);
             });
           });
+          form.querySelectorAll('[data-header-copy-position]').forEach(control => control.addEventListener('input', () => {
+            const key = control.dataset.headerCopyPosition;
+            const value = Math.max(0,Math.min(100,Number(control.value)));
+            if (!Number.isFinite(value)) return;
+            form.querySelectorAll(`[data-header-copy-position="${key}"]`).forEach(pair => { pair.value = String(value); });
+            const copy = readHeaderCopyControls();
+            adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
+            applyHeaderCopyPreview(copy);
+          }));
           form.querySelectorAll('[data-header-copy-clear]').forEach(button => button.addEventListener('click', () => {
             const key = button.dataset.headerCopyClear;
             const input = form.querySelector(`[data-header-copy-text="${key}"]`);
@@ -1890,7 +1923,7 @@
                 return;
               }
               const verifiedHeaderCopy = verified.parallaxRig.pageHeaders && verified.parallaxRig.pageHeaders[targetPage];
-              if (!verifiedHeaderCopy || ['upperText','upperEnabled','lowerText','lowerEnabled'].some(key => verifiedHeaderCopy[key] !== headerCopy[key])) {
+              if (!verifiedHeaderCopy || ['upperText','upperEnabled','upperX','upperY','lowerText','lowerEnabled','lowerX','lowerY'].some(key => verifiedHeaderCopy[key] !== headerCopy[key])) {
                 adminState.parallaxRig = verified.parallaxRig;
                 publishCanvasRigDraft(verified.parallaxRig);
                 setAdminStatus('error', 'Saved header text does not match the values entered; cache refresh was not accepted.');

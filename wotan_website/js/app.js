@@ -1312,7 +1312,18 @@
     if (!hero || !config || typeof config !== 'object') return;
     const copy = hero.querySelector('.hero-copy');
     if (!copy) return;
-    if (Object.prototype.hasOwnProperty.call(config, 'upperText') || Object.prototype.hasOwnProperty.call(config, 'upperEnabled')) {
+    const applyTextPosition = (node,prefix,defaultY) => {
+      if (!node) return;
+      const coordinate = (key,fallback) => {
+        const raw = config[key];
+        const value = raw === undefined || raw === null || raw === '' ? fallback : Number(raw);
+        return Number.isFinite(value) ? Math.max(0,Math.min(100,value)) : fallback;
+      };
+      node.dataset.headerCopyPositioned = 'true';
+      node.style.setProperty('--header-copy-x', `${coordinate(prefix+'X',50)}%`);
+      node.style.setProperty('--header-copy-y', `${coordinate(prefix+'Y',defaultY)}%`);
+    };
+    if (['upperText','upperEnabled','upperX','upperY'].some(key => Object.prototype.hasOwnProperty.call(config,key))) {
       let badge = copy.querySelector('.hero-badge');
       if (!badge && config.upperEnabled && String(config.upperText || '').trim()) {
         badge = document.createElement('div');
@@ -1326,8 +1337,9 @@
         label.textContent = String(config.upperText || '');
         badge.hidden = config.upperEnabled === false || !String(config.upperText || '').trim();
       }
+      applyTextPosition(badge,'upper',10);
     }
-    if (Object.prototype.hasOwnProperty.call(config, 'lowerText') || Object.prototype.hasOwnProperty.call(config, 'lowerEnabled')) {
+    if (['lowerText','lowerEnabled','lowerX','lowerY'].some(key => Object.prototype.hasOwnProperty.call(config,key))) {
       let tagline = copy.querySelector('.hero-sub');
       if (!tagline && config.lowerEnabled && String(config.lowerText || '').trim()) {
         tagline = document.createElement('p');
@@ -1338,6 +1350,7 @@
         tagline.textContent = String(config.lowerText || '');
         tagline.hidden = config.lowerEnabled === false || !String(config.lowerText || '').trim();
       }
+      applyTextPosition(tagline,'lower',92);
     }
   }
   window.WotanApplyPageHeaderCopy = applyPageHeaderCopy;
@@ -1352,7 +1365,7 @@
     const hero = document.querySelector('.hero-card');
     if (!hero) return;
     ensureSharedHomeHeroComposition(hero);
-    if (pageHeaderCopy && ['upperText','upperEnabled','lowerText','lowerEnabled'].some(key => Object.prototype.hasOwnProperty.call(pageHeaderCopy,key))) {
+    if (pageHeaderCopy && ['upperText','upperEnabled','upperX','upperY','lowerText','lowerEnabled','lowerX','lowerY'].some(key => Object.prototype.hasOwnProperty.call(pageHeaderCopy,key))) {
       applyPageHeaderCopy(hero,pageHeaderCopy);
     }
     if (!headerConfig) return;
