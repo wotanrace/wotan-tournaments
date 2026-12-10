@@ -100,13 +100,14 @@
       window.WotanHomeHeroConfig = homeHero;
       if (window.WotanCacheHomeHeroConfig) window.WotanCacheHomeHeroConfig(homeHero);
       document.querySelectorAll('.home-hero-card, .hero-card:not(.home-hero-card)').forEach(hero => {
-        const pageKey = hero.classList.contains('admin-home-hero-preview')
+        const isAdminPreview = hero.classList.contains('admin-home-hero-preview');
+        const pageKey = isAdminPreview
           ? (window.WotanAdminHomeHeroPage || 'home')
           : (window.WotanGetPageHeaderKey ? window.WotanGetPageHeaderKey() : document.body && document.body.dataset.page);
         const override = rig.pageHeroes && rig.pageHeroes[pageKey];
         const resolvedOverride = pageKey === 'home' ? homeHero : mergeHomeHeroValues(homeHero,override || {});
-        const previewConfig = hero.classList.contains('admin-home-hero-preview')
-          ? (pageKey === adminState.headerPage ? adminState.homeHero : resolvedOverride)
+        const previewConfig = isAdminPreview
+          ? (window.WotanAdminHomeHeroDraft || resolvedOverride)
           : resolvedOverride;
         if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(hero,previewConfig);
         const headerCopy = rig.pageHeaders && rig.pageHeaders[pageKey];
@@ -279,9 +280,11 @@
         const preview = wsRoot.querySelector('.admin-home-hero-preview');
         if (preview) {
           preview.dataset.homeHeroPreviewMode = mode;
+          positionNeonHandles(adminState.homeHero);
           requestAnimationFrame(() => {
             if (!document.body.contains(preview)) return;
             if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(preview, adminState.homeHero);
+            positionNeonHandles(adminState.homeHero);
           });
         }
       }, true);
@@ -524,6 +527,7 @@
         const pageKey = adminState.headerPage || 'home';
         window.WotanAdminHomeHeroPage = pageKey;
         const c = normalizeHomeHeroConfig(adminState.homeHero);
+        window.WotanAdminHomeHeroDraft = c;
         const field = (path, label, value, min, max, step, unit = '') => {
           const displayUnit = unit || (path.toLowerCase().includes('scale') ? '×' : path.toLowerCase().includes('angle') || path.toLowerCase().includes('perspective') ? '°' : path.startsWith('flags.') || path.startsWith('parallax.') ? '%' : '');
           const freeAxis = /^(?:flags|mobileCanvas\.flags)\.(left|right)(X|Y|Z)$/.test(path) || /^mobileCanvas\.hummers\.(left|right)(X|Y|Z)$/.test(path) || /^logoLayers\.(desktop|mobile)\.(serpent|cards|skull|wordmark)\.(x|y|z)$/.test(path);
@@ -685,6 +689,19 @@
         if (!el) return;
         el.className = 'status-banner show ' + type;
         el.textContent = msg;
+      }
+
+      function formatAdminError(error, context) {
+        const prefix = context || 'Operation failed.';
+        if (error instanceof Error) {
+          const detail = error.stack || `${error.name || 'Error'}: ${error.message || 'Unknown error'}`;
+          const causeValue = error.cause;
+          const cause = causeValue ? `\nCaused by: ${causeValue.stack || causeValue.message || String(causeValue)}` : '';
+          return `${prefix}\n${detail}${cause}`;
+        }
+        if (typeof error === 'string') return `${prefix}\n${error}`;
+        try { return `${prefix}\n${JSON.stringify(error, null, 2)}`; }
+        catch (_) { return `${prefix}\n${String(error)}`; }
       }
 
       function renderAdminRoundsTab(rounds, khanPresets) {
@@ -1638,6 +1655,7 @@
               for (let i = 0; i < parts.length - 1; i++) target = target[parts[i]];
               target[parts[parts.length - 1]] = Number(input.value);
             });
+            window.WotanAdminHomeHeroDraft = next;
             return next;
           };
           const setHeaderCopySaveStatus = (message,state) => {
@@ -1691,7 +1709,11 @@
               return enqueueHeaderCopySave(targetPage,snapshot).then(() => {
                 if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus('Saved and verified for this page.','saved');
               }).catch(error => {
-                if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus(error.message || 'Could not save these positions.','error');
+                if (adminState.headerPage === targetPage && document.body.contains(form)) {
+                  const details = formatAdminError(error, 'Header text auto-save failed.');
+                  setHeaderCopySaveStatus(details, 'error');
+                  setAdminStatus('error', details);
+                }
               });
             }
             setHeaderCopySaveStatus('Preview updated • saving this page…','saving');
@@ -1700,7 +1722,11 @@
               enqueueHeaderCopySave(targetPage,snapshot).then(() => {
                 if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus('Saved and verified for this page.','saved');
               }).catch(error => {
-                if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus(error.message || 'Could not save these positions.','error');
+                if (adminState.headerPage === targetPage && document.body.contains(form)) {
+                  const details = formatAdminError(error, 'Header text auto-save failed.');
+                  setHeaderCopySaveStatus(details, 'error');
+                  setAdminStatus('error', details);
+                }
               });
             },650);
           };
@@ -1948,17 +1974,43 @@
           }
           if (form) form.addEventListener('submit', async event => {
             event.preventDefault();
+            const btn = document.getElementById('admSaveHomeHeroBtn');
+            const buttonLabel = btn ? btn.textContent : '';
+            const setSaveButtonFeedback = state => {
+              if (!btn || !document.body.contains(btn)) return;
+              if (adminState.homeHeroSaveFeedbackTimer) clearTimeout(adminState.homeHeroSaveFeedbackTimer);
+              adminState.homeHeroSaveFeedbackTimer = null;
+              btn.dataset.saveState = state;
+              if (state === 'saving') {
+                btn.disabled = true;
+                btn.textContent = 'SAVING...';
+                return;
+              }
+              btn.disabled = false;
+              btn.textContent = state === 'saved' ? 'SAVED ✓' : 'SAVE FAILED — SEE ERROR';
+              adminState.homeHeroSaveFeedbackTimer = setTimeout(() => {
+                if (!document.body.contains(btn) || btn.dataset.saveState !== state) return;
+                delete btn.dataset.saveState;
+                btn.textContent = buttonLabel;
+                adminState.homeHeroSaveFeedbackTimer = null;
+              }, 4000);
+            };
+            const reportSaveFailure = (error, context) => {
+              const details = formatAdminError(error, context);
+              setAdminStatus('error', details);
+              setSaveButtonFeedback('error');
+            };
             const next = readHomeHeroControls();
             for (const device of ['desktop','mobile']) {
               const n = next.neon[device];
               const values = [n.leftStartX,n.leftStartY,n.leftEndX,n.leftEndY,n.rightStartX,n.rightStartY,n.rightEndX,n.rightEndY];
               if (values.some(value => !Number.isFinite(value) || value < 0 || value > 100)) {
-                setAdminStatus('error', `${device.toUpperCase()}: each neon point must stay within the banner.`);
+                reportSaveFailure(new Error(`${device.toUpperCase()}: each neon point must stay within the banner.`), 'Home Hero settings were not saved.');
                 return;
               }
             }
             if (!adminState.parallaxRigLoaded) {
-              setAdminStatus('error', 'Could not load the saved parallax configuration; settings were not overwritten.');
+              reportSaveFailure(new Error('Could not load the saved parallax configuration; settings were not overwritten.'), 'Home Hero settings were not saved.');
               return;
             }
             const targetPage = adminState.headerPage || 'home';
@@ -1967,8 +2019,7 @@
             if (adminState.headerCopySaveTimer) clearTimeout(adminState.headerCopySaveTimer);
             adminState.headerCopySaveTimer = null;
             try { await (adminState.headerCopySaveQueue || Promise.resolve()); } catch (_) {}
-            const btn = document.getElementById('admSaveHomeHeroBtn');
-            if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+            setSaveButtonFeedback('saving');
             const previousRig = adminState.parallaxRig || {};
             let saveAccepted = false;
             try {
@@ -1983,21 +2034,22 @@
               const result = await apiPostAction({ action:'saveParallaxRig', sessionToken:vaultState.sessionToken, parallaxRig:payload });
               if (!result || !result.ok) {
                 publishCanvasRigDraft(previousRig);
-                setAdminStatus('error', (result && result.error) || 'Unable to save Home Hero settings.');
+                reportSaveFailure(result || new Error('The save request returned no response.'), 'Server rejected the Home Hero save.');
                 return;
               }
               saveAccepted = true;
-              const verified = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' }).then(res => res.json());
+              const verifyResponse = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(), { cache:'no-store' });
+              const verified = await verifyResponse.json();
               const verifiedHero = targetPage === 'home' ? verified && verified.parallaxRig && verified.parallaxRig.homepageHero : verified && verified.parallaxRig && verified.parallaxRig.pageHeroes && verified.parallaxRig.pageHeroes[targetPage];
-              if (!verified || !verified.ok || !verified.parallaxRig || !verifiedHero) {
-                setAdminStatus('error', 'Save returned success, but the selected page header could not be verified.');
+              if (!verifyResponse.ok || !verified || !verified.ok || !verified.parallaxRig || !verifiedHero) {
+                reportSaveFailure({httpStatus:verifyResponse.status,response:verified}, 'Save was accepted, but the selected page header could not be verified.');
                 return;
               }
               const verifiedHeaderCopy = verified.parallaxRig.pageHeaders && verified.parallaxRig.pageHeaders[targetPage];
               if (!verifiedHeaderCopy || ['upperText','upperEnabled','upperX','upperY','lowerText','lowerEnabled','lowerX','lowerY'].some(key => verifiedHeaderCopy[key] !== headerCopy[key])) {
                 adminState.parallaxRig = verified.parallaxRig;
                 publishCanvasRigDraft(verified.parallaxRig);
-                setAdminStatus('error', 'Saved header text does not match the values entered; cache refresh was not accepted.');
+                reportSaveFailure({expected:headerCopy,received:verifiedHeaderCopy || null}, 'Saved header text does not match the values entered; cache refresh was not accepted.');
                 return;
               }
               const verifiedHomeHero = normalizeHomeHeroConfig(verifiedHero);
@@ -2010,7 +2062,7 @@
                 adminState.parallaxRig = verified.parallaxRig;
                 adminState.homeHero = verifiedHomeHero;
                 publishCanvasRigDraft(verified.parallaxRig);
-                setAdminStatus('error', 'Saved Home Hero canvas values do not match the values entered.');
+                reportSaveFailure({expected:next,received:verifiedHomeHero}, 'Saved Home Hero canvas values do not match the values entered.');
                 return;
               }
               adminState.parallaxRig = verified.parallaxRig;
@@ -2018,13 +2070,18 @@
               delete adminState.pageHeroDrafts[targetPage];
               publishCanvasRigDraft(verified.parallaxRig);
               if (window.WotanApplyHomeHeroEffects) window.WotanApplyHomeHeroEffects(document.querySelector('.admin-home-hero-preview'), adminState.homeHero);
+              setSaveButtonFeedback('saved');
               setAdminStatus('success', `${targetPage.toUpperCase()} header settings saved and verified.`);
             } catch (err) {
               if (!saveAccepted) publishCanvasRigDraft(previousRig);
-              setAdminStatus('error', 'Network error saving Home Hero settings.');
+              reportSaveFailure(err, 'Error saving Home Hero settings.');
             } finally {
               window.WotanAdminHomeHeroDraft = null;
-              if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = `SAVE ${targetPage.toUpperCase()} HEADER SETTINGS >>>`; }
+              if (btn && document.body.contains(btn) && btn.dataset.saveState === 'saving') {
+                btn.disabled = false;
+                delete btn.dataset.saveState;
+                btn.textContent = buttonLabel;
+              }
             }
           });
         }
