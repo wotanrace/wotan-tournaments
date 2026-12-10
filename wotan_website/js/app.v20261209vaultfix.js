@@ -1130,42 +1130,71 @@
     window.WotanHomeHeroConfig = DEFAULT_HOME_HERO_CONFIG;
   }
   window.WotanCacheHomeHeroConfig = cacheHomeHeroConfig;
-  function getHomeHeroCanvasDevice(hero) {
-    if (hero && (hero.dataset.homeHeroPreviewMode === 'mobile' || hero.dataset.homeHeroPreviewMode === 'desktop')) {
-      return hero.dataset.homeHeroPreviewMode;
-    }
-    const renderedWidth = hero ? hero.getBoundingClientRect().width : 0;
-    return (renderedWidth || window.innerWidth) <= 640 ? 'mobile' : 'desktop';
+  function getHomeHeroCanvasProfile(hero) {
+    const requestedMode = hero && hero.dataset.homeHeroPreviewMode;
+    if (requestedMode === 'mobile') return { desktopMix:0 };
+    if (requestedMode === 'tablet') return { desktopMix:0.5 };
+    if (requestedMode === 'desktop') return { desktopMix:1 };
+    const width = Math.max(1,Number(window.innerWidth) || (hero ? hero.getBoundingClientRect().width : 1));
+    const mobileAnchor = 640;
+    const tabletAnchor = 832;
+    const desktopAnchor = 1024;
+    let desktopMix = 0;
+    if (width <= mobileAnchor) desktopMix = 0;
+    else if (width < tabletAnchor) desktopMix = 0.5 * (width - mobileAnchor) / (tabletAnchor - mobileAnchor);
+    else if (width < desktopAnchor) desktopMix = 0.5 + 0.5 * (width - tabletAnchor) / (desktopAnchor - tabletAnchor);
+    else desktopMix = 1;
+    return { desktopMix:Math.max(0,Math.min(1,desktopMix)) };
+  }
+  function interpolateHomeHeroSettings(mobileSettings,desktopSettings,desktopMix) {
+    const mobile = mobileSettings || {};
+    const desktop = desktopSettings || {};
+    const result = {};
+    new Set([...Object.keys(mobile),...Object.keys(desktop)]).forEach(key => {
+      const mobileValue = mobile[key];
+      const desktopValue = desktop[key];
+      const mobileNumber = mobileValue == null || mobileValue === '' ? NaN : Number(mobileValue);
+      const desktopNumber = desktopValue == null || desktopValue === '' ? NaN : Number(desktopValue);
+      if (Number.isFinite(mobileNumber) && Number.isFinite(desktopNumber)) {
+        const value = mobileNumber + (desktopNumber - mobileNumber) * desktopMix;
+        result[key] = key === 'zIndex' ? (desktopMix < 0.5 ? mobileNumber : desktopNumber) : value;
+      } else result[key] = desktopMix < 0.5 ? (mobileValue ?? desktopValue) : (desktopValue ?? mobileValue);
+    });
+    return result;
   }
   function applyHomeHeroEffects(hero, incoming) {
     if (!hero) return;
     const base = DEFAULT_HOME_HERO_CONFIG;
     const config = incoming && typeof incoming === 'object' ? incoming : base;
-    const device = getHomeHeroCanvasDevice(hero);
+    const { desktopMix } = getHomeHeroCanvasProfile(hero);
     const mobileCanvas = Object.assign({},base.mobileCanvas,config.mobileCanvas || {});
     mobileCanvas.flags = Object.assign({},base.mobileCanvas.flags,mobileCanvas.flags || {});
     mobileCanvas.hummers = Object.assign({},base.mobileCanvas.hummers,mobileCanvas.hummers || {});
     mobileCanvas.neon = Object.assign({},base.mobileCanvas.neon,mobileCanvas.neon || {});
-    const flags = Object.assign({}, base.flags, config.flags || {}, device === 'mobile' ? mobileCanvas.flags : {});
+    const desktopFlags = Object.assign({},base.flags,config.flags || {});
+    const flags = interpolateHomeHeroSettings(mobileCanvas.flags,desktopFlags,desktopMix);
     const logoLayers = Object.fromEntries(['desktop','mobile'].map(canvas => [canvas,Object.fromEntries(['serpent','cards','skull','wordmark'].map(part => [part,Object.assign({},base.logoLayers[canvas][part],config.logoLayers && config.logoLayers[canvas] && config.logoLayers[canvas][part] || {})]))]));
-    ['serpent','cards','skull','wordmark'].forEach(part => {
-      const mobileScale = Number(logoLayers.mobile[part].scale);
-      const mobileDefaultScale = Number(base.logoLayers.mobile[part].scale);
-      const desktopScale = Number(logoLayers.desktop[part].scale);
-      const desktopDefaultScale = Number(base.logoLayers.desktop[part].scale);
-      if (mobileScale === mobileDefaultScale && desktopScale !== desktopDefaultScale) logoLayers.mobile[part].scale = desktopScale;
-    });
-    const neon = {};
-    ['desktop','mobile'].forEach(device => {
-      const incoming = config.neon && config.neon[device] || {};
-      const fallback = base.neon[device];
-      neon[device] = Object.assign({},fallback,incoming,{
-        leftStartX:incoming.leftStartX ?? incoming.leftStart ?? fallback.leftStartX,
-        leftEndX:incoming.leftEndX ?? incoming.leftEnd ?? fallback.leftEndX,
-        rightStartX:incoming.rightStartX ?? incoming.rightStart ?? fallback.rightStartX,
-        rightEndX:incoming.rightEndX ?? incoming.rightEnd ?? fallback.rightEndX
+    const activeLogoLayers = Object.fromEntries(['serpent','cards','skull','wordmark'].map(part => [part,interpolateHomeHeroSettings(logoLayers.mobile[part],logoLayers.desktop[part],desktopMix)]));
+    const normalizeNeon = canvas => {
+      const incomingNeon = config.neon && config.neon[canvas] || {};
+      const fallback = base.neon[canvas];
+      return Object.assign({},fallback,incomingNeon,{
+        leftStartX:incomingNeon.leftStartX ?? incomingNeon.leftStart ?? fallback.leftStartX,
+        leftStartY:incomingNeon.leftStartY ?? fallback.leftStartY,
+        leftEndX:incomingNeon.leftEndX ?? incomingNeon.leftEnd ?? fallback.leftEndX,
+        leftEndY:incomingNeon.leftEndY ?? fallback.leftEndY,
+        rightStartX:incomingNeon.rightStartX ?? incomingNeon.rightStart ?? fallback.rightStartX,
+        rightStartY:incomingNeon.rightStartY ?? fallback.rightStartY,
+        rightEndX:incomingNeon.rightEndX ?? incomingNeon.rightEnd ?? fallback.rightEndX,
+        rightEndY:incomingNeon.rightEndY ?? fallback.rightEndY
       });
-    });
+    };
+    const activeNeon = interpolateHomeHeroSettings(normalizeNeon('mobile'),normalizeNeon('desktop'),desktopMix);
+    const mobileHummerDefaults = Object.fromEntries(['left','right'].flatMap(side => [[`${side}X`,0],[`${side}Y`,0],[`${side}Z`,0],[`${side}Scale`,1]]));
+    const activeHummers = interpolateHomeHeroSettings(mobileCanvas.hummers,mobileHummerDefaults,desktopMix);
+    const mobileNeonEffects = Object.assign({},base.mobileCanvas.neon,config.neon && config.neon.mobile || {},config.mobileCanvas && config.mobileCanvas.neon || {});
+    const desktopNeonEffects = Object.assign({z:0,scale:1,thickness:2},config.neon && config.neon.desktop || {});
+    const activeNeonEffects = interpolateHomeHeroSettings(mobileNeonEffects,desktopNeonEffects,desktopMix);
     const inner = hero.classList.contains('home-hero-card') ? (hero.querySelector('.hero-inner') || hero) : hero;
     const box = inner.getBoundingClientRect();
     const frameX = value => `${(Number(value) || 0) * box.width / 100}px`;
@@ -1177,7 +1206,7 @@
     const leftHummer = hero.querySelector('.home-hero-hummer-left');
     const rightHummer = hero.querySelector('.home-hero-hummer-right');
     if (hummers && logo && leftHummer && rightHummer && box.width > 0) {
-      const logoSide = Math.min(device === 'mobile' ? 160 : 200,box.width * (device === 'mobile' ? .36 : .44),box.height * .9);
+      const logoSide = Math.min(160 + 40 * desktopMix,box.width * (.36 + .08 * desktopMix),box.height * .9);
       logo.style.width = `${logoSide}px`;
       logo.style.height = `${logoSide}px`;
       const logoHalf = logoSide / 2;
@@ -1194,12 +1223,11 @@
       leftHummer.style.right = 'auto';
       rightHummer.style.left = `${center + logoHalf + actualWheelGap - rightWidth * .181}px`;
       rightHummer.style.right = 'auto';
-      const mobileHummers = device === 'mobile' ? mobileCanvas.hummers : {};
       ['left','right'].forEach(side => {
-        hero.style.setProperty(`--home-hummer-${side}-x`,frameX(mobileHummers[`${side}X`]));
-        hero.style.setProperty(`--home-hummer-${side}-y`,frameY(mobileHummers[`${side}Y`]));
-        hero.style.setProperty(`--home-hummer-${side}-z`,frameZ(mobileHummers[`${side}Z`]));
-        const scale = Number(mobileHummers[`${side}Scale`]);
+        hero.style.setProperty(`--home-hummer-${side}-x`,frameX(activeHummers[`${side}X`]));
+        hero.style.setProperty(`--home-hummer-${side}-y`,frameY(activeHummers[`${side}Y`]));
+        hero.style.setProperty(`--home-hummer-${side}-z`,frameZ(activeHummers[`${side}Z`]));
+        const scale = Number(activeHummers[`${side}Scale`]);
         hero.style.setProperty(`--home-hummer-${side}-scale`,String(Number.isFinite(scale) ? Math.max(.2,Math.min(2.5,scale)) : 1));
       });
       const flag = hero.querySelector('.home-hero-flag-left');
@@ -1209,14 +1237,14 @@
     }
     logoLayerParts.forEach(layer => {
       const part = layer.dataset.logoPart;
-      const settings = logoLayers[device] && logoLayers[device][part];
+      const settings = activeLogoLayers[part];
       if (!settings) return;
       hero.style.setProperty(`--home-logo-${part}-x`,frameX(settings.x));
       hero.style.setProperty(`--home-logo-${part}-y`,frameY(settings.y));
       hero.style.setProperty(`--home-logo-${part}-z`,frameZ(settings.z));
       const scale = Number(settings.scale);
       hero.style.setProperty(`--home-logo-${part}-scale`,String(Number.isFinite(scale) ? scale : 1));
-      layer.style.zIndex = String(Number.isFinite(Number(settings.zIndex)) ? Number(settings.zIndex) : Number(base.logoLayers[device][part].zIndex));
+      layer.style.zIndex = String(Number.isFinite(Number(settings.zIndex)) ? Number(settings.zIndex) : Number(base.logoLayers.desktop[part].zIndex));
     });
     const vars = {
       '--home-flag-left-angle': `${Number(flags.leftAngle) || 0}deg`,
@@ -1233,26 +1261,25 @@
       '--home-flag-right-perspective': `${Number(flags.rightPerspective) || 0}deg`
     };
     Object.keys(vars).forEach(key => hero.style.setProperty(key, vars[key]));
-    const points = neon[device];
-    const mobileNeon = device === 'mobile' ? mobileCanvas.neon : {};
-    const neonLengthScale = Number.isFinite(Number(mobileNeon.scale)) ? Math.max(.2,Math.min(3,Number(mobileNeon.scale))) : 1;
-    const neonThickness = Number.isFinite(Number(mobileNeon.thickness)) ? Math.max(1,Math.min(12,Number(mobileNeon.thickness))) : 2;
+    const points = activeNeon;
+    const neonLengthScale = Number.isFinite(Number(activeNeonEffects.scale)) ? Math.max(.2,Math.min(3,Number(activeNeonEffects.scale))) : 1;
+    const neonThickness = Number.isFinite(Number(activeNeonEffects.thickness)) ? Math.max(1,Math.min(12,Number(activeNeonEffects.thickness))) : 2;
     [['left','leftStart','leftEnd'],['right','rightStart','rightEnd']].forEach(([side,start,end]) => {
       const element = hero.querySelector(`.home-hero-wheel-neon-${side}`);
       if (!element) return;
       const number = (key, fallback) => Math.max(0,Math.min(100,Number.isFinite(Number(points[key])) ? Number(points[key]) : fallback));
-      const x1 = number(`${start}X`,base.neon[device][`${start}X`]);
-      const y1 = number(`${start}Y`,base.neon[device][`${start}Y`]);
-      const x2 = number(`${end}X`,base.neon[device][`${end}X`]);
-      const y2 = number(`${end}Y`,base.neon[device][`${end}Y`]);
+      const x1 = number(`${start}X`,base.neon.desktop[`${start}X`]);
+      const y1 = number(`${start}Y`,base.neon.desktop[`${start}Y`]);
+      const x2 = number(`${end}X`,base.neon.desktop[`${end}X`]);
+      const y2 = number(`${end}Y`,base.neon.desktop[`${end}Y`]);
       const dx = (x2-x1)*box.width/100;
       const dy = (y2-y1)*box.height/100;
-      const segmentScale = device === 'mobile' ? neonLengthScale : 1;
+      const segmentScale = neonLengthScale;
       element.style.left = `${x1 + (x2-x1)*(1-segmentScale)/2}%`;
       element.style.top = `${y1 + (y2-y1)*(1-segmentScale)/2}%`;
       element.style.width = `${Math.hypot(dx,dy) * segmentScale}px`;
-      element.style.height = `${device === 'mobile' ? neonThickness : 2}px`;
-      element.style.transform = `translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) translateY(-50%) rotate(${Math.atan2(dy,dx)}rad) translateZ(${device === 'mobile' ? frameZ(mobileNeon.z) : '0px'})`;
+      element.style.height = `${neonThickness}px`;
+      element.style.transform = `translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) translateY(-50%) rotate(${Math.atan2(dy,dx)}rad) translateZ(${frameZ(activeNeonEffects.z)})`;
       element.style.transformOrigin = 'left center';
     });
     if (!hero.__homeHeroNeonResizeObserver && window.ResizeObserver) {
