@@ -5826,3 +5826,7 @@ input {
 .admin-page-header-position-control b { color:var(--muted); font-size:.6rem; }
 .hero-card .hero-copy > .hero-badge[data-header-copy-positioned="true"], .hero-card .hero-copy > .hero-sub[data-header-copy-positioned="true"] { position:absolute!important; left:var(--header-copy-x,50%); top:var(--header-copy-y,50%); z-index:10!important; margin:0!important; transform:translate(-50%,-50%)!important; pointer-events:auto; }
 .hero-card .hero-copy > .hero-sub[data-header-copy-positioned="true"] { width:max-content; max-width:calc(100% - 24px); }
+/* Let the copy layer compete with every hero asset and keep the parent from trapping its z-index. */
+.hero-card .hero-inner { z-index:auto!important; }
+.hero-card .hero-copy { z-index:2147483000!important; }
+.hero-card .hero-copy > .hero-badge[data-header-copy-positioned="true"], .hero-card .hero-copy > .hero-sub[data-header-copy-positioned="true"] { z-index:2147483000!important; }
