@@ -664,14 +664,30 @@ function buildPilotVisualMeta_(opts) {
   };
 }
 
+function getCachedParallaxRigConfig_() {
+  try {
+    var cache = CacheService.getScriptCache();
+    var cachedRig = cache.get('WOTAN_PARALLAX_RIG_CONFIG_V1');
+    if (cachedRig) return JSON.parse(cachedRig);
+  } catch (e) {}
+  return null;
+}
+
 function getParallaxRigConfig(ss) {
+  var cachedRig = getCachedParallaxRigConfig_();
+  if (cachedRig) return cachedRig;
+  var rigCache = null;
+  try { rigCache = CacheService.getScriptCache(); } catch (e) {}
   var sh = ss.getSheetByName('ParallaxRig');
   if (!sh || sh.getLastRow() < 2) return null;
   var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
   for (var i = rows.length - 1; i >= 0; i--) {
     if (String(rows[i][0] || '').trim() === 'default') {
       try {
-        return JSON.parse(String(rows[i][1] || '{}'));
+        var rigJson = String(rows[i][1] || '{}');
+        var rigConfig = JSON.parse(rigJson);
+        try { if (rigCache && rigJson.length <= 95000) rigCache.put('WOTAN_PARALLAX_RIG_CONFIG_V1', rigJson, 21600); } catch (_) {}
+        return rigConfig;
       } catch (e) {
         return null;
       }
@@ -1278,6 +1294,8 @@ function doGet(e) {
     }
 
     if (action === 'parallaxRig') {
+      var cachedRig = getCachedParallaxRigConfig_();
+      if (cachedRig) return jsonResponse({ ok: true, parallaxRig: cachedRig });
       return jsonResponse({
         ok: true,
         parallaxRig: getParallaxRigConfig(getVaultSpreadsheet())
@@ -2475,6 +2493,11 @@ function handleSaveParallaxRig(data) {
   } else {
     sh.appendRow(rowVals);
   }
+  try {
+    var rigCache = CacheService.getScriptCache();
+    if (jsonStr.length <= 95000) rigCache.put('WOTAN_PARALLAX_RIG_CONFIG_V1', jsonStr, 21600);
+    else rigCache.remove('WOTAN_PARALLAX_RIG_CONFIG_V1');
+  } catch (_) {}
   return jsonResponse({ ok: true, parallaxRig: rigConfig });
 }
 

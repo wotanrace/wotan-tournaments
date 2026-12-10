@@ -4140,8 +4140,7 @@ function renderMediaComingSoonPage(appEl, opts) {
       applyPageHeaderAssetsToPage(cachedRig);
     }
     renderHeaderAuthSlot();
-    syncVaultFromServer();
-    if (pageType === 'home') {
+    if (pageType !== 'admin') {
       let refreshPending = false;
       const refreshSavedHero = async () => {
         if (refreshPending || document.visibilityState === 'hidden') return;
@@ -4168,5 +4167,6 @@ function renderMediaComingSoonPage(appEl, opts) {
       document.addEventListener('visibilitychange',() => { if (document.visibilityState === 'visible') refreshSavedHero(); });
       refreshSavedHero();
     }
+    syncVaultFromServer();
   });
 })();
