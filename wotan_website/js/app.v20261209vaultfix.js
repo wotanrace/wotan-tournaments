@@ -4041,6 +4041,11 @@ function renderMediaComingSoonPage(appEl, opts) {
       if (window.WotanVaultPages && typeof window.WotanVaultPages[fnName] === 'function') {
         window.WotanVaultPages[fnName](appEl, getVaultPageCtx(), extraArg);
         appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(ensureSharedHomeHeroComposition);
+        if (document.body.dataset.page !== 'admin') {
+          const cachedRig = window.WotanParallaxRigConfig || {};
+          applyHomeHeroConfigToPage(cachedRig.homepageHero || window.WotanHomeHeroConfig);
+          applyPageHeaderAssetsToPage(cachedRig);
+        }
         return true;
       }
       return false;
@@ -4128,6 +4133,12 @@ function renderMediaComingSoonPage(appEl, opts) {
       renderEventPage(appEl, key);
     }
     if (pageType !== 'home') appEl.querySelectorAll('.hero-card:not(.home-hero-card)').forEach(ensureSharedHomeHeroComposition);
+    const vaultRenderedPage = ['goat-cup','league-2027','admin','profile','inventory','404'].includes(pageType);
+    if (!vaultRenderedPage) {
+      const cachedRig = window.WotanParallaxRigConfig || {};
+      applyHomeHeroConfigToPage(cachedRig.homepageHero || window.WotanHomeHeroConfig);
+      applyPageHeaderAssetsToPage(cachedRig);
+    }
     renderHeaderAuthSlot();
     syncVaultFromServer();
     if (pageType === 'home') {
