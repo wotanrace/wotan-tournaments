@@ -628,7 +628,7 @@
           return Number.isFinite(value) ? Math.max(0,Math.min(100,value)) : positionDefaults[key];
         };
         const positionControl = (key,label) => `<div class="admin-page-header-position-field"><span>${label}</span><div class="admin-page-header-position-control"><input type="range" min="0" max="100" step="0.1" value="${positionValue(key)}" data-header-copy-position="${key}" aria-label="${label} slider"><input type="number" min="0" max="100" step="0.1" value="${positionValue(key)}" data-header-copy-position="${key}" aria-label="${label} value"><b>%</b></div></div>`;
-        const headerTextControls = `<div class="admin-page-header-copy"><h3>HEADER TEXT // ADD, EDIT OR REMOVE</h3><div class="admin-page-header-copy-grid">${[['upper','UPPER TEXT'],['lower','LOWER TEXT']].map(([key,label]) => `<div class="admin-page-header-copy-field"><span>${label}</span><input type="text" aria-label="${label}" maxlength="120" value="${escapeHtml(pageHeaderText[key+'Text'] || '')}" data-header-copy-text="${key}" placeholder="Leave blank to remove"><div class="admin-page-header-position-grid">${positionControl(key+'X','X POSITION')}${positionControl(key+'Y','Y POSITION')}</div><span class="admin-page-header-copy-actions"><label><input type="checkbox" data-header-copy-enabled="${key}" ${pageHeaderText[key+'Enabled'] !== false ? 'checked' : ''}> SHOW</label><button type="button" class="admin-btn-sm" data-header-copy-clear="${key}">REMOVE</button></span></div>`).join('')}</div><small>Text and X/Y positions update the preview; Save stores them on this page.</small></div>`;
+        const headerTextControls = `<div class="admin-page-header-copy"><h3>HEADER TEXT // ADD, EDIT OR REMOVE</h3><div class="admin-page-header-copy-grid">${[['upper','UPPER TEXT'],['lower','LOWER TEXT']].map(([key,label]) => `<div class="admin-page-header-copy-field"><span>${label}</span><input type="text" aria-label="${label}" maxlength="120" value="${escapeHtml(pageHeaderText[key+'Text'] || '')}" data-header-copy-text="${key}" placeholder="Leave blank to remove"><div class="admin-page-header-position-grid">${positionControl(key+'X','X POSITION')}${positionControl(key+'Y','Y POSITION')}</div><span class="admin-page-header-copy-actions"><label><input type="checkbox" data-header-copy-enabled="${key}" ${pageHeaderText[key+'Enabled'] !== false ? 'checked' : ''}> SHOW</label><button type="button" class="admin-btn-sm" data-header-copy-clear="${key}">REMOVE</button></span></div>`).join('')}</div><small data-header-copy-save-status aria-live="polite">Text and X/Y positions update the preview and auto-save after each edit.</small></div>`;
         const canvasMode = adminState.homeHeroCanvasMode === 'mobile' ? 'mobile' : 'desktop';
         return `<form id="admHomeHeroForm" class="admin-home-hero-form">
           <section class="hud-card"><div class="hud-card-header"><span class="hud-header-accent">HEADER TARGET //</span> PAGE DESKTOP + MOBILE</div><div class="hud-card-body"><label class="admin-label" for="admHomeHeroPage">EDIT PAGE HEADER</label><select class="admin-select" id="admHomeHeroPage">${pageOptions}</select><p class="admin-hint">Each saved page keeps its own transforms, text and uploaded layers.</p>${headerTextControls}<div class="admin-page-header-assets">${headerAssetRows}</div></div></section>
@@ -1640,16 +1640,82 @@
             });
             return next;
           };
+          const setHeaderCopySaveStatus = (message,state) => {
+            const status = form.querySelector('[data-header-copy-save-status]');
+            if (!status) return;
+            status.textContent = message;
+            status.dataset.state = state || 'info';
+          };
+          const persistHeaderCopy = async (targetPage,copy) => {
+            const previousRig = adminState.parallaxRig || {};
+            const payload = Object.assign({},previousRig,{cacheRevision:Date.now()});
+            payload.pageHeaders = Object.assign({},payload.pageHeaders || {},{
+              [targetPage]:snapshotPageHeaderConfig(payload,targetPage,copy)
+            });
+            const saved = await apiPostAction({action:'saveParallaxRig',sessionToken:vaultState.sessionToken,parallaxRig:payload});
+            if (!saved || !saved.ok) throw new Error((saved && saved.error) || 'Header text positions could not be saved.');
+            const response = await fetch(getApiUrl() + '?action=parallaxRig&_=' + Date.now(),{cache:'no-store'});
+            const verified = await response.json();
+            const verifiedRig = verified && verified.ok && verified.parallaxRig;
+            const verifiedCopy = verifiedRig && verifiedRig.pageHeaders && verifiedRig.pageHeaders[targetPage];
+            const keys = ['upperText','upperEnabled','upperX','upperY','lowerText','lowerEnabled','lowerX','lowerY'];
+            const sameValue = key => {
+              const expected = copy[key];
+              const actual = verifiedCopy && verifiedCopy[key];
+              if (key.endsWith('Enabled')) return Boolean(actual) === Boolean(expected);
+              if (key.endsWith('X') || key.endsWith('Y')) return Number(actual) === Number(expected);
+              return String(actual == null ? '' : actual) === String(expected == null ? '' : expected);
+            };
+            if (!response.ok || !verifiedRig || !verifiedCopy || keys.some(key => !sameValue(key))) {
+              throw new Error('The saved X/Y positions were not returned by the server; the public header was not updated.');
+            }
+            adminState.parallaxRig = verifiedRig;
+            adminState.parallaxRigLoaded = true;
+            if (window.WotanCacheParallaxRigConfig) window.WotanCacheParallaxRigConfig(verifiedRig);
+            publishCanvasRigDraft(verifiedRig);
+            return verifiedRig;
+          };
+          const enqueueHeaderCopySave = (targetPage,copy) => {
+            const previous = adminState.headerCopySaveQueue || Promise.resolve();
+            const task = previous.catch(() => {}).then(() => persistHeaderCopy(targetPage,copy));
+            adminState.headerCopySaveQueue = task;
+            return task;
+          };
+          const scheduleHeaderCopySave = (copy,immediate) => {
+            const targetPage = adminState.headerPage || 'home';
+            const snapshot = Object.assign({},copy);
+            if (adminState.headerCopySaveTimer) clearTimeout(adminState.headerCopySaveTimer);
+            adminState.headerCopySaveTimer = null;
+            if (immediate) {
+              setHeaderCopySaveStatus('Saving and verifying this page…','saving');
+              return enqueueHeaderCopySave(targetPage,snapshot).then(() => {
+                if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus('Saved and verified for this page.','saved');
+              }).catch(error => {
+                if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus(error.message || 'Could not save these positions.','error');
+              });
+            }
+            setHeaderCopySaveStatus('Preview updated • saving this page…','saving');
+            adminState.headerCopySaveTimer = setTimeout(() => {
+              adminState.headerCopySaveTimer = null;
+              enqueueHeaderCopySave(targetPage,snapshot).then(() => {
+                if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus('Saved and verified for this page.','saved');
+              }).catch(error => {
+                if (adminState.headerPage === targetPage && document.body.contains(form)) setHeaderCopySaveStatus(error.message || 'Could not save these positions.','error');
+              });
+            },650);
+          };
           form.querySelectorAll('[data-header-copy-text],[data-header-copy-enabled]').forEach(control => {
             control.addEventListener('input', () => {
               const copy = readHeaderCopyControls();
               adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
               applyHeaderCopyPreview(copy);
+              scheduleHeaderCopySave(copy,false);
             });
             control.addEventListener('change', () => {
               const copy = readHeaderCopyControls();
               adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
               applyHeaderCopyPreview(copy);
+              scheduleHeaderCopySave(copy,true);
             });
           });
           form.querySelectorAll('[data-header-copy-position]').forEach(control => control.addEventListener('input', () => {
@@ -1660,6 +1726,7 @@
             const copy = readHeaderCopyControls();
             adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
             applyHeaderCopyPreview(copy);
+            scheduleHeaderCopySave(copy,false);
           }));
           form.querySelectorAll('[data-header-copy-clear]').forEach(button => button.addEventListener('click', () => {
             const key = button.dataset.headerCopyClear;
@@ -1670,6 +1737,7 @@
             const copy = readHeaderCopyControls();
             adminState.pageHeaderTextDraft[adminState.headerPage || 'home'] = copy;
             applyHeaderCopyPreview(copy);
+            scheduleHeaderCopySave(copy,true);
           }));
           form.querySelectorAll('[data-header-asset]').forEach(input => input.addEventListener('change', async () => {
             const file = input.files && input.files[0];
@@ -1896,6 +1964,9 @@
             const targetPage = adminState.headerPage || 'home';
             const headerCopy = readHeaderCopyControls();
             adminState.pageHeaderTextDraft[targetPage] = headerCopy;
+            if (adminState.headerCopySaveTimer) clearTimeout(adminState.headerCopySaveTimer);
+            adminState.headerCopySaveTimer = null;
+            try { await (adminState.headerCopySaveQueue || Promise.resolve()); } catch (_) {}
             const btn = document.getElementById('admSaveHomeHeroBtn');
             if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
             const previousRig = adminState.parallaxRig || {};

@@ -5813,6 +5813,9 @@ input {
 .admin-page-header-copy-actions > label { display:inline-flex; align-items:center; gap:6px; color:var(--silver); }
 .admin-page-header-copy-actions input[type="checkbox"] { accent-color:var(--red); }
 .admin-page-header-copy > small { color:var(--muted); font-size:.72rem; }
+.admin-page-header-copy > small[data-state="saving"] { color:var(--silver); }
+.admin-page-header-copy > small[data-state="saved"] { color:var(--green-glow); }
+.admin-page-header-copy > small[data-state="error"] { color:var(--red-glow); }
 .hero-badge[hidden], .hero-copy .hero-sub[hidden] { display:none!important; }
 .admin-page-header-asset { display:grid; gap:6px; min-width:0; padding:10px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(255,255,255,.02); color:var(--silver); font:700 .62rem var(--font-display); letter-spacing:.045em; }
 .admin-page-header-asset input { width:100%; min-width:0; color:var(--silver); font:500 .7rem var(--font-body); }
