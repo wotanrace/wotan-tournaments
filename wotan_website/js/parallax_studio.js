@@ -2569,12 +2569,9 @@
               <strong data-px-popup-nick>PILOT</strong>
               <span data-px-popup-elo class="px-popup-elo"></span>
             </div>
-            <div data-px-popup-sub class="px-popup-sub">BAYVIEW 2D PARALLAX GARAGE</div>
           </div>
         </div>
         <div class="px-popup-head-right">
-          <button type="button" class="px-hud-btn active" data-px-popup-front="web">16:9</button>
-          <button type="button" class="px-hud-btn" data-px-popup-front="mobile">9:16</button>
           <button type="button" class="px-popup-close" data-px-popup-close aria-label="Fechar popup">✕</button>
         </div>
       </div>
@@ -2585,7 +2582,6 @@
       </div>
       <div class="px-popup-foot">
         <div class="px-popup-specs" data-px-popup-specs></div>
-        <span class="px-hud-btn px-popup-view-badge">VIEW ONLY</span>
       </div>
     `;
     document.body.appendChild(el);
@@ -2607,18 +2603,6 @@
     el.querySelector('[data-px-popup-close]').addEventListener('click', () => {
       closePilotPopup();
     });
-    el.querySelectorAll('[data-px-popup-front]').forEach(btn => {
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const f = btn.dataset.pxPopupFront === 'mobile' ? 'mobile' : 'web';
-        const frame = el.querySelector('[data-px-popup-frame]');
-        if (frame) frame.className = `px-canvas-frame px-front-${f}`;
-        if (popup.inst) popup.inst.front = f;
-        el.querySelectorAll('[data-px-popup-front]').forEach(b => b.classList.toggle('active', b === btn));
-        positionPilotPopup(popup.lastTriggerEl || null);
-      });
-    });
-
     if (!popup.delegatedBound) {
       popup.delegatedBound = true;
       document.addEventListener('click', e => {
@@ -2671,20 +2655,17 @@
     const nick = pilot.nickname || pilot.driverNick || 'Pilot';
     const nickEl = el.querySelector('[data-px-popup-nick]');
     const eloEl = el.querySelector('[data-px-popup-elo]');
-    const subEl = el.querySelector('[data-px-popup-sub]');
     const photoEl = el.querySelector('[data-px-popup-head-photo]');
     const specsEl = el.querySelector('[data-px-popup-specs]');
 
-    if (nickEl) nickEl.textContent = nick;
+    if (nickEl) {
+      nickEl.textContent = nick;
+      nickEl.title = nick;
+    }
     if (eloEl) {
       const tag = pilot.eloRank || (pilot.teamOrClan ? pilot.teamOrClan : (pilot.hasCustomAvatar ? 'CUSTOM RIG' : 'PILOT'));
       eloEl.textContent = tag;
       eloEl.style.display = tag ? 'inline-flex' : 'none';
-    }
-    if (subEl) {
-      subEl.textContent = popup.pinned
-        ? 'FIXADO • MOVA O MOUSE NA CENA PARA PARALLAX 2D'
-        : 'HOVER PARALLAX • CLIQUE NA BOLINHA PARA FIXAR';
     }
     if (photoEl) {
       if (pilot.avatarUrl && !pilot.hasCustomAvatar) {
@@ -2718,10 +2699,9 @@
     } else {
       popup.inst.getAvatarConfig = () => studio.popup.avatarCfg || getDefaultAvatarConfig();
     }
-    const curFront = popup.inst.front || 'web';
+    popup.inst.front = 'web';
     const frame = el.querySelector('[data-px-popup-frame]');
-    if (frame) frame.className = `px-canvas-frame px-front-${curFront}`;
-    el.querySelectorAll('[data-px-popup-front]').forEach(b => b.classList.toggle('active', b.dataset.pxPopupFront === curFront));
+    if (frame) frame.className = 'px-canvas-frame px-front-web';
 
     positionPilotPopup(triggerEl || popup.lastTriggerEl);
     updatePopupHeadMiniCanvas();

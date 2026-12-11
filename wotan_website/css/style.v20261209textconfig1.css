@@ -1166,6 +1166,7 @@ input {
   width: 100%;
   border-collapse: collapse;
   min-width: 640px;
+  table-layout: fixed;
 }
 
 .roster-table th {
@@ -1178,6 +1179,9 @@ input {
   color: var(--red-glow);
   background: var(--bg-panel);
   border-bottom: 2px solid var(--red);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .roster-table td {
@@ -1185,7 +1189,16 @@ input {
   font-size: 0.86rem;
   color: var(--white);
   border-bottom: 1px solid #1e1e28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
+.roster-table .roster-nick-wrap { min-width: 0; flex-wrap: nowrap; }
+.roster-table .roster-nickname { display: block; max-width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roster-table .roster-backup-col, .roster-table td:nth-child(5) { width: 15%; }
+.roster-table .roster-discord-col, .roster-table td:nth-child(6) { width: 14%; }
+.roster-table .roster-utc-col, .roster-table td:nth-child(7) { width: 10%; }
 
 .roster-table tr:nth-child(even) td {
   background: rgba(255, 255, 255, 0.015);

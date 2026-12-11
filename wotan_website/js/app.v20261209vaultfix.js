@@ -2890,10 +2890,10 @@ function renderMediaComingSoonPage(appEl, opts) {
                     <th><span class="roster-desktop-label">NICKNAME</span><span class="roster-mobile-label">@NICK</span></th>
                     <th class="flag-col"><span class="roster-desktop-label">FLAG</span><span class="roster-mobile-label roster-flag-label">.</span></th>
                     <th>COUNTRY</th>
-                    <th>CAR 1</th>
-                    <th>DISCORD</th>
-                    <th>BACKUP</th>
-                    <th>BEST UTC</th>
+                    <th class="roster-car-col">CAR 1</th>
+                    <th class="roster-backup-col">BACKUP</th>
+                    <th class="roster-discord-col">DISCORD</th>
+                    <th class="roster-utc-col">BEST UTC</th>
                     <th class="roster-details-col">DETAILS</th>
                   </tr>
                 </thead>
@@ -3155,28 +3155,40 @@ function renderMediaComingSoonPage(appEl, opts) {
         pilotsMap[k] = item;
         return px && px.buildPilotAvatarBadgeHtml ? px.buildPilotAvatarBadgeHtml(item, k) : '';
       };
+      const compactRosterText = (value, maxLength = 7) => {
+        const text = String(value || '');
+        const chars = Array.from(text);
+        return chars.length > maxLength ? chars.slice(0, maxLength).join('') + '…' : text;
+      };
+      const rosterUtcHour = value => {
+        const text = String(value || '');
+        const match = text.match(/^\s*(\d{1,2})/);
+        return match ? match[1].padStart(2, '0') : text;
+      };
 
       rosterBody.innerHTML = entries.map((item, idx) => {
         const nickname = String(item.nickname || '');
         const nationality = String(item.nationality || '');
-        const cleanMobileNickname = nickname.replace(/^@/, '');
-        const mobileNickname = '@' + Array.from(cleanMobileNickname).slice(0, 4).join('');
+        const shownNickname = compactRosterText(nickname, 8);
         const mobileNationality = Array.from(nationality).slice(0, 5).join('');
+        const backupCar = String(item.backupCar || '');
+        const discord = String(item.discord || '');
+        const bestUtc = String(item.bestUtc || '');
         return `
         <tr>
-          <td><div class="roster-nick-wrap">${badgeFor(item, idx)}<strong class="roster-desktop-label">${escapeHtml(nickname)}</strong><strong class="roster-mobile-label" title="${escapeHtml(nickname)}">${escapeHtml(mobileNickname)}</strong></div></td>
+          <td><div class="roster-nick-wrap">${badgeFor(item, idx)}<strong class="roster-nickname" title="${escapeHtml(nickname)}">${escapeHtml(shownNickname)}</strong></div></td>
           <td class="flag-cell">${renderFlagDot(nationality)}</td>
           <td><span class="roster-desktop-label">${escapeHtml(nationality)}</span><span class="roster-mobile-label" title="${escapeHtml(nationality)}">${escapeHtml(mobileNationality)}</span></td>
-          <td>${escapeHtml(item.primaryCar)}</td>
-          <td>${escapeHtml(item.discord)}</td>
-          <td>${escapeHtml(item.backupCar)}</td>
-          <td>${escapeHtml(item.bestUtc)}</td>
+          <td class="roster-nowrap" title="${escapeHtml(item.primaryCar || '')}">${escapeHtml(item.primaryCar || '')}</td>
+          <td class="roster-nowrap" title="${escapeHtml(backupCar)}">${escapeHtml(compactRosterText(backupCar))}</td>
+          <td class="roster-nowrap" title="${escapeHtml(discord)}">${escapeHtml(compactRosterText(discord))}</td>
+          <td class="roster-nowrap" title="${escapeHtml(bestUtc)}">${escapeHtml(rosterUtcHour(bestUtc))}</td>
           <td class="roster-details-cell"><details class="roster-driver-details">
             <summary>+ DETAILS</summary>
             <div class="roster-driver-details-content">
-              <span><strong>DISCORD</strong>${escapeHtml(item.discord)}</span>
-              <span><strong>BACKUP</strong>${escapeHtml(item.backupCar)}</span>
-              <span><strong>BEST UTC</strong>${escapeHtml(item.bestUtc)}</span>
+              <span><strong>BACKUP</strong><span title="${escapeHtml(backupCar)}">${escapeHtml(compactRosterText(backupCar))}</span></span>
+              <span><strong>DISCORD</strong><span title="${escapeHtml(discord)}">${escapeHtml(compactRosterText(discord))}</span></span>
+              <span><strong>BEST UTC</strong><span title="${escapeHtml(bestUtc)}">${escapeHtml(rosterUtcHour(bestUtc))}</span></span>
             </div>
           </details></td>
         </tr>`;
