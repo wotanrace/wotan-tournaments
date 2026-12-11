@@ -756,7 +756,7 @@
       href: linkBase + 'goat_cup/'
     });
     const itemsAfterCup = [
-      { key: 'league2027', label: '2027 LEAGUE', href: linkBase + '2027-league/' },
+      { key: 'league2027', label: '2027 LEAGUE', href: linkBase + 'league/' },
       { key: 'dvds', label: 'DVD', href: linkBase + 'dvds/' },
       { key: 'magazines', label: 'MAG', href: linkBase + 'magazines/' },
       { key: 'bvtv', label: 'LIVE', href: linkBase + 'bvtv/', live: true },
@@ -1497,7 +1497,7 @@
     const leagueEntries = eventEntries.filter(([eventKey]) => eventKey === 'league2027');
     const sealLogo = (goatEntries.find(([eventKey]) => eventKey === 'bayview') || goatEntries[0])?.[1]?.logo;
     const peakArt = leagueEntries[0]?.[1]?.headerArt || 'assets/header_league2027.jpg';
-    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak-squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">POINTS</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD<br class="portal-title-mobile-break"> LEAGUE 2027</h2><p class="portal-card-prize">KHANDESTINE<br>CREW POINTS</p><span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span></div></a>`;
+    const peakCard = `<a class="portal-card portal-card-league portal-card-peak" href="${root}peak_squad/"><div class="portal-card-art" style="background-image:url('${root}${peakArt}')"><span class="portal-format-tag">POINTS</span></div><div class="portal-card-body"><h2 class="portal-card-title">PEAK SQUAD<br class="portal-title-mobile-break"> LEAGUE 2027</h2><p class="portal-card-prize">KHANDESTINE<br>CREW POINTS</p><span class="portal-card-btn">OPEN REGISTRATION &gt;&gt;&gt;</span></div></a>`;
     const cards = `${goatEntries.length ? `<div class="portal-goat-pair">${goatEntries.map(renderPortalCard).join('')}<span class="portal-goat-seal" aria-hidden="true"><img src="${root}${sealLogo}" alt=""></span></div>` : ''}<div class="portal-league-pair">${leagueEntries.map(renderPortalCard).join('')}${peakCard}</div>`;
 
     appEl.innerHTML = `
@@ -3599,7 +3599,7 @@ function renderMediaComingSoonPage(appEl, opts) {
         <div class="standings-actions-bar">
           <input id="standingsSearchInput" class="pill-input book-search-input" type="search" placeholder="Filter standings by driver nickname, clan, or car...">
           <div class="standings-btn-group">
-            <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}register/race/khandestine/">OPEN REGISTRATION &gt;&gt;&gt;</a>
+            <a class="submit-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="${linkBase}register/league/khandestine/">OPEN REGISTRATION &gt;&gt;&gt;</a>
             <span id="standingsAdminBar"></span>
           </div>
         </div>
@@ -3907,7 +3907,7 @@ function renderMediaComingSoonPage(appEl, opts) {
               <p class="peak-squad-format-copy">Each platoon has 10 crew members: 5 starters and 5 reserves. A crew adds another platoon for each additional 10 members. Peak Squad uses the same Khandestine runs. The three highest driver scores from each crew count toward its stage total.</p>
               <div class="card-action-row peak-squad-actions">
                 <button type="button" id="peakSquadRulesBtn" class="submit-btn reg-submit-inside">READ FULL RULES &gt;&gt;&gt;</button>
-                <a class="submit-btn card-action-link" href="${linkBase}register/race/khandestine/?division=peak">OPEN REGISTRATION &gt;&gt;&gt;</a>
+                <a class="submit-btn card-action-link" href="${linkBase}register/league/khandestine/?division=peak">OPEN REGISTRATION &gt;&gt;&gt;</a>
               </div>
             </div>
           </section>
@@ -3975,7 +3975,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           <section class="rules-doc-sec"><h4>CREW PLATOONS</h4><p>Each platoon contains ten registered crew members: five starters and five reserves. When a crew registers more than ten members, an additional platoon is formed, following the same 5 starter / 5 reserve structure.</p></section>
           <section class="rules-doc-sec"><h4>STAGE SCORING</h4><p>Peak Squad runs within the Khandestine stages and uses the same circuits and lap counts. For each stage, the crew’s three highest-scoring driver results are added to its Peak Squad total.</p><p>Driver points follow the Khandestine Formula 1 scale: 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 for positions one through ten. Crew standings accumulate those three results across the season.</p></section>
         </div>` });
-      peakRulesButton.addEventListener('click', () => openRulesModal(peakRulesConfig, linkBase + 'peak-squad/'));
+      peakRulesButton.addEventListener('click', () => openRulesModal(peakRulesConfig, linkBase + 'peak_squad/'));
     }
     const tbody = document.getElementById('peakSquadRows');
     const winnersBody = document.getElementById('peakWinnerRows');
@@ -4141,7 +4141,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     else if (pageType === 'past-winners-khandestine') renderPastWinnersPage(appEl, 'khandestine');
     else if (pageType === 'standings' && new URLSearchParams(window.location.search).get('division') === 'peak') {
       const pageRoot = window.location.protocol.startsWith('http') ? '/' : getRootPrefix();
-      window.location.replace(pageRoot + 'peak-squad/');
+      window.location.replace(pageRoot + 'peak_squad/');
     }
     else if (pageType === 'standings') renderStandingsPage(appEl);
     else if (pageType === 'admin') mountVaultPage('renderAdminPage', appEl);
