@@ -527,6 +527,15 @@ window.WOTAN_CONFIG = {
             <p>The organization reserves the right to review exceptional situations and enforce disciplinary measures when necessary.</p>
             <p class="rules-doc-motto">GOAT is earned monthly.</p>
           </section>
+          <section class="rules-doc-sec">
+            <h4>7. RACE EXECUTION, BRACKETS &amp; MONITORING</h4>
+            <p>Races take place in Open World, Stage 6. Ghost Mode and Nitro Drift Mode are allowed.</p>
+            <ol class="rules-doc-list">
+              <li><strong>UTC brackets and finals:</strong> Registrations are divided into three UTC brackets. Elimination rounds run separately in each bracket until one racer remains. The three bracket winners advance to the overall final to compete for 3rd, 2nd, and 1st place.</li>
+              <li><strong>Starting line and tie-breaks:</strong> Everyone starts from the same starting line used in the main world, with races run in World 33 for organization. Disputes or tie-breakers may be escalated to a lobby under the rules, where exact times are recorded. Nitro Drift Mode is unavailable in lobby races.</li>
+              <li><strong>World monitoring and speed limit:</strong> A custom-built monitoring system stations Hummer H2s around the circuit in the main world to inspect game packets and run a speed radar. Any racer exceeding 400 km/h is disqualified.</li>
+            </ol>
+          </section>
         </div>
       `,
       briefingBadge: 'REGISTRATION',
@@ -623,6 +632,15 @@ window.WOTAN_CONFIG = {
             <p>Participation implies full acceptance of these regulations.</p>
             <p>The organization reserves the right to review exceptional situations and enforce disciplinary measures when necessary.</p>
             <p class="rules-doc-motto">GOAT is earned monthly.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>7. RACE EXECUTION, BRACKETS &amp; MONITORING</h4>
+            <p>Races take place in Open World, Stage 6. Ghost Mode and Nitro Drift Mode are allowed.</p>
+            <ol class="rules-doc-list">
+              <li><strong>UTC brackets and finals:</strong> Registrations are divided into three UTC brackets. Elimination rounds run separately in each bracket until one racer remains. The three bracket winners advance to the overall final to compete for 3rd, 2nd, and 1st place.</li>
+              <li><strong>Starting line and tie-breaks:</strong> Everyone starts from the same starting line used in the main world, with races run in World 33 for organization. Disputes or tie-breakers may be escalated to a lobby under the rules, where exact times are recorded. Nitro Drift Mode is unavailable in lobby races.</li>
+              <li><strong>World monitoring and speed limit:</strong> A custom-built monitoring system stations Hummer H2s around the circuit in the main world to inspect game packets and run a speed radar. Any racer exceeding 400 km/h is disqualified.</li>
+            </ol>
           </section>
         </div>
       `,
