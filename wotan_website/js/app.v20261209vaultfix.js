@@ -2461,7 +2461,7 @@ function renderMediaComingSoonPage(appEl, opts) {
           <div class="rules-doc-hero">
             <h3>GOAT CUP // OFFICIAL RULES</h3>
             <p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p>
-            <p class="rules-doc-sub">OFFICIAL REGULATIONS • BAYVIEW &amp; ROCKPORT • NEED FOR SPEED UNDERGROUND 2<br>NFSU2.XYZ CLANDESTINE HOST</p>
+            <p class="rules-doc-sub goat-rules-sub">OFFICIAL REGULATIONS • BAYVIEW NFSU2 • ROCKPORT MW<br>NFSU2.XYZ WOTAN - CLANDESTINE HOST</p>
           </div>
           <section class="rules-doc-sec">
             <h4>1. RACE FORMAT</h4>

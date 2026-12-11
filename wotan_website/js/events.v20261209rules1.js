@@ -487,7 +487,7 @@ window.WOTAN_CONFIG = {
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       fullRulesHtml: `
         <div class="rules-doc">
-          <div class="rules-doc-hero"><h3>GOAT CUP RULES - BAYVIEW</h3><p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p><p class="rules-doc-sub">OFFICIAL REGULATIONS • BAYVIEW • NEED FOR SPEED UNDERGROUND 2<br>NFSU2.XYZ CLANDESTINE HOST</p></div>
+          <div class="rules-doc-hero"><h3>GOAT CUP RULES - BAYVIEW</h3><p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p><p class="rules-doc-sub goat-rules-sub">OFFICIAL REGULATIONS • BAYVIEW • NFSU2<br>NFSU2.XYZ WOTAN - CLANDESTINE HOST</p></div>
           <section class="rules-doc-sec">
             <h4>1. COMPETITION OVERVIEW</h4>
             <p>GOAT CUP - BAYVIEW is a monthly elimination race held on Bayview's Outer Ring circuit.</p>
@@ -570,7 +570,7 @@ window.WOTAN_CONFIG = {
           <div class="rules-doc-hero">
             <h3>GOAT CUP — ROCKPORT</h3>
             <p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p>
-            <p class="rules-doc-sub">OFFICIAL REGULATIONS • ROCKPORT • NEED FOR SPEED UNDERGROUND 2<br>NFSU2.XYZ CLANDESTINE HOST</p>
+            <p class="rules-doc-sub goat-rules-sub">OFFICIAL REGULATIONS • ROCKPORT MW<br>NFSU2.XYZ WOTAN - CLANDESTINE HOST</p>
           </div>
           <section class="rules-doc-sec">
             <h4>1. COMPETITION OVERVIEW</h4>

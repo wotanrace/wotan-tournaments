@@ -1698,6 +1698,12 @@ input {
   color: var(--red-glow);
 }
 
+.rules-doc-sub.goat-rules-sub {
+  font-size: clamp(0.44rem, 2.45vw, 0.68rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .rules-doc-sec {
   margin-bottom: 16px;
 }
