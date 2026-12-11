@@ -1578,19 +1578,21 @@
         else if (horizontalDelta < 0 && portalGrid.scrollLeft <= 2) portalGrid.scrollLeft = maxScroll;
       }, { passive:true });
       portalGrid.addEventListener('pointerdown', ev => {
-        if (ev.button !== 0 || ev.target.closest('.portal-card-btn')) return;
+        if (ev.button !== 0) return;
         pointerId = ev.pointerId;
         dragStartX = ev.clientX;
         dragStartScroll = portalGrid.scrollLeft;
         didDrag = false;
-        portalGrid.setPointerCapture(pointerId);
       });
       portalGrid.addEventListener('pointermove', ev => {
         if (pointerId !== ev.pointerId) return;
         const delta = ev.clientX - dragStartX;
         if (Math.abs(delta) > 5) {
-          didDrag = true;
-          portalGrid.classList.add('is-dragging');
+          if (!didDrag) {
+            didDrag = true;
+            portalGrid.classList.add('is-dragging');
+            portalGrid.setPointerCapture(pointerId);
+          }
         }
         if (didDrag) {
           const maxScroll = Math.max(0, portalGrid.scrollWidth - portalGrid.clientWidth);
