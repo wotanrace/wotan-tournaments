@@ -1647,6 +1647,8 @@ input {
   min-width: 0;
   flex: 1 1 auto;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: clamp(0.56rem, 2.8vw, 0.9rem);
 }
 
@@ -3808,7 +3810,7 @@ input {
 .wotan-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 250;
+  z-index: 2147483647 !important;
   background: rgba(3, 3, 6, 0.86);
   backdrop-filter: blur(6px);
   display: none;

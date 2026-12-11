@@ -2413,6 +2413,8 @@ function renderMediaComingSoonPage(appEl, opts) {
     if (existing) existing.remove();
 
     const backdrop = document.createElement('div');
+    const isGoatCupRules = /^GOAT CUP(?:\s|$)/i.test(String(ev.name || ''));
+    const rulesModalTitle = isGoatCupRules ? 'GOAT CUP - RULES' : `${ev.name || 'COMPETITION'} - RULES`;
     backdrop.id = 'wotanRulesModal';
     backdrop.className = 'wotan-modal-backdrop open';
     backdrop.setAttribute('role', 'dialog');
@@ -2421,7 +2423,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     backdrop.innerHTML = `
       <div class="wotan-modal wotan-rules-modal">
         <div class="wotan-modal-head">
-          <span id="rulesModalTitle">${escapeHtml(ev.name)} // FULL RULES</span>
+          <span id="rulesModalTitle">${escapeHtml(rulesModalTitle)}</span>
           <button type="button" class="wotan-modal-close" aria-label="Close rules">X</button>
         </div>
         <div class="rules-modal-scroll">
@@ -2447,6 +2449,46 @@ function renderMediaComingSoonPage(appEl, opts) {
     document.body.appendChild(backdrop);
     const closeBtn = backdrop.querySelector('.wotan-modal-close');
     if (closeBtn) closeBtn.focus();
+  }
+
+  function renderGoatRulesPage(appEl) {
+    const root = getRootPrefix();
+    const linkBase = window.location.protocol.startsWith('http') ? '/' : root;
+    const goatRules = {
+      name: 'GOAT CUP',
+      fullRulesHtml: `
+        <div class="rules-doc">
+          <div class="rules-doc-hero">
+            <h3>GOAT CUP // OFFICIAL RULES</h3>
+            <p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p>
+            <p class="rules-doc-sub">OFFICIAL REGULATIONS • BAYVIEW &amp; ROCKPORT • NEED FOR SPEED UNDERGROUND 2<br>NFSU2.XYZ CLANDESTINE HOST</p>
+          </div>
+          <section class="rules-doc-sec">
+            <h4>1. RACE FORMAT</h4>
+            <ul class="rules-doc-list">
+              <li><strong>Bayview:</strong> each race is 3 laps.</li>
+              <li><strong>Rockport:</strong> each race is 2 laps.</li>
+            </ul>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>2. UTC BRACKETS &amp; QUALIFICATION</h4>
+            <p>One driver is selected from each UTC bracket. A player may be selected in a maximum of one UTC bracket; the same player cannot qualify through multiple UTC brackets.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>3. COMPETITIVE INTEGRITY &amp; CREW DISQUALIFICATION</h4>
+            <p>Cheats, hacks, external tools that provide an unfair advantage, and Dyno bug exploits are prohibited.</p>
+            <p>If a member holding a GOAT Crew Tag is caught cheating, the entire crew is disqualified from the competition.</p>
+            <p>Evidence may be reviewed by the organization. The accused participant must have an opportunity to present a defense before a disciplinary decision is made.</p>
+          </section>
+          <section class="rules-doc-sec">
+            <h4>4. EVENT INDEPENDENCE</h4>
+            <p>GOAT CUP Bayview and Rockport are independent events. Their results do not add to the Khandestine League standings.</p>
+          </section>
+        </div>
+      `
+    };
+    appEl.innerHTML = `<div class="page-shell">${renderNav('goat-cup', root)}<main class="section-wrap"><div class="section-heading"><span>GOAT CUP</span><span class="accent">//</span><span>OFFICIAL RULES</span></div></main>${renderFooter(root)}</div>`;
+    openRulesModal(goatRules, `${linkBase}goat_cup/`);
   }
 
     function openCarColorRequirementModal() {
@@ -4134,6 +4176,7 @@ function renderMediaComingSoonPage(appEl, opts) {
     const pageType = document.body.dataset.page || 'event';
     if (pageType === 'home') renderHome(appEl);
     else if (pageType === 'goat-cup') mountVaultPage('renderGoatCupPage', appEl);
+    else if (pageType === 'goat-rules') renderGoatRulesPage(appEl);
     else if (pageType === 'league-2027') mountVaultPage('renderLeague2027Page', appEl);
     else if (pageType === 'peak-squad') renderPeakSquadPage(appEl);
     else if (pageType === 'past-winners-bayview' || pageType === 'infamous-bayview') renderPastWinnersPage(appEl, 'bayview');

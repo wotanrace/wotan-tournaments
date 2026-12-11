@@ -487,12 +487,13 @@ window.WOTAN_CONFIG = {
       trackNote: 'Outer Ring track in Bayview. Register 2 cars with fixed colors. Cheats and dyno bugs mean instant disqualification.',
       fullRulesHtml: `
         <div class="rules-doc">
-          <div class="rules-doc-hero"><h3>GOAT CUP RULES - BAYVIEW</h3><p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p><p class="rules-doc-sub">OFFICIAL REGULATIONS • BAYVIEW • NEED FOR SPEED UNDERGROUND 2</p></div>
+          <div class="rules-doc-hero"><h3>GOAT CUP RULES - BAYVIEW</h3><p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p><p class="rules-doc-sub">OFFICIAL REGULATIONS • BAYVIEW • NEED FOR SPEED UNDERGROUND 2<br>NFSU2.XYZ CLANDESTINE HOST</p></div>
           <section class="rules-doc-sec">
             <h4>1. COMPETITION OVERVIEW</h4>
             <p>GOAT CUP - BAYVIEW is a monthly elimination race held on Bayview's Outer Ring circuit.</p>
             <ul class="rules-doc-list"><li><strong>Format:</strong> Elimination.</li><li><strong>Track:</strong> Outer Ring, Bayview.</li><li><strong>Distance:</strong> 3 laps • 3.92 km.</li><li><strong>Frequency:</strong> One independent edition each month.</li></ul>
             <p>Each edition is an independent monthly event, with its own winner, prize package, and official recognition.</p>
+            <p>One driver is selected from each UTC bracket. A player may be selected in a maximum of one UTC bracket and cannot be counted in more than one bracket.</p>
           </section>
           <section class="rules-doc-sec">
             <h4>2. WINNER'S PRIZE PACKAGE</h4>
@@ -510,6 +511,7 @@ window.WOTAN_CONFIG = {
           <section class="rules-doc-sec">
             <h4>4. COMPETITIVE INTEGRITY</h4>
             <p>The use of cheats, hacks, external tools providing unfair advantages, or exploitation of Dyno bugs is strictly prohibited.</p>
+            <p>If a member holding a GOAT Crew Tag is caught cheating, the entire crew is disqualified from the competition.</p>
             <p>Any proven violation may result in immediate disqualification and forfeiture of the title and associated prizes.</p>
             <p>The community may participate in investigations by submitting recordings, screenshots, and other evidence. The organization may appoint community members as judges to review suspected violations.</p>
             <p>The accused participant must be given an opportunity to present their defense before a disciplinary decision is made.</p>
@@ -568,7 +570,7 @@ window.WOTAN_CONFIG = {
           <div class="rules-doc-hero">
             <h3>GOAT CUP — ROCKPORT</h3>
             <p class="rules-doc-ban-alert"><strong>ATTENTION:</strong> Toyota Corolla GT-S (AE86) is banned.</p>
-            <p class="rules-doc-sub">OFFICIAL REGULATIONS • 2027 • NEED FOR SPEED UNDERGROUND 2</p>
+            <p class="rules-doc-sub">OFFICIAL REGULATIONS • ROCKPORT • NEED FOR SPEED UNDERGROUND 2<br>NFSU2.XYZ CLANDESTINE HOST</p>
           </div>
           <section class="rules-doc-sec">
             <h4>1. COMPETITION OVERVIEW</h4>
@@ -577,7 +579,9 @@ window.WOTAN_CONFIG = {
             <ul class="rules-doc-list">
               <li><strong>Frequency:</strong> Once per month.</li>
               <li><strong>Location:</strong> Rockport.</li>
+              <li><strong>Race distance:</strong> 2 laps.</li>
             </ul>
+            <p>One driver is selected from each UTC bracket. A player may be selected in a maximum of one UTC bracket and cannot be counted in more than one bracket.</p>
           </section>
           <section class="rules-doc-sec">
             <h4>2. WINNER'S PRIZE PACKAGE</h4>
@@ -595,6 +599,7 @@ window.WOTAN_CONFIG = {
           <section class="rules-doc-sec">
             <h4>3. COMPETITIVE INTEGRITY</h4>
             <p>The use of cheats, hacks, external tools providing unfair advantages, or exploitation of Dyno bugs is strictly prohibited.</p>
+            <p>If a member holding a GOAT Crew Tag is caught cheating, the entire crew is disqualified from the competition.</p>
             <p>Any proven violation may result in immediate disqualification and forfeiture of the title and associated prizes.</p>
             <p>The community may participate in investigations by submitting recordings, screenshots, and other evidence. The organization may appoint community members as judges to review suspected violations.</p>
             <p>The accused participant must be given an opportunity to present their defense before a disciplinary decision is made.</p>
