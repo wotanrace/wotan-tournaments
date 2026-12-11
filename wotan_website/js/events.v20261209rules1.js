@@ -16,7 +16,7 @@ window.WOTAN_CONFIG = {
       key: 'discord',
       name: 'DISCORD SERVER',
       handle: 'WOTAN RACE COMMUNITY',
-      url: 'https://discord.gg/YC5zDFtPY',
+      url: 'https://discord.gg/exwPFsSKb',
       cta: 'JOIN SERVER >>>',
       desc: 'Join the Wotan Race Discord for race check-ins, brackets, lobby codes and community updates.'
     },
